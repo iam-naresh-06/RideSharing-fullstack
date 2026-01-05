@@ -1,6 +1,7 @@
 package com.example.springapp.entity;
 
-import com.example.ridesharingbackend.enums.UserRole;
+import com.example.springapp.enums.UserRole;
+
 import jakarta.persistence.*;
 
 @Entity

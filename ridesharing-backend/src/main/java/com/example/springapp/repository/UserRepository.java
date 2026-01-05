@@ -1,6 +1,6 @@
 package com.example.springapp.repository;
 
-import com.example.ridesharingbackend.entity.User;
+import com.example.springapp.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
