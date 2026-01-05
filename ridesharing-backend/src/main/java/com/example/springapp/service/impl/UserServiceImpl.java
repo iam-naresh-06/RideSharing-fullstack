@@ -6,6 +6,7 @@ import com.example.springapp.entity.User;
 import com.example.springapp.enums.UserRole;
 import com.example.springapp.repository.UserRepository;
 import com.example.springapp.service.UserService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,39 +16,42 @@ import java.util.stream.Collectors;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserServiceImpl(UserRepository userRepository) {
+    public UserServiceImpl(UserRepository userRepository,
+                           PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public UserDto registerUser(CreateUserRequest request) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already in use!");
+            throw new RuntimeException("Email already in use");
         }
 
         if (userRepository.existsByPhone(request.getPhone())) {
-            throw new RuntimeException("Phone number already in use!");
+            throw new RuntimeException("Phone number already in use");
         }
 
         User user = new User();
         user.setName(request.getName());
         user.setEmail(request.getEmail());
-        user.setPassword(request.getPassword());  // (later we hash it)
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setPhone(request.getPhone());
         user.setRole(UserRole.RIDER);
 
-        User savedUser = userRepository.save(user);
-        return mapToDto(savedUser);
+        return mapToDto(userRepository.save(user));
     }
 
     @Override
     public UserDto getUserById(Long id) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
-
-        return mapToDto(user);
+        return mapToDto(
+                userRepository.findById(id)
+                        .orElseThrow(() ->
+                                new RuntimeException("User not found with id " + id))
+        );
     }
 
     @Override
