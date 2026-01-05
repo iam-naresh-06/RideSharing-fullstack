@@ -50,4 +50,21 @@ public class RideController {
             @RequestParam RideStatus status) {
         return rideService.updateRideStatus(rideId, status);
     }
+
+    @PatchMapping("/{rideId}/assign")
+    public RideDto assignDriver(
+            @PathVariable Long rideId) {
+        return rideService.assignDriver(rideId);
+    }
+
+    @PatchMapping("/{rideId}/start")
+    public RideDto startRide(@PathVariable Long rideId) {
+        return rideService.startRide(rideId);
+    }
+
+    @PatchMapping("/{rideId}/complete")
+    public RideDto completeRide(@PathVariable Long rideId) {
+        return rideService.completeRide(rideId);
+    }
+
 }

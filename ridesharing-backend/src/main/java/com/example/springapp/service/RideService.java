@@ -17,4 +17,12 @@ public interface RideService {
     List<RideDto> getRidesByDriver(Long driverId);
 
     RideDto updateRideStatus(Long rideId, RideStatus status);
+
+    RideDto assignDriver(Long rideId);
+
+    RideDto startRide(Long rideId);
+    
+    RideDto completeRide(Long rideId);
+
+
 }

@@ -5,6 +5,7 @@ import com.example.springapp.dto.RideDto;
 import com.example.springapp.entity.Driver;
 import com.example.springapp.entity.Ride;
 import com.example.springapp.entity.User;
+import com.example.springapp.enums.DriverAvailability;
 import com.example.springapp.enums.RideStatus;
 import com.example.springapp.repository.DriverRepository;
 import com.example.springapp.repository.RideRepository;
@@ -72,6 +73,34 @@ public class RideServiceImpl implements RideService {
     }
 
     @Override
+    public RideDto assignDriver(Long rideId) {
+
+        Ride ride = rideRepository.findById(rideId)
+                .orElseThrow(() -> new RuntimeException("Ride not found"));
+
+        if (ride.getStatus() != RideStatus.REQUESTED) {
+            throw new RuntimeException("Ride is not in REQUESTED state");
+        }
+
+        Driver driver = driverRepository
+                .findByAvailability(DriverAvailability.AVAILABLE)
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("No available drivers"));
+
+        // Assign driver
+        ride.setDriver(driver);
+        ride.setStatus(RideStatus.ACCEPTED);
+
+        // Update driver availability
+        driver.setAvailability(DriverAvailability.UNAVAILABLE);
+
+        driverRepository.save(driver);
+        return mapToDto(rideRepository.save(ride));
+    }
+
+
+    @Override
     public RideDto updateRideStatus(Long rideId, RideStatus status) {
         Ride ride = rideRepository.findById(rideId)
                 .orElseThrow(() -> new RuntimeException(
@@ -81,6 +110,45 @@ public class RideServiceImpl implements RideService {
         Ride updatedRide = rideRepository.save(ride);
         return mapToDto(updatedRide);
     }
+
+    @Override
+    public RideDto startRide(Long rideId) {
+
+        Ride ride = rideRepository.findById(rideId)
+                .orElseThrow(() -> new RuntimeException("Ride not found"));
+
+        if (ride.getStatus() != RideStatus.ACCEPTED) {
+            throw new RuntimeException("Ride must be ACCEPTED to start");
+        }
+
+        ride.setStatus(RideStatus.ONGOING);
+        return mapToDto(rideRepository.save(ride));
+    }
+
+    @Override
+    public RideDto completeRide(Long rideId) {
+
+        Ride ride = rideRepository.findById(rideId)
+                .orElseThrow(() -> new RuntimeException("Ride not found"));
+
+        if (ride.getStatus() != RideStatus.ONGOING) {
+            throw new RuntimeException("Ride must be ONGOING to complete");
+        }
+
+        // Complete ride
+        ride.setStatus(RideStatus.COMPLETED);
+
+        // Make driver AVAILABLE again
+        Driver driver = ride.getDriver();
+        if (driver != null) {
+            driver.setAvailability(DriverAvailability.AVAILABLE);
+            driverRepository.save(driver);
+        }
+
+        return mapToDto(rideRepository.save(ride));
+    }
+
+
 
     private RideDto mapToDto(Ride ride) {
         return new RideDto(
