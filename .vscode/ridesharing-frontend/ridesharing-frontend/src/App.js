@@ -1,25 +1,19 @@
-import logo from './logo.svg';
-import './App.css';
+import { useState } from "react";
+import Login from "./auth/Login";
+import UserDashboard from "./pages/UserDashboard";
+import DriverDashboard from "./pages/DriverDashboard";
+import { getTokenData } from "./utils/jwt";
 
 function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
+  const [auth, setAuth] = useState(getTokenData());
+
+  if (!auth) {
+    return <Login onLogin={setAuth} />;
+  }
+
+  return auth.role === "USER"
+    ? <UserDashboard userId={auth.id} />
+    : <DriverDashboard driverId={auth.id} />;
 }
 
 export default App;
