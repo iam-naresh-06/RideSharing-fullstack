@@ -5,6 +5,10 @@ import com.example.springapp.dto.DriverDto;
 import com.example.springapp.enums.DriverAvailability;
 import com.example.springapp.service.DriverService;
 import org.springframework.web.bind.annotation.*;
+import java.util.Map;
+import com.example.springapp.enums.DriverAvailability;
+
+
 
 import java.util.List;
 
@@ -50,6 +54,17 @@ public class DriverController {
             @PathVariable Long id,
             @RequestParam DriverAvailability status) {
         return driverService.updateAvailability(id, status);
+    }
+
+    @PutMapping("/{id}/availability")
+    public DriverDto updateAvailability(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body
+    ) {
+        DriverAvailability availability =
+                DriverAvailability.valueOf(body.get("availability"));
+
+        return driverService.updateAvailability(id, availability);
     }
 }
 
