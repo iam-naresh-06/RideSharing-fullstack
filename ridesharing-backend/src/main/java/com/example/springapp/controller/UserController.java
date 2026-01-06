@@ -21,6 +21,7 @@ public class UserController {
     // Register a new user (POST)
     @PostMapping("/register")
     public UserDto registerUser(@RequestBody CreateUserRequest request) {
+        System.out.println(">>> UserController.registerUser HIT <<<");
         return userService.registerUser(request);
     }
 

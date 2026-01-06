@@ -40,7 +40,7 @@ public class UserServiceImpl implements UserService {
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setPhone(request.getPhone());
-        user.setRole(UserRole.RIDER);
+        user.setRole(UserRole.USER);
 
         return mapToDto(userRepository.save(user));
     }

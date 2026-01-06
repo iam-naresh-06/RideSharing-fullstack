@@ -1,6 +1,7 @@
 package com.example.springapp.enums;
 
 public enum UserRole {
-    RIDER,
+    USER,
+    DRIVER,
     ADMIN
 }
