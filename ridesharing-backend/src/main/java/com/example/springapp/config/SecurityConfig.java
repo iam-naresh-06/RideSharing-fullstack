@@ -7,6 +7,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -14,6 +15,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
+@EnableWebSecurity
 public class SecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
@@ -22,43 +24,30 @@ public class SecurityConfig {
         this.jwtAuthFilter = jwtAuthFilter;
     }
 
-    // 🔐 Password encoder
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // 🔐 Authentication manager (used in AuthController)
     @Bean
     public AuthenticationManager authenticationManager(
-            AuthenticationConfiguration configuration) throws Exception {
-        return configuration.getAuthenticationManager();
+            AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
     }
 
-    // 🔐 Main security configuration
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
         http
-            // Disable CSRF (JWT based auth)
             .csrf(csrf -> csrf.disable())
-
-            // Stateless session (no HTTP session)
+            .httpBasic(basic -> basic.disable())
+            .formLogin(form -> form.disable())
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
 
-            // Disable default login mechanisms
-            .httpBasic(basic -> basic.disable())
-            .formLogin(form -> form.disable())
-
-            // Authorization rules
             .authorizeHttpRequests(auth -> auth
-
-                // Preflight requests
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-
-                // Public APIs
+                // Public endpoints
                 .requestMatchers(
                     "/api/auth/**",
                     "/api/users/register",
@@ -66,26 +55,15 @@ public class SecurityConfig {
                     "/actuator/**"
                 ).permitAll()
 
-                // RIDER APIs
-                .requestMatchers(
-                    "/api/rides/request",
-                    "/api/rides/user/**"
-                ).hasRole("RIDER")
+                // USER APIs
+                .requestMatchers("/api/rides/user/**").hasRole("RIDER")
 
                 // DRIVER APIs
-                .requestMatchers(
-                    "/api/drivers/**",
-                    "/api/rides/driver/**",
-                    "/api/rides/*/assign",
-                    "/api/rides/*/start",
-                    "/api/rides/*/complete"
-                ).hasRole("DRIVER")
+                .requestMatchers("/api/rides/driver/**").hasRole("DRIVER")
 
-                // Everything else requires authentication
                 .anyRequest().authenticated()
             )
 
-            // JWT filter
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
