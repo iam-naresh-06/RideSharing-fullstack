@@ -19,11 +19,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getServletPath();
-        System.out.println("JwtAuthFilter.shouldNotFilter → " + path);
 
         return path.startsWith("/api/auth")
-            || path.startsWith("/api/users")
-            || path.startsWith("/api/drivers")
+            || path.startsWith("/api/users/register")
+            || path.startsWith("/api/drivers/register")
             || path.startsWith("/actuator");
     }
 
@@ -34,8 +33,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        System.out.println("JwtAuthFilter.doFilterInternal HIT → " + request.getServletPath());
-
         String header = request.getHeader("Authorization");
 
         if (header != null && header.startsWith("Bearer ")) {
@@ -43,11 +40,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 String token = header.substring(7);
                 String subject = JwtUtil.validateAndGetSubject(token);
 
-                String role = subject.split(":")[0];
+                // subject format: ROLE:email
+                String[] parts = subject.split(":");
+                String role = parts[0];
+                String email = parts[1];
 
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
-                                subject,
+                                email,
                                 null,
                                 List.of(new SimpleGrantedAuthority("ROLE_" + role))
                         );
