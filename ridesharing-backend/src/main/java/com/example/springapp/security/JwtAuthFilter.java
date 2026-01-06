@@ -19,8 +19,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getServletPath();
+
         return path.startsWith("/api/auth")
-                || path.startsWith("/api/users/register");
+                || path.startsWith("/api/users/register")
+                || path.startsWith("/api/drivers/register");
     }
 
     @Override
@@ -32,28 +34,34 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String header = request.getHeader("Authorization");
 
-        if (header != null && header.startsWith("Bearer ")) {
-            try {
-                String token = header.substring(7);
-                String subject = JwtUtil.validateAndGetSubject(token);
+        if (header == null || !header.startsWith("Bearer ")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
 
-                // subject = ROLE:email
-                String[] parts = subject.split(":");
-                String role = parts[0];
+        try {
+            String token = header.substring(7);
 
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(
-                                subject,
-                                null,
-                                List.of(new SimpleGrantedAuthority("ROLE_" + role))
-                        );
+            // ✅ MUST MATCH JwtUtil
+            String subject = JwtUtil.extractSubject(token);
 
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+            // subject format: ROLE:email
+            String[] parts = subject.split(":");
+            String role = parts[0];
+            String email = parts[1];
 
-            } catch (Exception e) {
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                return;
-            }
+            UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(
+                            email,
+                            null,
+                            List.of(new SimpleGrantedAuthority("ROLE_" + role))
+                    );
+
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        } catch (Exception ex) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
         }
 
         filterChain.doFilter(request, response);

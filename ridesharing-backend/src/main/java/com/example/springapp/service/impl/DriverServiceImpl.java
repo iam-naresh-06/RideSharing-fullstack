@@ -3,8 +3,11 @@ package com.example.springapp.service.impl;
 import com.example.springapp.dto.CreateDriverRequest;
 import com.example.springapp.dto.DriverDto;
 import com.example.springapp.entity.Driver;
+import com.example.springapp.entity.User;
 import com.example.springapp.enums.DriverAvailability;
+import com.example.springapp.enums.UserRole;
 import com.example.springapp.repository.DriverRepository;
+import com.example.springapp.repository.UserRepository;
 import com.example.springapp.service.DriverService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -16,29 +19,45 @@ import java.util.stream.Collectors;
 public class DriverServiceImpl implements DriverService {
 
     private final DriverRepository driverRepository;
+    private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public DriverServiceImpl(DriverRepository driverRepository,
-                             PasswordEncoder passwordEncoder) {
+    public DriverServiceImpl(
+            DriverRepository driverRepository,
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder
+    ) {
         this.driverRepository = driverRepository;
+        this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public DriverDto registerDriver(CreateDriverRequest request) {
 
-        if (driverRepository.existsByEmail(request.getEmail())) {
+        if (userRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Email already in use");
         }
 
-        if (driverRepository.existsByPhone(request.getPhone())) {
+        if (userRepository.existsByPhone(request.getPhone())) {
             throw new RuntimeException("Phone number already in use");
         }
 
+        // 1️⃣ CREATE AUTH USER (for login)
+        User user = new User();
+        user.setName(request.getName());
+        user.setEmail(request.getEmail());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setPhone(request.getPhone());
+        user.setRole(UserRole.DRIVER);
+
+        userRepository.save(user);
+
+        // 2️⃣ CREATE DRIVER PROFILE
         Driver driver = new Driver();
         driver.setName(request.getName());
         driver.setEmail(request.getEmail());
-        driver.setPassword(passwordEncoder.encode(request.getPassword()));
+        driver.setPassword(user.getPassword()); // SAME HASHED PASSWORD
         driver.setPhone(request.getPhone());
         driver.setVehicleNumber(request.getVehicleNumber());
         driver.setAvailability(DriverAvailability.UNAVAILABLE);
