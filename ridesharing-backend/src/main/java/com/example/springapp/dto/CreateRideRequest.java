@@ -6,17 +6,26 @@ public class CreateRideRequest {
     private String pickupLocation;
     private String dropLocation;
 
-    public CreateRideRequest() {}
+    public Long getUserId() {
+        return userId;
+    }
 
-    public Long getUserId() { return userId; }
-    public void setUserId(Long userId) { this.userId = userId; }
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
 
-    public String getPickupLocation() { return pickupLocation; }
+    public String getPickupLocation() {
+        return pickupLocation;
+    }
+
     public void setPickupLocation(String pickupLocation) {
         this.pickupLocation = pickupLocation;
     }
 
-    public String getDropLocation() { return dropLocation; }
+    public String getDropLocation() {
+        return dropLocation;
+    }
+
     public void setDropLocation(String dropLocation) {
         this.dropLocation = dropLocation;
     }

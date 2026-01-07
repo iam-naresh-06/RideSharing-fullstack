@@ -1,42 +1,37 @@
 package com.example.springapp.security;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 
-import java.security.Key;
+import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 public class JwtUtil {
 
-    // ✅ BASE64-safe 256-bit key
-    private static final Key SECRET_KEY =
-            Keys.hmacShaKeyFor(
-                "my-super-secret-key-my-super-secret-key"
-                .getBytes()
-            );
+    private static final String SECRET_KEY = "ride-sharing-secret-key-ride-sharing-secret-key";
+    private static final long EXPIRATION_TIME = 1000 * 60 * 60 * 10; // 10 hours
 
-    private static final long EXPIRATION_TIME = 24 * 60 * 60 * 1000; // 1 day
+    private static final SecretKey KEY =
+            Keys.hmacShaKeyFor(SECRET_KEY.getBytes(StandardCharsets.UTF_8));
 
     public static String generateToken(String subject) {
-
         return Jwts.builder()
                 .setSubject(subject)
                 .setIssuedAt(new Date())
-                .setExpiration(
-                        new Date(System.currentTimeMillis() + EXPIRATION_TIME)
-                )
-                .signWith(SECRET_KEY, SignatureAlgorithm.HS256)
+                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
+                .signWith(KEY)
                 .compact();
     }
 
-    public static String extractSubject(String token) {
-
-        return Jwts.parserBuilder()
-                .setSigningKey(SECRET_KEY)
+    public static String validateAndGetSubject(String token) {
+        Claims claims = Jwts.parserBuilder()
+                .setSigningKey(KEY)
                 .build()
                 .parseClaimsJws(token)
-                .getBody()
-                .getSubject();
+                .getBody();
+
+        return claims.getSubject();
     }
 }

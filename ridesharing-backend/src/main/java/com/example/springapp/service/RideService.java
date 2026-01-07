@@ -1,28 +1,21 @@
 package com.example.springapp.service;
 
 import com.example.springapp.dto.CreateRideRequest;
-import com.example.springapp.dto.RideDto;
-import com.example.springapp.enums.RideStatus;
+import com.example.springapp.dto.RideResponseDto;
 
 import java.util.List;
 
 public interface RideService {
 
-    RideDto requestRide(CreateRideRequest request);
+    RideResponseDto requestRide(CreateRideRequest request, String userEmail);
 
-    RideDto getRideById(Long id);
+    List<RideResponseDto> getUserRides(Long userId);
 
-    List<RideDto> getRidesByUser(Long userId);
+    List<RideResponseDto> getDriverRides(Long driverId);
 
-    List<RideDto> getRidesByDriver(Long driverId);
+    RideResponseDto assignDriver(Long rideId, Long driverId);
 
-    RideDto updateRideStatus(Long rideId, RideStatus status);
+    RideResponseDto startRide(Long rideId);
 
-    RideDto assignDriver(Long rideId);
-
-    RideDto startRide(Long rideId);
-    
-    RideDto completeRide(Long rideId);
-
-
+    RideResponseDto completeRide(Long rideId);
 }

@@ -17,35 +17,33 @@ import java.util.List;
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getServletPath();
-
-        return path.startsWith("/api/auth")
-                || path.startsWith("/api/users/register")
-                || path.startsWith("/api/drivers/register");
-    }
-
-    @Override
     protected void doFilterInternal(
             HttpServletRequest request,
             HttpServletResponse response,
             FilterChain filterChain
     ) throws ServletException, IOException {
 
+        String path = request.getServletPath();
+
+        // ✅ DO NOT TOUCH LOGIN / REGISTER
+        if (path.equals("/api/auth/login")
+                || path.equals("/api/users/register")
+                || path.equals("/api/drivers/register")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String header = request.getHeader("Authorization");
 
         if (header == null || !header.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
 
         try {
             String token = header.substring(7);
+            String subject = JwtUtil.validateAndGetSubject(token);
 
-            // ✅ MUST MATCH JwtUtil
-            String subject = JwtUtil.extractSubject(token);
-
-            // subject format: ROLE:email
             String[] parts = subject.split(":");
             String role = parts[0];
             String email = parts[1];
@@ -59,11 +57,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        } catch (Exception ex) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            return;
-        }
+            filterChain.doFilter(request, response);
 
-        filterChain.doFilter(request, response);
+        } catch (Exception e) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        }
     }
 }

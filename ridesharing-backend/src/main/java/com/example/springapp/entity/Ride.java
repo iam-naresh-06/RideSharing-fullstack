@@ -12,6 +12,11 @@ public class Ride {
     private Long id;
 
     @Column(nullable = false)
+    private Long userId;
+
+    private Long driverId;
+
+    @Column(nullable = false)
     private String pickupLocation;
 
     @Column(nullable = false)
@@ -19,38 +24,51 @@ public class Ride {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private RideStatus status = RideStatus.REQUESTED;
+    private RideStatus status;
 
-    @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    // ---------- GETTERS & SETTERS ----------
 
-    @ManyToOne
-    @JoinColumn(name = "driver_id")
-    private Driver driver;
+    public Long getId() {
+        return id;
+    }
 
-    public Ride() {}
+    public Long getUserId() {
+        return userId;
+    }
 
-    // Getters and setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
 
-    public String getPickupLocation() { return pickupLocation; }
+    public Long getDriverId() {
+        return driverId;
+    }
+
+    public void setDriverId(Long driverId) {
+        this.driverId = driverId;
+    }
+
+    public String getPickupLocation() {
+        return pickupLocation;
+    }
+
     public void setPickupLocation(String pickupLocation) {
         this.pickupLocation = pickupLocation;
     }
 
-    public String getDropLocation() { return dropLocation; }
+    public String getDropLocation() {
+        return dropLocation;
+    }
+
     public void setDropLocation(String dropLocation) {
         this.dropLocation = dropLocation;
     }
 
-    public RideStatus getStatus() { return status; }
-    public void setStatus(RideStatus status) { this.status = status; }
+    public RideStatus getStatus() {
+        return status;
+    }
 
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
-
-    public Driver getDriver() { return driver; }
-    public void setDriver(Driver driver) { this.driver = driver; }
+    public void setStatus(RideStatus status) {
+        this.status = status;
+    }
 }

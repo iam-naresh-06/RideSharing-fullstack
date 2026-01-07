@@ -1,70 +1,88 @@
 package com.example.springapp.controller;
 
 import com.example.springapp.dto.CreateRideRequest;
-import com.example.springapp.dto.RideDto;
-import com.example.springapp.enums.RideStatus;
+import com.example.springapp.dto.RideResponseDto;
+import com.example.springapp.entity.Driver;
+import com.example.springapp.entity.User;
+import com.example.springapp.repository.DriverRepository;
+import com.example.springapp.repository.UserRepository;
 import com.example.springapp.service.RideService;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/rides")
-@CrossOrigin("*")
 public class RideController {
 
     private final RideService rideService;
+    private final UserRepository userRepository;
+    private final DriverRepository driverRepository;
 
-    public RideController(RideService rideService) {
+    public RideController(
+            RideService rideService,
+            UserRepository userRepository,
+            DriverRepository driverRepository
+    ) {
         this.rideService = rideService;
+        this.userRepository = userRepository;
+        this.driverRepository = driverRepository;
     }
 
-    // 1️⃣ User requests a ride
-    @PostMapping("/request")
-    public RideDto requestRide(@RequestBody CreateRideRequest request) {
-        return rideService.requestRide(request);
+    // USER REQUEST RIDE
+    @PostMapping
+    public RideResponseDto requestRide(
+            @RequestBody CreateRideRequest request,
+            Authentication authentication
+    ) {
+        String email = authentication.getName().split(":")[1];
+        return rideService.requestRide(request, email);
     }
 
-    // 2️⃣ Get ride by ID
-    @GetMapping("/{id}")
-    public RideDto getRideById(@PathVariable Long id) {
-        return rideService.getRideById(id);
+    // USER VIEW RIDES
+    @GetMapping("/user")
+    public List<RideResponseDto> getUserRides(Authentication authentication) {
+        String email = authentication.getName().split(":")[1];
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return rideService.getUserRides(user.getId());
     }
 
-    // 3️⃣ Get all rides for a user
-    @GetMapping("/user/{userId}")
-    public List<RideDto> getRidesByUser(@PathVariable Long userId) {
-        return rideService.getRidesByUser(userId);
+    // DRIVER VIEW RIDES
+    @GetMapping("/driver")
+    public List<RideResponseDto> getDriverRides(Authentication authentication) {
+        String email = authentication.getName().split(":")[1];
+
+        Driver driver = driverRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Driver not found"));
+
+        return rideService.getDriverRides(driver.getId());
     }
 
-    // 4️⃣ Get all rides for a driver
-    @GetMapping("/driver/{driverId}")
-    public List<RideDto> getRidesByDriver(@PathVariable Long driverId) {
-        return rideService.getRidesByDriver(driverId);
-    }
-
-    // 5️⃣ Update ride status
-    @PatchMapping("/{rideId}/status")
-    public RideDto updateRideStatus(
+    // DRIVER ASSIGN RIDE
+    @PostMapping("/{rideId}/assign")
+    public RideResponseDto assignRide(
             @PathVariable Long rideId,
-            @RequestParam RideStatus status) {
-        return rideService.updateRideStatus(rideId, status);
+            Authentication authentication
+    ) {
+        String email = authentication.getName().split(":")[1];
+
+        Driver driver = driverRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Driver not found"));
+
+        return rideService.assignDriver(rideId, driver.getId());
     }
 
-    @PatchMapping("/{rideId}/assign")
-    public RideDto assignDriver(
-            @PathVariable Long rideId) {
-        return rideService.assignDriver(rideId);
-    }
-
-    @PatchMapping("/{rideId}/start")
-    public RideDto startRide(@PathVariable Long rideId) {
+    @PostMapping("/{rideId}/start")
+    public RideResponseDto startRide(@PathVariable Long rideId) {
         return rideService.startRide(rideId);
     }
 
-    @PatchMapping("/{rideId}/complete")
-    public RideDto completeRide(@PathVariable Long rideId) {
+    @PostMapping("/{rideId}/complete")
+    public RideResponseDto completeRide(@PathVariable Long rideId) {
         return rideService.completeRide(rideId);
     }
-
 }
