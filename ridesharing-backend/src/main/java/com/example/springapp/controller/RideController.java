@@ -66,4 +66,26 @@ public class RideController {
     public RideResponseDto completeRide(@PathVariable Long rideId) {
         return rideService.completeRide(rideId);
     }
+
+    // DRIVER ACCEPT RIDE
+    @PostMapping("/{rideId}/accept")
+    public RideResponseDto acceptRide(
+            @PathVariable Long rideId,
+            Authentication authentication
+    ) {
+        String email = authentication.getName();
+        return rideService.acceptRide(rideId, email);
+    }
+
+    // DRIVER DECLINE RIDE
+    @PostMapping("/{rideId}/decline")
+    public RideResponseDto declineRide(
+            @PathVariable Long rideId,
+            Authentication authentication
+    ) {
+        String email = authentication.getName();
+        return rideService.declineRide(rideId, email);
+    }
+
+
 }

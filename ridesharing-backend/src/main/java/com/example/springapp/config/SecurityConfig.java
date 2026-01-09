@@ -25,7 +25,9 @@ public class SecurityConfig {
 
         http
             .csrf(csrf -> csrf.disable())
-            .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .sessionManagement(sm ->
+                sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
             .authorizeHttpRequests(auth -> auth
 
                 // PREFLIGHT
@@ -44,7 +46,9 @@ public class SecurityConfig {
 
                 // DRIVER RIDES
                 .requestMatchers(HttpMethod.GET, "/api/rides/driver").hasAuthority("ROLE_DRIVER")
-                .requestMatchers(HttpMethod.POST, "/api/rides/*/assign").hasAuthority("ROLE_DRIVER")
+
+                .requestMatchers(HttpMethod.POST, "/api/rides/*/accept").hasAuthority("ROLE_DRIVER")
+                .requestMatchers(HttpMethod.POST, "/api/rides/*/decline").hasAuthority("ROLE_DRIVER")
                 .requestMatchers(HttpMethod.POST, "/api/rides/*/start").hasAuthority("ROLE_DRIVER")
                 .requestMatchers(HttpMethod.POST, "/api/rides/*/complete").hasAuthority("ROLE_DRIVER")
 

@@ -15,6 +15,10 @@ public interface RideService {
 
     RideResponseDto assignDriverByEmail(Long rideId, String driverEmail);
 
+    RideResponseDto acceptRide(Long rideId, String driverEmail);
+
+    RideResponseDto declineRide(Long rideId, String driverEmail);
+
     RideResponseDto startRide(Long rideId);
 
     RideResponseDto completeRide(Long rideId);

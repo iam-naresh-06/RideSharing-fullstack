@@ -122,4 +122,42 @@ public class RideServiceImpl implements RideService {
                 ride.getStatus()
         );
     }
+
+    @Override
+public RideResponseDto acceptRide(Long rideId, String driverEmail) {
+
+    Ride ride = rideRepository.findById(rideId)
+            .orElseThrow(() -> new RuntimeException("Ride not found"));
+
+    if (ride.getStatus() != RideStatus.REQUESTED) {
+        throw new RuntimeException("Ride is not available");
+    }
+
+    Driver driver = driverRepository.findByEmail(driverEmail)
+            .orElseThrow(() -> new RuntimeException("Driver not found"));
+
+    ride.setDriverId(driver.getId());
+    ride.setStatus(RideStatus.ASSIGNED);
+
+    return mapToResponse(rideRepository.save(ride));
+}
+
+@Override
+public RideResponseDto declineRide(Long rideId, String driverEmail) {
+
+    Ride ride = rideRepository.findById(rideId)
+            .orElseThrow(() -> new RuntimeException("Ride not found"));
+
+    if (ride.getStatus() != RideStatus.REQUESTED) {
+        throw new RuntimeException("Ride cannot be declined");
+    }
+
+    // keep ride open
+    ride.setDriverId(null);
+    ride.setStatus(RideStatus.REQUESTED);
+
+    return mapToResponse(rideRepository.save(ride));
+}
+
+
 }
