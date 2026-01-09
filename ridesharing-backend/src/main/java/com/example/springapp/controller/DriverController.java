@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/drivers")
-@CrossOrigin("*")
+@CrossOrigin("http://localhost:3000")
 public class DriverController {
 
     private final DriverService driverService;

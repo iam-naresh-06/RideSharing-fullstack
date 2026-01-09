@@ -1,16 +1,16 @@
-import axiosInstance from "./axiosInstance";
+import api from "./axios";
 
 // 🚕 Request Ride
 export const requestRide = async (pickupLocation, dropLocation) => {
-  const response = await axiosInstance.post("/api/rides", {
+  const response = await api.post("/api/rides", {
     pickupLocation,
-    dropLocation
+    dropLocation,
   });
   return response.data;
 };
 
 // 📄 View User Rides
 export const getUserRides = async () => {
-  const response = await axiosInstance.get("/api/rides/user");
+  const response = await api.get("/api/rides/user");
   return response.data;
 };

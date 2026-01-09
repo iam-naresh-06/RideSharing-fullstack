@@ -1,0 +1,37 @@
+import api from "./axios";
+
+// 🚗 Driver → available rides
+export const getAvailableRides = async () => {
+  const response = await api.get("/api/rides/available");
+  return response.data;
+};
+
+// 🚗 Driver → assigned rides
+export const getDriverRides = async () => {
+  const response = await api.get("/api/rides/driver");
+  return response.data;
+};
+
+// 🚗 Accept ride
+export const acceptRide = async (rideId) => {
+  const response = await api.post(`/api/rides/${rideId}/accept`);
+  return response.data;
+};
+
+// 🚗 Decline ride
+export const declineRide = async (rideId) => {
+  const response = await api.post(`/api/rides/${rideId}/decline`);
+  return response.data;
+};
+
+// 🚗 Start ride
+export const startRide = async (rideId) => {
+  const response = await api.post(`/api/rides/${rideId}/start`);
+  return response.data;
+};
+
+// 🚗 Complete ride
+export const completeRide = async (rideId) => {
+  const response = await api.post(`/api/rides/${rideId}/complete`);
+  return response.data;
+};

@@ -9,7 +9,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
-@CrossOrigin("*")  // Allows frontend to access backend
+@CrossOrigin("http://localhost:3000")  // Allows frontend to access backend
 public class UserController {
 
     private final UserService userService;

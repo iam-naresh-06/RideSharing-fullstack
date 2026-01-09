@@ -10,7 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/rides")
-@CrossOrigin("*")
+@CrossOrigin("http://localhost:3000")
 public class RideController {
 
     private final RideService rideService;
