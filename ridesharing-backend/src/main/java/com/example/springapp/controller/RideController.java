@@ -47,6 +47,13 @@ public class RideController {
         return rideService.getDriverRidesByEmail(email);
     }
 
+    // VIEW AVAILABLE RIDES
+    @GetMapping("/available")
+    public List<RideResponseDto> getAvailableRides(Authentication authentication) {
+        return rideService.getAvailableRides();
+    }
+
+
     // ASSIGN RIDE
     @PostMapping("/{rideId}/assign")
     public RideResponseDto assignRide(

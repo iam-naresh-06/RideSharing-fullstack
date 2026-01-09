@@ -1,34 +1,53 @@
 import { useState } from "react";
-import api from "../api/api";
-import { getTokenData } from "../utils/jwt";
+import { login as loginApi } from "../api/api";
+import { useAuth } from "../auth/AuthContext";
 
-function Login({ onLogin }) {
+export default function Login() {
+  const { login } = useAuth();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
-  const login = async () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
     try {
-      const res = await api.post("/api/auth/login", {
-        email,
-        password,
-      });
-
-      localStorage.setItem("token", res.data);
-      const data = getTokenData();
-      onLogin(data);
-    } catch {
-      alert("Login failed");
+      const response = await loginApi({ email, password });
+      login(response.token);
+    } catch (err) {
+      setError("Invalid credentials");
     }
   };
 
   return (
-    <div>
+    <div style={{ padding: "2rem" }}>
       <h2>Login</h2>
-      <input placeholder="Email" onChange={e => setEmail(e.target.value)} />
-      <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} />
-      <button onClick={login}>Login</button>
+
+      {error && <p style={{ color: "red" }}>{error}</p>}
+
+      <form onSubmit={handleSubmit}>
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        <br /><br />
+
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+        <br /><br />
+
+        <button type="submit">Login</button>
+      </form>
     </div>
   );
 }
-
-export default Login;

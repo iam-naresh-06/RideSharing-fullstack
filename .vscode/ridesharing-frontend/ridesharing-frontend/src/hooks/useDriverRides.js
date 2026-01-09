@@ -1,0 +1,40 @@
+import { useEffect, useState } from "react";
+import {
+  getDriverRides,
+  startRide,
+  completeRide
+} from "../api/driverRideApi";
+
+export const useDriverRides = () => {
+  const [rides, setRides] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const loadDriverRides = async () => {
+    setLoading(true);
+    const data = await getDriverRides();
+    setRides(data);
+    setLoading(false);
+  };
+
+  const start = async (rideId) => {
+    await startRide(rideId);
+    await loadDriverRides();
+  };
+
+  const complete = async (rideId) => {
+    await completeRide(rideId);
+    await loadDriverRides();
+  };
+
+  useEffect(() => {
+    loadDriverRides();
+  }, []);
+
+  return {
+    rides,
+    loading,
+    start,
+    complete,
+    refresh: loadDriverRides
+  };
+};

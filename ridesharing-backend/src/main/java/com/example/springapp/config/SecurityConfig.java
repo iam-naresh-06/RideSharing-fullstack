@@ -45,6 +45,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/rides/user").hasAuthority("ROLE_USER")
 
                 // DRIVER
+                .requestMatchers(HttpMethod.GET, "/api/rides/available").hasAuthority("ROLE_DRIVER")
                 .requestMatchers(HttpMethod.GET, "/api/rides/driver").hasAuthority("ROLE_DRIVER")
                 .requestMatchers(HttpMethod.POST, "/api/rides/*/assign").hasAuthority("ROLE_DRIVER")
                 .requestMatchers(HttpMethod.POST, "/api/rides/*/accept").hasAuthority("ROLE_DRIVER")

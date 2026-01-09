@@ -85,6 +85,12 @@ public class RideServiceImpl implements RideService {
         Ride ride = rideRepository.findById(rideId)
                 .orElseThrow(() -> new RuntimeException("Ride not found"));
 
+        if (ride.getStatus() != RideStatus.REQUESTED) {
+        throw new RuntimeException("Ride already accepted");
+        }
+
+        
+
         Driver driver = driverRepository.findByEmail(driverEmail)
                 .orElseThrow(() -> new RuntimeException("Driver not found"));
 
@@ -140,6 +146,17 @@ public class RideServiceImpl implements RideService {
     }
 
     @Override
+        public List<RideResponseDto> getAvailableRides() {
+
+        return rideRepository.findByStatus(RideStatus.REQUESTED)
+                .stream()
+                .filter(ride -> ride.getDriverId() == null)
+                .map(this::mapToResponse)
+                .toList();
+        }
+
+
+    @Override
     public RideResponseDto startRide(Long rideId) {
 
         Ride ride = rideRepository.findById(rideId)
@@ -171,6 +188,8 @@ public class RideServiceImpl implements RideService {
 
         return mapToResponse(ride);
     }
+
+    
 
     // ================= MAPPER =================
 

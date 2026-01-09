@@ -1,13 +1,16 @@
-import { jwtDecode } from "jwt-decode";
-
-
 export function getTokenData() {
   const token = localStorage.getItem("token");
   if (!token) return null;
 
-  const decoded = jwtDecode(token);
-  // subject = "USER:1" or "DRIVER:2"
-  const [role, id] = decoded.sub.split(":");
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1]));
 
-  return { role, id };
+    return {
+      id: payload.id,
+      email: payload.sub,
+      role: payload.role,
+    };
+  } catch {
+    return null;
+  }
 }
