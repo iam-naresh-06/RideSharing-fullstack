@@ -9,11 +9,11 @@ public interface RideService {
 
     RideResponseDto requestRide(CreateRideRequest request, String userEmail);
 
-    List<RideResponseDto> getUserRides(Long userId);
+    List<RideResponseDto> getUserRidesByEmail(String email);
 
-    List<RideResponseDto> getDriverRides(Long driverId);
+    List<RideResponseDto> getDriverRidesByEmail(String email);
 
-    RideResponseDto assignDriver(Long rideId, Long driverId);
+    RideResponseDto assignDriverByEmail(Long rideId, String driverEmail);
 
     RideResponseDto startRide(Long rideId);
 

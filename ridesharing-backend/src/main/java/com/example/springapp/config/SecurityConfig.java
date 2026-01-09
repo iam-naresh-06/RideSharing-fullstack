@@ -25,32 +25,36 @@ public class SecurityConfig {
 
         http
             .csrf(csrf -> csrf.disable())
-            .sessionManagement(sm ->
-                sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            )
+            .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
 
-                // allow preflight
+                // PREFLIGHT
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                 // PUBLIC
                 .requestMatchers(
-                    "/api/auth/**",
-                    "/api/users/register",
-                    "/api/drivers/register"
+                        "/api/auth/**",
+                        "/api/users/register",
+                        "/api/drivers/register"
                 ).permitAll()
 
-                // USER
-                .requestMatchers("/api/users/**").hasRole("USER")
+                // USER RIDES
+                .requestMatchers(HttpMethod.POST, "/api/rides").hasAuthority("ROLE_USER")
+                .requestMatchers(HttpMethod.GET, "/api/rides/user").hasAuthority("ROLE_USER")
 
-                // DRIVER
-                .requestMatchers("/api/drivers/**").hasRole("DRIVER")
+                // DRIVER RIDES
+                .requestMatchers(HttpMethod.GET, "/api/rides/driver").hasAuthority("ROLE_DRIVER")
+                .requestMatchers(HttpMethod.POST, "/api/rides/*/assign").hasAuthority("ROLE_DRIVER")
+                .requestMatchers(HttpMethod.POST, "/api/rides/*/start").hasAuthority("ROLE_DRIVER")
+                .requestMatchers(HttpMethod.POST, "/api/rides/*/complete").hasAuthority("ROLE_DRIVER")
+
+                // USERS / DRIVERS
+                .requestMatchers("/api/users/**").hasAuthority("ROLE_USER")
+                .requestMatchers("/api/drivers/**").hasAuthority("ROLE_DRIVER")
 
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
-
-            // VERY IMPORTANT
             .httpBasic(httpBasic -> httpBasic.disable())
             .formLogin(form -> form.disable());
 

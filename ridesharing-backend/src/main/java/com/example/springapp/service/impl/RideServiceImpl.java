@@ -2,11 +2,13 @@ package com.example.springapp.service.impl;
 
 import com.example.springapp.dto.CreateRideRequest;
 import com.example.springapp.dto.RideResponseDto;
+import com.example.springapp.entity.Driver;
 import com.example.springapp.entity.Ride;
+import com.example.springapp.entity.User;
 import com.example.springapp.enums.RideStatus;
+import com.example.springapp.repository.DriverRepository;
 import com.example.springapp.repository.RideRepository;
 import com.example.springapp.repository.UserRepository;
-import com.example.springapp.repository.DriverRepository;
 import com.example.springapp.service.RideService;
 import org.springframework.stereotype.Service;
 
@@ -30,15 +32,16 @@ public class RideServiceImpl implements RideService {
         this.driverRepository = driverRepository;
     }
 
+    // ================= USER =================
+
     @Override
     public RideResponseDto requestRide(CreateRideRequest request, String userEmail) {
 
-        Long userId = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new RuntimeException("User not found"))
-                .getId();
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
         Ride ride = new Ride();
-        ride.setUserId(userId);
+        ride.setUserId(user.getId());
         ride.setPickupLocation(request.getPickupLocation());
         ride.setDropLocation(request.getDropLocation());
         ride.setStatus(RideStatus.REQUESTED);
@@ -47,28 +50,41 @@ public class RideServiceImpl implements RideService {
     }
 
     @Override
-    public List<RideResponseDto> getUserRides(Long userId) {
-        return rideRepository.findByUserId(userId)
+    public List<RideResponseDto> getUserRidesByEmail(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return rideRepository.findByUserId(user.getId())
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    // ================= DRIVER =================
+
+    @Override
+    public List<RideResponseDto> getDriverRidesByEmail(String email) {
+
+        Driver driver = driverRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Driver not found"));
+
+        return rideRepository.findByDriverId(driver.getId())
                 .stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
 
     @Override
-    public List<RideResponseDto> getDriverRides(Long driverId) {
-        return rideRepository.findByDriverId(driverId)
-                .stream()
-                .map(this::mapToResponse)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public RideResponseDto assignDriver(Long rideId, Long driverId) {
+    public RideResponseDto assignDriverByEmail(Long rideId, String driverEmail) {
 
         Ride ride = rideRepository.findById(rideId)
                 .orElseThrow(() -> new RuntimeException("Ride not found"));
 
-        ride.setDriverId(driverId);
+        Driver driver = driverRepository.findByEmail(driverEmail)
+                .orElseThrow(() -> new RuntimeException("Driver not found"));
+
+        ride.setDriverId(driver.getId());
         ride.setStatus(RideStatus.ASSIGNED);
 
         return mapToResponse(rideRepository.save(ride));
@@ -93,6 +109,8 @@ public class RideServiceImpl implements RideService {
         ride.setStatus(RideStatus.COMPLETED);
         return mapToResponse(rideRepository.save(ride));
     }
+
+    // ================= MAPPER =================
 
     private RideResponseDto mapToResponse(Ride ride) {
         return new RideResponseDto(
