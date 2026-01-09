@@ -40,21 +40,17 @@ public class SecurityConfig {
                         "/api/drivers/register"
                 ).permitAll()
 
-                // USER RIDES
+                // USER
                 .requestMatchers(HttpMethod.POST, "/api/rides").hasAuthority("ROLE_USER")
                 .requestMatchers(HttpMethod.GET, "/api/rides/user").hasAuthority("ROLE_USER")
 
-                // DRIVER RIDES
+                // DRIVER
                 .requestMatchers(HttpMethod.GET, "/api/rides/driver").hasAuthority("ROLE_DRIVER")
-
+                .requestMatchers(HttpMethod.POST, "/api/rides/*/assign").hasAuthority("ROLE_DRIVER")
                 .requestMatchers(HttpMethod.POST, "/api/rides/*/accept").hasAuthority("ROLE_DRIVER")
                 .requestMatchers(HttpMethod.POST, "/api/rides/*/decline").hasAuthority("ROLE_DRIVER")
                 .requestMatchers(HttpMethod.POST, "/api/rides/*/start").hasAuthority("ROLE_DRIVER")
                 .requestMatchers(HttpMethod.POST, "/api/rides/*/complete").hasAuthority("ROLE_DRIVER")
-
-                // USERS / DRIVERS
-                .requestMatchers("/api/users/**").hasAuthority("ROLE_USER")
-                .requestMatchers("/api/drivers/**").hasAuthority("ROLE_DRIVER")
 
                 .anyRequest().authenticated()
             )

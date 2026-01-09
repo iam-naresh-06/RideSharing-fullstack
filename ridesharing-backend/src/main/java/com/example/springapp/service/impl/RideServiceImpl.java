@@ -5,11 +5,14 @@ import com.example.springapp.dto.RideResponseDto;
 import com.example.springapp.entity.Driver;
 import com.example.springapp.entity.Ride;
 import com.example.springapp.entity.User;
+import com.example.springapp.enums.DriverAvailability;
 import com.example.springapp.enums.RideStatus;
 import com.example.springapp.repository.DriverRepository;
 import com.example.springapp.repository.RideRepository;
 import com.example.springapp.repository.UserRepository;
 import com.example.springapp.service.RideService;
+
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -76,7 +79,8 @@ public class RideServiceImpl implements RideService {
     }
 
     @Override
-    public RideResponseDto assignDriverByEmail(Long rideId, String driverEmail) {
+    @Transactional
+    public RideResponseDto acceptRide(Long rideId, String driverEmail) {
 
         Ride ride = rideRepository.findById(rideId)
                 .orElseThrow(() -> new RuntimeException("Ride not found"));
@@ -84,8 +88,53 @@ public class RideServiceImpl implements RideService {
         Driver driver = driverRepository.findByEmail(driverEmail)
                 .orElseThrow(() -> new RuntimeException("Driver not found"));
 
+        // 1️⃣ Check availability
+        if (driver.getAvailability() != DriverAvailability.AVAILABLE) {
+            throw new RuntimeException("Driver is not available");
+        }
+
+        // 2️⃣ Assign driver
         ride.setDriverId(driver.getId());
-        ride.setStatus(RideStatus.ASSIGNED);
+        ride.setStatus(RideStatus.ACCEPTED);
+
+        // 3️⃣ Mark driver busy
+        driver.setAvailability(DriverAvailability.UNAVAILABLE);
+
+        driverRepository.save(driver);
+        rideRepository.save(ride);
+
+        return mapToResponse(ride);
+    }
+
+
+    @Override
+    public RideResponseDto assignDriverByEmail(Long rideId, String driverEmail) {
+
+        Driver driver = driverRepository.findByEmail(driverEmail)
+                .orElseThrow(() -> new RuntimeException("Driver not found"));
+
+        Ride ride = rideRepository.findById(rideId)
+                .orElseThrow(() -> new RuntimeException("Ride not found"));
+
+        ride.setDriverId(driver.getId());
+        ride.setStatus(RideStatus.ACCEPTED);
+
+        return mapToResponse(rideRepository.save(ride));
+    }
+
+    @Override
+    public RideResponseDto declineRide(Long rideId, String driverEmail) {
+
+        Ride ride = rideRepository.findById(rideId)
+                .orElseThrow(() -> new RuntimeException("Ride not found"));
+
+        if (ride.getStatus() != RideStatus.REQUESTED) {
+            throw new RuntimeException("Ride cannot be declined");
+        }
+
+        // Ride remains open for other drivers
+        ride.setDriverId(null);
+        ride.setStatus(RideStatus.REQUESTED);
 
         return mapToResponse(rideRepository.save(ride));
     }
@@ -101,13 +150,26 @@ public class RideServiceImpl implements RideService {
     }
 
     @Override
+    @Transactional
     public RideResponseDto completeRide(Long rideId) {
 
         Ride ride = rideRepository.findById(rideId)
                 .orElseThrow(() -> new RuntimeException("Ride not found"));
 
+        if (ride.getDriverId() == null) {
+            throw new RuntimeException("Ride has no assigned driver");
+        }
+
+        Driver driver = driverRepository.findById(ride.getDriverId())
+                .orElseThrow(() -> new RuntimeException("Driver not found"));
+
         ride.setStatus(RideStatus.COMPLETED);
-        return mapToResponse(rideRepository.save(ride));
+        driver.setAvailability(DriverAvailability.AVAILABLE);
+
+        driverRepository.save(driver);
+        rideRepository.save(ride);
+
+        return mapToResponse(ride);
     }
 
     // ================= MAPPER =================
@@ -122,42 +184,4 @@ public class RideServiceImpl implements RideService {
                 ride.getStatus()
         );
     }
-
-    @Override
-public RideResponseDto acceptRide(Long rideId, String driverEmail) {
-
-    Ride ride = rideRepository.findById(rideId)
-            .orElseThrow(() -> new RuntimeException("Ride not found"));
-
-    if (ride.getStatus() != RideStatus.REQUESTED) {
-        throw new RuntimeException("Ride is not available");
-    }
-
-    Driver driver = driverRepository.findByEmail(driverEmail)
-            .orElseThrow(() -> new RuntimeException("Driver not found"));
-
-    ride.setDriverId(driver.getId());
-    ride.setStatus(RideStatus.ASSIGNED);
-
-    return mapToResponse(rideRepository.save(ride));
-}
-
-@Override
-public RideResponseDto declineRide(Long rideId, String driverEmail) {
-
-    Ride ride = rideRepository.findById(rideId)
-            .orElseThrow(() -> new RuntimeException("Ride not found"));
-
-    if (ride.getStatus() != RideStatus.REQUESTED) {
-        throw new RuntimeException("Ride cannot be declined");
-    }
-
-    // keep ride open
-    ride.setDriverId(null);
-    ride.setStatus(RideStatus.REQUESTED);
-
-    return mapToResponse(rideRepository.save(ride));
-}
-
-
 }
