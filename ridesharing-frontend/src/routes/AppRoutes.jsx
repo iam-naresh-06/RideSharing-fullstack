@@ -1,8 +1,9 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import RequireRole from "../auth/RequireRole";
 
-// PAGES
-import Login from "../pages/Login";
+import RequireRole from "../auth/RequireRole";
+import Login from "../auth/Login";
+
+// Pages
 import UserDashboard from "../pages/user/UserDashboard";
 import DriverDashboard from "../pages/driver/DriverDashboard";
 import Unauthorized from "../pages/Unauthorized";
@@ -17,24 +18,14 @@ const AppRoutes = () => {
         <Route path="/unauthorized" element={<Unauthorized />} />
 
         {/* USER ONLY */}
-        <Route
-          path="/user"
-          element={
-            <RequireRole role="USER">
-              <UserDashboard />
-            </RequireRole>
-          }
-        />
+        <Route element={<RequireRole role="USER" />}>
+          <Route path="/user" element={<UserDashboard />} />
+        </Route>
 
         {/* DRIVER ONLY */}
-        <Route
-          path="/driver"
-          element={
-            <RequireRole role="DRIVER">
-              <DriverDashboard />
-            </RequireRole>
-          }
-        />
+        <Route element={<RequireRole role="DRIVER" />}>
+          <Route path="/driver" element={<DriverDashboard />} />
+        </Route>
 
       </Routes>
     </BrowserRouter>

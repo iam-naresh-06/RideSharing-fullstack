@@ -1,8 +1,8 @@
-import { Navigate } from "react-router-dom";
-import { useAuth } from "./AuthContext";
+import { Navigate, Outlet } from "react-router-dom";
+import { getTokenData } from "../utils/jwt";
 
-export default function RequireRole({ role, children }) {
-  const { auth } = useAuth();
+const RequireRole = ({ role }) => {
+  const auth = getTokenData();
 
   if (!auth) {
     return <Navigate to="/login" replace />;
@@ -12,5 +12,7 @@ export default function RequireRole({ role, children }) {
     return <Navigate to="/unauthorized" replace />;
   }
 
-  return children;
-}
+  return <Outlet />;
+};
+
+export default RequireRole;
