@@ -5,7 +5,7 @@ const RequireRole = ({ role, children }) => {
   const { auth } = useAuth();
 
   console.log("AUTH:", auth);
-  console.log("EXPECTED:", role);
+  console.log("EXPECTED ROLE:", role);
 
   // ❌ Not logged in
   if (!auth) {

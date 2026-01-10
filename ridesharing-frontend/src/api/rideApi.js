@@ -1,41 +1,35 @@
 import api from "./axios";
 
-/* ================= USER ================= */
+// ---------- USER ----------
+export const requestRide = (pickupLocation, dropLocation) =>
+  api.post("/api/rides", { pickupLocation, dropLocation })
+     .then(res => res.data);
 
-// Request a ride
-export const requestRide = (data) => {
-  return api.post("/api/rides", data).then(res => res.data);
-};
+export const getUserRides = () =>
+  api.get("/api/rides/user")
+     .then(res => res.data);
 
-// Get user ride history
-export const getUserRides = () => {
-  return api.get("/api/rides/user").then(res => res.data);
-};
+// ---------- DRIVER ----------
+export const getAvailableRides = () =>
+  api.get("/api/rides/available")
+     .then(res => res.data);
 
+export const getDriverRides = () =>
+  api.get("/api/rides/driver")
+     .then(res => res.data);
 
-/* ================= DRIVER ================= */
+export const acceptRide = (rideId) =>
+  api.post(`/api/rides/${rideId}/accept`)
+     .then(res => res.data);
 
-// Get rides visible to driver
-export const getDriverRides = () => {
-  return api.get("/api/rides/driver").then(res => res.data);
-};
+export const declineRide = (rideId) =>
+  api.post(`/api/rides/${rideId}/decline`)
+     .then(res => res.data);
 
-// Accept ride
-export const acceptRide = (rideId) => {
-  return api.post(`/api/rides/${rideId}/accept`).then(res => res.data);
-};
+export const startRide = (rideId) =>
+  api.post(`/api/rides/${rideId}/start`)
+     .then(res => res.data);
 
-// Decline ride
-export const declineRide = (rideId) => {
-  return api.post(`/api/rides/${rideId}/decline`).then(res => res.data);
-};
-
-// Start ride
-export const startRide = (rideId) => {
-  return api.post(`/api/rides/${rideId}/start`).then(res => res.data);
-};
-
-// Complete ride
-export const completeRide = (rideId) => {
-  return api.post(`/api/rides/${rideId}/complete`);
-};
+export const completeRide = (rideId) =>
+  api.post(`/api/rides/${rideId}/complete`)
+     .then(res => res.data);

@@ -35,7 +35,7 @@ public class RideServiceImpl implements RideService {
         this.driverRepository = driverRepository;
     }
 
-    // ================= USER =================
+    // ================= REQUEST RIDE =================
 
     @Override
     public RideResponseDto requestRide(CreateRideRequest request, String userEmail) {
@@ -52,6 +52,8 @@ public class RideServiceImpl implements RideService {
         return mapToResponse(rideRepository.save(ride));
     }
 
+
+    // ================= GET USER RIDES =================
     @Override
     public List<RideResponseDto> getUserRidesByEmail(String email) {
 
@@ -64,7 +66,7 @@ public class RideServiceImpl implements RideService {
                 .collect(Collectors.toList());
     }
 
-    // ================= DRIVER =================
+    // ================= GET DRIVER RIDES =================
 
     @Override
     public List<RideResponseDto> getDriverRidesByEmail(String email) {
@@ -78,6 +80,8 @@ public class RideServiceImpl implements RideService {
                 .collect(Collectors.toList());
     }
 
+
+    // ================= ACCEPT RIDE =================
     @Override
     @Transactional
     public RideResponseDto acceptRide(Long rideId, String driverEmail) {
@@ -86,10 +90,8 @@ public class RideServiceImpl implements RideService {
                 .orElseThrow(() -> new RuntimeException("Ride not found"));
 
         if (ride.getStatus() != RideStatus.REQUESTED) {
-        throw new RuntimeException("Ride already accepted");
+                throw new RuntimeException("Ride already accepted");
         }
-
-        
 
         Driver driver = driverRepository.findByEmail(driverEmail)
                 .orElseThrow(() -> new RuntimeException("Driver not found"));
@@ -113,6 +115,7 @@ public class RideServiceImpl implements RideService {
     }
 
 
+    // ================= ASSIGN RIDE =================
     @Override
     public RideResponseDto assignDriverByEmail(Long rideId, String driverEmail) {
 
@@ -128,6 +131,8 @@ public class RideServiceImpl implements RideService {
         return mapToResponse(rideRepository.save(ride));
     }
 
+
+    // ================= DECLINE RIDE =================
     @Override
     public RideResponseDto declineRide(Long rideId, String driverEmail) {
 
@@ -145,6 +150,8 @@ public class RideServiceImpl implements RideService {
         return mapToResponse(rideRepository.save(ride));
     }
 
+
+    // ================= GET AVAILABLE RIDES =================
     @Override
         public List<RideResponseDto> getAvailableRides() {
 
@@ -156,6 +163,7 @@ public class RideServiceImpl implements RideService {
         }
 
 
+        // ================= START RIDE =================
     @Override
     public RideResponseDto startRide(Long rideId) {
 
@@ -166,6 +174,8 @@ public class RideServiceImpl implements RideService {
         return mapToResponse(rideRepository.save(ride));
     }
 
+
+    // ================= COMPLETE RIDE =================
     @Override
     @Transactional
     public RideResponseDto completeRide(Long rideId) {
@@ -188,8 +198,6 @@ public class RideServiceImpl implements RideService {
 
         return mapToResponse(ride);
     }
-
-    
 
     // ================= MAPPER =================
 

@@ -8,26 +8,30 @@ export const AuthProvider = ({ children }) => {
     const token = localStorage.getItem("token");
     if (!token) return null;
 
-    const decoded = jwtDecode(token);
-
-    return {
-      token,
-      email: decoded.sub.split(":")[1], // USER:email or DRIVER:email
-      role: decoded.sub.split(":")[0],  // USER or DRIVER
-    };
+    try {
+      const decoded = jwtDecode(token);
+      return {
+        token,
+        role: decoded.sub.split(":")[0],
+        email: decoded.sub.split(":")[1],
+      };
+    } catch {
+      return null;
+    }
   });
 
+  // ✅ LOGIN
   const login = (token) => {
     localStorage.setItem("token", token);
     const decoded = jwtDecode(token);
-
     setAuth({
       token,
-      email: decoded.sub.split(":")[1],
       role: decoded.sub.split(":")[0],
+      email: decoded.sub.split(":")[1],
     });
   };
 
+  // ✅ LOGOUT (THIS IS KEY)
   const logout = () => {
     localStorage.removeItem("token");
     setAuth(null);

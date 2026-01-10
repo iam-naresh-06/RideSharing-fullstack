@@ -1,13 +1,12 @@
-import { AuthProvider } from "./auth/AuthContext";
 import AppRoutes from "./routes/AppRoutes";
 
+import Navbar from "./components/Navbar";
 function App() {
   return (
-    <AuthProvider>
-
-      <AppRoutes />
-
-    </AuthProvider>
+      <>
+        <Navbar />
+        <AppRoutes />
+      </>
   )
 }
 
