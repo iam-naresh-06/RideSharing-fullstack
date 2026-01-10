@@ -8,10 +8,17 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
+
+  // ❌ DO NOT attach token for auth endpoints
+  if (config.url.includes("/api/auth")) {
+    return config;
+  }
+
   const token = localStorage.getItem("token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+
   return config;
 });
 

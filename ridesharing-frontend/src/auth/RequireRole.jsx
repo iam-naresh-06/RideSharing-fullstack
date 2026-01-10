@@ -1,18 +1,24 @@
-import { Navigate, Outlet } from "react-router-dom";
-import { getTokenData } from "../utils/jwt";
+import { Navigate } from "react-router-dom";
+import { useAuth } from "./AuthContext";
 
-const RequireRole = ({ role }) => {
-  const auth = getTokenData();
+const RequireRole = ({ role, children }) => {
+  const { auth } = useAuth();
 
+  console.log("AUTH:", auth);
+  console.log("EXPECTED:", role);
+
+  // ❌ Not logged in
   if (!auth) {
     return <Navigate to="/login" replace />;
   }
 
+  // ❌ Logged in but wrong role
   if (auth.role !== role) {
     return <Navigate to="/unauthorized" replace />;
   }
 
-  return <Outlet />;
+  // ✅ Authorized
+  return children;
 };
 
 export default RequireRole;

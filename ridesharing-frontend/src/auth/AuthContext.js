@@ -1,14 +1,31 @@
 import { createContext, useContext, useState } from "react";
-import { getTokenData } from "../utils/jwt";
+import { jwtDecode } from "jwt-decode";
 
-const AuthContext = createContext(null);
+const AuthContext = createContext();
 
-export function AuthProvider({ children }) {
-  const [auth, setAuth] = useState(getTokenData());
+export const AuthProvider = ({ children }) => {
+  const [auth, setAuth] = useState(() => {
+    const token = localStorage.getItem("token");
+    if (!token) return null;
+
+    const decoded = jwtDecode(token);
+
+    return {
+      token,
+      email: decoded.sub.split(":")[1], // USER:email or DRIVER:email
+      role: decoded.sub.split(":")[0],  // USER or DRIVER
+    };
+  });
 
   const login = (token) => {
     localStorage.setItem("token", token);
-    setAuth(getTokenData());
+    const decoded = jwtDecode(token);
+
+    setAuth({
+      token,
+      email: decoded.sub.split(":")[1],
+      role: decoded.sub.split(":")[0],
+    });
   };
 
   const logout = () => {
@@ -21,8 +38,6 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
+};
 
-export function useAuth() {
-  return useContext(AuthContext);
-}
+export const useAuth = () => useContext(AuthContext);
