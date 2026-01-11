@@ -4,9 +4,6 @@ import { useAuth } from "./AuthContext";
 const RequireRole = ({ role, children }) => {
   const { auth } = useAuth();
 
-  console.log("AUTH:", auth);
-  console.log("EXPECTED ROLE:", role);
-
   // ❌ Not logged in
   if (!auth) {
     return <Navigate to="/login" replace />;

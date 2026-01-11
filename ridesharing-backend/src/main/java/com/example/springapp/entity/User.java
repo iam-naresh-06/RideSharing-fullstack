@@ -28,6 +28,9 @@ public class User {
     @Column(nullable = false)
     private UserRole role = UserRole.USER;
 
+    @Column(nullable = false)
+    private boolean enabled = true;
+
     public User() {}
 
     public User(String name, String email, String password, String phone, UserRole role) {
@@ -62,4 +65,8 @@ public class User {
     public UserRole getRole() { return role; }
 
     public void setRole(UserRole role) { this.role = role; }
+
+    public boolean isEnabled() { return enabled; }
+
+    public void setEnabled(boolean enabled) { this.enabled = enabled; }
 }

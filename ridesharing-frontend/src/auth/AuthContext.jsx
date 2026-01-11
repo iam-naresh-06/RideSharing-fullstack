@@ -25,11 +25,13 @@ export const AuthProvider = ({ children }) => {
   const login = (token) => {
     localStorage.setItem("token", token);
     const decoded = jwtDecode(token);
-    setAuth({
+    const authData = {
       token,
       role: decoded.sub.split(":")[0],
       email: decoded.sub.split(":")[1],
-    });
+    };
+    setAuth(authData);
+    return authData;
   };
 
   // ✅ LOGOUT (THIS IS KEY)

@@ -6,6 +6,9 @@ import com.example.springapp.entity.User;
 import com.example.springapp.enums.UserRole;
 import com.example.springapp.repository.UserRepository;
 import com.example.springapp.service.UserService;
+
+import jakarta.transaction.Transactional;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -70,5 +73,13 @@ public class UserServiceImpl implements UserService {
                 user.getPhone(),
                 user.getRole()
         );
+    }
+
+    @Override
+    @Transactional
+    public void toggleUserStatus(Long id) {
+        User user = userRepository.findById(id).orElseThrow(() 
+            -> new RuntimeException("User not found"));
+        user.setEnabled(!user.isEnabled());
     }
 }

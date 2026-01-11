@@ -37,6 +37,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/users/register").permitAll()
                 .requestMatchers("/api/drivers/register").permitAll()
+                
+                // 🧑‍💼 ADMIN
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                 // 👤 USER
                 .requestMatchers(HttpMethod.POST, "/api/rides").hasRole("USER")
@@ -53,9 +56,6 @@ public class SecurityConfig {
                 
                 .requestMatchers(HttpMethod.POST, "/api/drivers/availability/*").hasRole("DRIVER")
                 .requestMatchers(HttpMethod.GET, "/api/drivers/me").hasRole("DRIVER")
-                
-                // 🧑‍💼 ADMIN
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                 // 🔒 FALLBACK
                 .anyRequest().authenticated()

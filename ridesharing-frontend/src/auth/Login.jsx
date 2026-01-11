@@ -1,32 +1,34 @@
-import { useState, useEffect } from "react";
-import { login as loginApi } from "../api/api";
+import { useState } from "react";
+import { login as loginApi } from "../api/authApi";
 import { useAuth } from "./AuthContext";
 import { useNavigate } from "react-router-dom";
 
 export default function Login() {
-  const { login, auth } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  // 🔥 AUTO-REDIRECT AFTER LOGIN
-  useEffect(() => {
-    if (auth) {
-      if (auth.role === "USER") navigate("/user", { replace: true });
-      else if (auth.role === "DRIVER") navigate("/driver", { replace: true });
-    }
-  }, [auth, navigate]);
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
     try {
-      const response = await loginApi({ email, password });
-      login(response.token); // 🔑 this updates auth → triggers useEffect
-    } catch (err) {
+
+      const res = await loginApi({ email, password });
+      const authData = login(res.token);
+      
+      if(authData.role === "ADMIN"){
+        navigate("/admin", { replace: true }); // ✅ forces routing
+      } else if (authData.role === "DRIVER"){
+        navigate("/driver", {replace: true}); // ✅ forces routing
+      } else {
+        navigate("/user", {replace: true}); // ✅ forces routing
+      }
+
+    } catch {
       setError("Invalid credentials");
     }
   };
@@ -43,9 +45,7 @@ export default function Login() {
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          required
         />
-
         <br /><br />
 
         <input
@@ -53,9 +53,7 @@ export default function Login() {
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          required
         />
-
         <br /><br />
 
         <button type="submit">Login</button>

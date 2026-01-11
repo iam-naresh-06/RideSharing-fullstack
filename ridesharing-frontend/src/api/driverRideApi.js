@@ -43,6 +43,6 @@ export const logoutDriver = async () => {
 };
 
 export const setDriverAvailability = async (status) => {
-  const response = await api.post("/api/drivers/availability/${status}");
+  const response = await api.post(`/api/drivers/availability/${status}`);
   return response.data;
 };

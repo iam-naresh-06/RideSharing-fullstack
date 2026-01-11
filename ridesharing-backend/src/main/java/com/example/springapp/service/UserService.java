@@ -13,6 +13,7 @@ public interface UserService {
     UserDto getUserById(Long id);
 
     List<UserDto> getAllUsers();
-
+    
+    void toggleUserStatus(Long id);
     
 }

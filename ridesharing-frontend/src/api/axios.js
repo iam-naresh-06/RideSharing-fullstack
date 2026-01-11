@@ -7,10 +7,10 @@ const api = axios.create({
   },
 });
 
-api.interceptors.request.use((config) => {
-
+api.interceptors.request.use(
+  (config) => {
   // ❌ DO NOT attach token for auth endpoints
-  if (config.url.includes("/api/auth")) {
+  if (config.url && config.url.includes("/api/auth")) {
     return config;
   }
 
@@ -20,6 +20,8 @@ api.interceptors.request.use((config) => {
   }
 
   return config;
-});
+},
+  (error) =>  Promise.reject(error)
+);
 
 export default api;

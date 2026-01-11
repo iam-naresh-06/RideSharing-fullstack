@@ -1,39 +1,38 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-
 import RequireRole from "../auth/RequireRole";
-import { useAuth } from "../auth/AuthContext";
-import Login from "../auth/Login";
 
+import Login from "../auth/Login";
 import UserDashboard from "../pages/user/UserDashboard";
 import DriverDashboard from "../pages/driver/DriverDashboard";
 import Unauthorized from "../pages/Unauthorized";
 import AdminDashboard from "../pages/admin/AdminDashboard";
+import AdminLayout from "../pages/admin/AdminLayout";
+import AdminUsers from "../pages/admin/AdminUsers";
+import AdminDrivers from "../pages/admin/AdminDrivers";
+import AdminRides from "../pages/admin/AdminRides";
 
-const AppRoutes = () => {
+import { useAuth } from "../auth/AuthContext";
+
+export default function AppRoutes() {
   const { auth } = useAuth();
 
   return (
     <Routes>
-
-      {/* ADMIN */}
-      <Route
-        path="/admin"
-        element={
-          <RequireRole role="ADMIN">
-            <AdminDashboard />
-          </RequireRole>
-        }
-      />
-
       {/* DEFAULT */}
       <Route
         path="/"
         element={
-          auth
-            ? auth.role === "USER"
-              ? <Navigate to="/user" replace />
-              : <Navigate to="/driver" replace />
-            : <Navigate to="/login" replace />
+          auth ? (
+            auth.role === "ADMIN" ? (
+              <Navigate to="/admin" replace />
+            ) : auth.role === "DRIVER" ? (
+              <Navigate to="/driver" replace />
+            ) : (
+              <Navigate to="/user" replace />
+            )
+          ) : (
+            <Navigate to="/login" replace />
+          )
         }
       />
 
@@ -61,10 +60,23 @@ const AppRoutes = () => {
         }
       />
 
+      {/* ADMIN */}
+      <Route
+        path="/admin"
+        element={
+          <RequireRole role="ADMIN">
+            <AdminLayout />
+          </RequireRole>
+        }
+      />
+      <Route index element={<AdminDashboard />} />
+      <Route path="users" element={<AdminUsers />} />
+      <Route path="drivers" element={<AdminDrivers />} />
+      <Route path="rides" element={<AdminRides />} />
+      
+
       {/* FALLBACK */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
-};
-
-export default AppRoutes;
+}

@@ -4,6 +4,7 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell
 } from "recharts";
+import AdminRidesTable from "./AdminRideTable";
 
 const COLORS = ["#4CAF50", "#FF9800", "#2196F3", "#F44336"];
 
@@ -30,10 +31,11 @@ export default function AdminDashboard() {
   ];
 
   return (
+    
     <div style={{ padding: 20 }}>
       <h2>Admin Dashboard</h2>
 
-      {/* ===== KPI CARDS ===== */}
+      {/* KPI CARDS */}
       <div style={gridStyle}>
         <Card title="Total Users" value={data.totalUsers} />
         <Card title="Total Drivers" value={data.totalDrivers} />
@@ -41,9 +43,8 @@ export default function AdminDashboard() {
         <Card title="Completed Rides" value={data.completedRides} />
       </div>
 
-      {/* ===== CHARTS ===== */}
+      {/* CHARTS */}
       <div style={gridStyle}>
-        {/* Ride Status */}
         <ChartBox title="Ride Status">
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={rideChart}>
@@ -55,16 +56,10 @@ export default function AdminDashboard() {
           </ResponsiveContainer>
         </ChartBox>
 
-        {/* Driver Availability */}
         <ChartBox title="Driver Availability">
           <ResponsiveContainer width="100%" height={250}>
             <PieChart>
-              <Pie
-                data={driverChart}
-                dataKey="value"
-                nameKey="name"
-                outerRadius={90}
-              >
+              <Pie data={driverChart} dataKey="value" nameKey="name" outerRadius={90}>
                 {driverChart.map((_, i) => (
                   <Cell key={i} fill={COLORS[i]} />
                 ))}
@@ -74,7 +69,11 @@ export default function AdminDashboard() {
           </ResponsiveContainer>
         </ChartBox>
       </div>
+
+      {/* RIDES TABLE */}
+      <AdminRidesTable />
     </div>
+    
   );
 }
 
