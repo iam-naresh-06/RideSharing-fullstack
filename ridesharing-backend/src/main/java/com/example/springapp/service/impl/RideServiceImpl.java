@@ -164,15 +164,31 @@ public class RideServiceImpl implements RideService {
 
 
         // ================= START RIDE =================
-    @Override
-    public RideResponseDto startRide(Long rideId) {
+        @Override
+        @Transactional
+        public RideResponseDto startRide(Long rideId, String driverEmail) {
 
         Ride ride = rideRepository.findById(rideId)
                 .orElseThrow(() -> new RuntimeException("Ride not found"));
 
+        // 1️⃣ Ride must be ACCEPTED
+        if (ride.getStatus() != RideStatus.ACCEPTED) {
+                throw new RuntimeException("Ride cannot be started");
+        }
+
+        // 2️⃣ Ensure correct driver
+        Driver driver = driverRepository.findByEmail(driverEmail)
+                .orElseThrow(() -> new RuntimeException("Driver not found"));
+
+        if (!driver.getId().equals(ride.getDriverId())) {
+                throw new RuntimeException("You are not assigned to this ride");
+        }
+
+        // 3️⃣ Update status
         ride.setStatus(RideStatus.ONGOING);
+
         return mapToResponse(rideRepository.save(ride));
-    }
+        }
 
 
     // ================= COMPLETE RIDE =================
@@ -197,6 +213,14 @@ public class RideServiceImpl implements RideService {
         rideRepository.save(ride);
 
         return mapToResponse(ride);
+    }
+
+    @Override
+    public List<RideResponseDto> getAllRides() {
+        return rideRepository.findAll()
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
     }
 
     // ================= MAPPER =================

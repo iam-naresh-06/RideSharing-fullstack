@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from "react";
 import { jwtDecode } from "jwt-decode";
+import { logoutDriver } from "../api/driverRideApi";
 
 const AuthContext = createContext();
 
@@ -32,7 +33,14 @@ export const AuthProvider = ({ children }) => {
   };
 
   // ✅ LOGOUT (THIS IS KEY)
-  const logout = () => {
+
+  const logout = async () => {
+    try {
+      await logoutDriver(); // 🔥 notify backend
+    } catch (e) {
+      console.warn("Logout API failed, clearing token anyway");
+    }
+
     localStorage.removeItem("token");
     setAuth(null);
   };

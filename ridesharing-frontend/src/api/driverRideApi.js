@@ -35,3 +35,14 @@ export const completeRide = async (rideId) => {
   const response = await api.post(`/api/rides/${rideId}/complete`);
   return response.data;
 };
+
+// 🚗 Driver → unavailable rides
+export const logoutDriver = async () => {
+  const response = await api.post("/api/driver/logout");
+  return response.data;
+};
+
+export const setDriverAvailability = async (status) => {
+  const response = await api.post("/api/drivers/availability/${status}");
+  return response.data;
+};

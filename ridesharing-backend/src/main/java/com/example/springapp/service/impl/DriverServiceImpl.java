@@ -11,6 +11,7 @@ import com.example.springapp.repository.UserRepository;
 import com.example.springapp.service.DriverService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -98,6 +99,24 @@ public class DriverServiceImpl implements DriverService {
 
         driver.setAvailability(availability);
         return mapToDto(driverRepository.save(driver));
+    }
+
+    @Override
+    @Transactional
+    public void updateAvailabilityByEmail(String email, DriverAvailability availability) {
+
+        Driver driver = driverRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Driver not found"));
+
+        driver.setAvailability(availability);
+        driverRepository.save(driver);
+    }
+
+    @Override
+    public DriverDto getDriverByEmail(String email) {
+        Driver driver = driverRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Driver not found"));
+        return mapToDto(driver);
     }
 
     private DriverDto mapToDto(Driver driver) {

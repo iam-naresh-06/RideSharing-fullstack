@@ -2,11 +2,15 @@ package com.example.springapp.controller;
 
 import com.example.springapp.dto.AuthResponse;
 import com.example.springapp.dto.LoginRequest;
+import com.example.springapp.enums.DriverAvailability;
 import com.example.springapp.security.JwtUtil;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import com.example.springapp.enums.DriverAvailability;
+import com.example.springapp.service.DriverService;
+
 
 @RestController
 @RequestMapping("/api/auth")
@@ -14,9 +18,14 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
+    private final DriverService driverService;
 
-    public AuthController(AuthenticationManager authenticationManager) {
+    public AuthController(
+            AuthenticationManager authenticationManager,
+            DriverService driverService
+    ) {
         this.authenticationManager = authenticationManager;
+        this.driverService = driverService;
     }
 
     @PostMapping("/login")
@@ -30,14 +39,23 @@ public class AuthController {
                         )
                 );
 
-        // ROLE + EMAIL
         String role = authentication.getAuthorities()
-                .iterator().next()
+                .iterator()
+                .next()
                 .getAuthority()
                 .replace("ROLE_", "");
 
-        String subject = role + ":" + authentication.getName();
+        String email = authentication.getName();
 
+        // ✅ AUTO SET DRIVER AVAILABLE ON LOGIN
+        if ("DRIVER".equals(role)) {
+            driverService.updateAvailabilityByEmail(
+                    email,
+                    DriverAvailability.AVAILABLE
+            );
+        }
+
+        String subject = role + ":" + email;
         String token = JwtUtil.generateToken(subject);
 
         return new AuthResponse(token);

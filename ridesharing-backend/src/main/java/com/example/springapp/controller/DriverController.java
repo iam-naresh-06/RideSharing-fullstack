@@ -4,11 +4,8 @@ import com.example.springapp.dto.CreateDriverRequest;
 import com.example.springapp.dto.DriverDto;
 import com.example.springapp.enums.DriverAvailability;
 import com.example.springapp.service.DriverService;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import java.util.Map;
-import com.example.springapp.enums.DriverAvailability;
-
-
 
 import java.util.List;
 
@@ -23,48 +20,45 @@ public class DriverController {
         this.driverService = driverService;
     }
 
-    // 1️⃣ Register a new driver
+    // 1️⃣ Register Driver (PUBLIC)
     @PostMapping("/register")
     public DriverDto registerDriver(@RequestBody CreateDriverRequest request) {
         return driverService.registerDriver(request);
     }
 
-    // 2️⃣ Get driver by ID
-    @GetMapping("/{id}")
-    public DriverDto getDriverById(@PathVariable Long id) {
-        return driverService.getDriverById(id);
+    // 2️⃣ Toggle availability (JWT BASED)
+    @PostMapping("/availability/{status}")
+    public void updateAvailability(
+            @PathVariable DriverAvailability status,
+            Authentication authentication
+    ) {
+        String email = authentication.getName();
+        driverService.updateAvailabilityByEmail(email, status);
     }
 
-    // 3️⃣ Get all drivers
-    @GetMapping
-    public List<DriverDto> getAllDrivers() {
-        return driverService.getAllDrivers();
+    // 3️⃣ Get logged-in driver profile
+    @GetMapping("/me")
+    public DriverDto getMyProfile(Authentication authentication) {
+        String email = authentication.getName();
+        return driverService.getDriverByEmail(email);
     }
 
-    // 4️⃣ Get drivers by availability
+    // ⛔ Optional (admin/debug)
     @GetMapping("/availability/{status}")
     public List<DriverDto> getDriversByAvailability(
-            @PathVariable DriverAvailability status) {
+            @PathVariable DriverAvailability status
+    ) {
         return driverService.getDriversByAvailability(status);
     }
 
-    // 5️⃣ Update driver availability
-    @PatchMapping("/{id}/availability")
-    public DriverDto updateAvailability(
-            @PathVariable Long id,
-            @RequestParam DriverAvailability status) {
-        return driverService.updateAvailability(id, status);
-    }
+    @PostMapping("/logout")
+    public void logoutDriver(Authentication authentication) {
 
-    @PutMapping("/{id}/availability")
-    public DriverDto updateAvailability(
-            @PathVariable Long id,
-            @RequestBody Map<String, String> body
-    ) {
-        DriverAvailability availability =
-                DriverAvailability.valueOf(body.get("availability"));
+        String email = authentication.getName();
 
-        return driverService.updateAvailability(id, availability);
+        driverService.updateAvailabilityByEmail(
+                email,
+                DriverAvailability.UNAVAILABLE
+        );
     }
 }
-

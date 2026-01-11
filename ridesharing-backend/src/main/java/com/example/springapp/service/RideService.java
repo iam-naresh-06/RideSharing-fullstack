@@ -14,6 +14,8 @@ public interface RideService {
     List<RideResponseDto> getDriverRidesByEmail(String email);
 
     List<RideResponseDto> getAvailableRides();
+
+    List<RideResponseDto> getAllRides();
     
     RideResponseDto assignDriverByEmail(Long rideId, String driverEmail);
 
@@ -21,9 +23,8 @@ public interface RideService {
 
     RideResponseDto declineRide(Long rideId, String driverEmail);
 
-    RideResponseDto startRide(Long rideId);
-
+    RideResponseDto startRide(Long rideId, String driverEmail);
+    
     RideResponseDto completeRide(Long rideId);
-
 
 }

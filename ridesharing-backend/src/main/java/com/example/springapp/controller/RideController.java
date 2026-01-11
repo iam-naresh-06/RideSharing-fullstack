@@ -65,8 +65,10 @@ public class RideController {
     }
 
     @PostMapping("/{rideId}/start")
-    public RideResponseDto startRide(@PathVariable Long rideId) {
-        return rideService.startRide(rideId);
+    public RideResponseDto startRide(@PathVariable Long rideId,
+        Authentication authentication) {
+        String email = authentication.getName();
+        return rideService.startRide(rideId, email);
     }
 
     @PostMapping("/{rideId}/complete")

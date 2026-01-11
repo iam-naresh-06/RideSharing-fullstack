@@ -7,12 +7,24 @@ import Login from "../auth/Login";
 import UserDashboard from "../pages/user/UserDashboard";
 import DriverDashboard from "../pages/driver/DriverDashboard";
 import Unauthorized from "../pages/Unauthorized";
+import AdminDashboard from "../pages/admin/AdminDashboard";
 
 const AppRoutes = () => {
   const { auth } = useAuth();
 
   return (
     <Routes>
+
+      {/* ADMIN */}
+      <Route
+        path="/admin"
+        element={
+          <RequireRole role="ADMIN">
+            <AdminDashboard />
+          </RequireRole>
+        }
+      />
+
       {/* DEFAULT */}
       <Route
         path="/"

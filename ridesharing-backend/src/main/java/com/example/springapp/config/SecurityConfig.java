@@ -10,10 +10,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
 import java.util.List;
 
 @Configuration
@@ -30,11 +26,41 @@ public class SecurityConfig {
 
         http
             .csrf(csrf -> csrf.disable())
-            .cors(cors -> {}) // 🔑 REQUIRED
+            .cors(cors -> {})
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+
             .authorizeHttpRequests(auth -> auth
+                
+                // 🔓 PUBLIC
                 .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/api/users/register").permitAll()
+                .requestMatchers("/api/drivers/register").permitAll()
+
+                // 👤 USER
+                .requestMatchers(HttpMethod.POST, "/api/rides").hasRole("USER")
+                .requestMatchers(HttpMethod.GET, "/api/rides/user").hasRole("USER")
+                
+                // 🚖 DRIVER
+                .requestMatchers(HttpMethod.GET, "/api/rides/available").hasRole("DRIVER")
+                .requestMatchers(HttpMethod.GET, "/api/rides/driver").hasRole("DRIVER")
+                
+                .requestMatchers(HttpMethod.POST, "/api/rides/*/accept").hasRole("DRIVER")
+                .requestMatchers(HttpMethod.POST, "/api/rides/*/decline").hasRole("DRIVER")
+                .requestMatchers(HttpMethod.POST, "/api/rides/*/start").hasRole("DRIVER")
+                .requestMatchers(HttpMethod.POST, "/api/rides/*/complete").hasRole("DRIVER")
+                
+                .requestMatchers(HttpMethod.POST, "/api/drivers/availability/*").hasRole("DRIVER")
+                .requestMatchers(HttpMethod.GET, "/api/drivers/me").hasRole("DRIVER")
+                
+                // 🧑‍💼 ADMIN
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
+                // 🔒 FALLBACK
                 .anyRequest().authenticated()
             )
+
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

@@ -9,6 +9,8 @@ import java.util.List;
 
 public interface RideRepository extends JpaRepository<Ride, Long> {
 
+    long countByStatus(RideStatus status);
+
     List<Ride> findByUserId(Long userId);
 
     List<Ride> findByDriverId(Long driverId);

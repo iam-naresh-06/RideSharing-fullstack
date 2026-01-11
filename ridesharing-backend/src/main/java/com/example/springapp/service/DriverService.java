@@ -17,4 +17,8 @@ public interface DriverService {
     List<DriverDto> getDriversByAvailability(DriverAvailability availability);
 
     DriverDto updateAvailability(Long driverId, DriverAvailability availability);
+
+    void updateAvailabilityByEmail(String email, DriverAvailability availability);
+
+    DriverDto getDriverByEmail(String email);
 }
