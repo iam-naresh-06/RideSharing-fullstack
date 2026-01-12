@@ -32,30 +32,30 @@ public class SecurityConfig {
             )
 
             .authorizeHttpRequests(auth -> auth
-                
+
                 // 🔓 PUBLIC
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/users/register").permitAll()
                 .requestMatchers("/api/drivers/register").permitAll()
-                
-                // 🧑‍💼 ADMIN
+
+                // 🧑‍💼 ADMIN (NO METHOD DUPLICATION)
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
-                // 👤 USER
-                .requestMatchers(HttpMethod.POST, "/api/rides").hasRole("USER")
-                .requestMatchers(HttpMethod.GET, "/api/rides/user").hasRole("USER")
-                
-                // 🚖 DRIVER
-                .requestMatchers(HttpMethod.GET, "/api/rides/available").hasRole("DRIVER")
-                .requestMatchers(HttpMethod.GET, "/api/rides/driver").hasRole("DRIVER")
-                
-                .requestMatchers(HttpMethod.POST, "/api/rides/*/accept").hasRole("DRIVER")
-                .requestMatchers(HttpMethod.POST, "/api/rides/*/decline").hasRole("DRIVER")
-                .requestMatchers(HttpMethod.POST, "/api/rides/*/start").hasRole("DRIVER")
-                .requestMatchers(HttpMethod.POST, "/api/rides/*/complete").hasRole("DRIVER")
-                
-                .requestMatchers(HttpMethod.POST, "/api/drivers/availability/*").hasRole("DRIVER")
-                .requestMatchers(HttpMethod.GET, "/api/drivers/me").hasRole("DRIVER")
+                // 👤 USER (RIDES)
+                .requestMatchers("/api/rides").hasRole("USER")
+                .requestMatchers("/api/rides/user").hasRole("USER")
+
+                // 🚖 DRIVER (RIDES)
+                .requestMatchers("/api/rides/available").hasRole("DRIVER")
+                .requestMatchers("/api/rides/driver").hasRole("DRIVER")
+                .requestMatchers("/api/rides/*/accept").hasRole("DRIVER")
+                .requestMatchers("/api/rides/*/decline").hasRole("DRIVER")
+                .requestMatchers("/api/rides/*/start").hasRole("DRIVER")
+                .requestMatchers("/api/rides/*/complete").hasRole("DRIVER")
+
+                // 🚖 DRIVER (PROFILE)
+                .requestMatchers("/api/drivers/availability/*").hasRole("DRIVER")
+                .requestMatchers("/api/drivers/me").hasRole("DRIVER")
 
                 // 🔒 FALLBACK
                 .anyRequest().authenticated()
