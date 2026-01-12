@@ -12,13 +12,24 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
+import org.springframework.lang.NonNull;
 
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-        return request.getRequestURI().startsWith("/api/auth");
+    protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
+
+        if("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            return true;
+        }
+
+        String uri = request.getRequestURI();
+
+        return uri.startsWith("/api/auth")
+        || uri.startsWith("/api/users/register")
+        || uri.startsWith("/api/drivers/register");
+
     }
 
     @Override
@@ -35,13 +46,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 String token = header.substring(7);
                 String subject = JwtUtil.validateAndGetSubject(token);
 
+                // subject = ADMIN:admin@test.com
                 String[] parts = subject.split(":");
-                String role = parts[0];
+                String role = parts[0];   // ADMIN
                 String email = parts[1];
-
-                if (!role.startsWith("ROLE_")) {
-                    role = "ROLE_" + role;
-                }
 
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(

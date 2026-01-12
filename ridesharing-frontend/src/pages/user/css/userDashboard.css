@@ -1,0 +1,116 @@
+/* PAGE */
+.user-dashboard {
+  padding: 24px;
+  background: #f1f5f9;
+  min-height: 100vh;
+  font-family: "Inter", sans-serif;
+}
+
+.user-dashboard h2 {
+  font-size: 24px;
+  margin-bottom: 20px;
+  color: #0f172a;
+}
+
+/* REQUEST CARD */
+.ride-request-card {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 14px;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 28px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+}
+
+.ride-request-card input {
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  font-size: 14px;
+}
+
+.ride-request-card input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.ride-request-card button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ride-request-card button:hover {
+  background: #1e40af;
+}
+
+.ride-request-card button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* GRID */
+.rides-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+/* CARD */
+.ride-card {
+  background: #ffffff;
+  padding: 18px;
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+  transition: transform 0.15s ease;
+}
+
+.ride-card:hover {
+  transform: translateY(-3px);
+}
+
+.ride-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: #334155;
+}
+
+/* STATUS */
+.status {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status.requested {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status.accepted {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status.completed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* MISC */
+.loading,
+.empty {
+  color: #64748b;
+  font-size: 14px;
+}

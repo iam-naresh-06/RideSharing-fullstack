@@ -5,13 +5,12 @@ import com.example.springapp.entity.Driver;
 import com.example.springapp.enums.UserRole;
 import com.example.springapp.repository.UserRepository;
 import com.example.springapp.repository.DriverRepository;
-
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.authentication.DisabledException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -34,26 +33,28 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email)
             throws UsernameNotFoundException {
 
+        // ✅ ALWAYS LOAD USER (AUTH SOURCE)
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
                         new UsernameNotFoundException("User not found"));
 
-        // 🔒 USER / ADMIN ENABLE CHECK
+        // 🔒 USER ENABLE CHECK
         if (!user.isEnabled()) {
-            throw new DisabledException("User account is disabled by Admin");
+            throw new DisabledException("User account disabled by admin");
         }
 
-        // 🚖 DRIVER ENABLE CHECK (ONLY IF DRIVER)
+        // 🚖 DRIVER-SPECIFIC CHECK ONLY IF ROLE = DRIVER
         if (user.getRole() == UserRole.DRIVER) {
             Driver driver = driverRepository.findByEmail(email)
                     .orElseThrow(() ->
-                            new UsernameNotFoundException("Driver profile missing"));
+                            new UsernameNotFoundException("Driver profile not found"));
 
             if (!driver.isEnabled()) {
-                throw new DisabledException("Driver account is disabled by Admin");
+                throw new DisabledException("Driver account disabled by admin");
             }
         }
 
+        // ✅ ROLE AUTHORITY
         List<GrantedAuthority> authorities = List.of(
                 new SimpleGrantedAuthority("ROLE_" + user.getRole().name())
         );

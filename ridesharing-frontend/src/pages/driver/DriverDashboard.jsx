@@ -1,84 +1,118 @@
-import { useEffect, useState, useCallback } from "react";
-import {
-  getAvailableRides,
-  getDriverRides,
-  acceptRide,
-  declineRide,
-  startRide,
-  completeRide
-} from "../../api/driverRideApi";
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
-export default function DriverDashboard() {
-  const [availableRides, setAvailableRides] = useState([]);
-  const [myRides, setMyRides] = useState([]);
+import { useAvailableRides } from "../../hooks/useAvailableRides";
+import { useDriverRides } from "../../hooks/useDriverRides";
 
-  const loadData = useCallback(async () => {
-    try {
-      const available = await getAvailableRides();
-      const mine = await getDriverRides();
+import "./css/driverDashboard.css";
 
-      setAvailableRides(available);
-      setMyRides(mine);
-    } catch (err) {
-      console.error("Failed to load driver data", err);
-    }
-  }, []);
+const DriverDashboard = () => {
+  const navigate = useNavigate();
 
+  // 🔹 Hooks (named exports)
+  const {
+    rides: availableRides = [],
+    loading: availableLoading,
+    error: availableError,
+    refresh: refreshAvailable,
+  } = useAvailableRides();
+
+  const {
+    rides: myRides = [],
+    loading: myRidesLoading,
+    error: myRidesError,
+    refresh: refreshMyRides,
+  } = useDriverRides();
+
+  // 🔁 Initial fetch
   useEffect(() => {
-    loadData();
-  }, [loadData]);
-
-  const handleAccept = async (rideId) => {
-    await acceptRide(rideId);
-    loadData(); // 🔁 refresh UI
-  };
-
-  const handleDecline = async (rideId) => {
-    await declineRide(rideId);
-    loadData(); // 🔁 refresh UI
-  };
-
-  const handleStart = async (rideId) => {
-    await startRide(rideId);
-    loadData(); // 🔁 refresh UI
-  };
-
-  const handleComplete = async (rideId) => {
-    await completeRide(rideId);
-    loadData(); // 🔁 refresh UI
-  };
+    refreshAvailable?.();
+    refreshMyRides?.();
+  }, [refreshAvailable, refreshMyRides]);
 
   return (
-    <div>
-      <h2>Driver Dashboard</h2>
+    <div className="driver-dashboard">
+      {/* HEADER */}
+      <header className="dashboard-header">
+        <button className="back-btn" onClick={() => navigate(-1)}>
+          ←
+        </button>
+        <h1>Driver Dashboard</h1>
+      </header>
 
-      <h3>Available Rides</h3>
-      {availableRides.length === 0 && <p>No available rides</p>}
-      <ul>
-        {availableRides.map((r) => (
-          <li key={r.id}>
-            {r.pickupLocation} → {r.dropLocation}
-            <button onClick={() => handleAccept(r.id)}>Accept</button>
-            <button onClick={() => handleDecline(r.id)}>Decline</button>
-          </li>
-        ))}
-      </ul>
+      {/* AVAILABLE RIDES */}
+      <section className="rides-section">
+        <h2>Available Rides</h2>
 
-      <h3>My Rides</h3>
-      {myRides.length === 0 && <p>No assigned rides</p>}
-      <ul>
-        {myRides.map((r) => (
-          <li key={r.id}>
-            {r.pickupLocation} → {r.dropLocation} ({r.status})
-            {r.status === "ACCEPTED" && (
-              <button onClick={() => handleStart(r.id)}>Start</button>
-            )}
-            {r.status === "ONGOING" && (
-              <button onClick={() => handleComplete(r.id)}>Complete</button>
-            )}
-          </li>
-        ))}
-      </ul>
+        {availableLoading && (
+          <div className="info-text">Loading available rides...</div>
+        )}
+
+        {availableError && (
+          <div className="error-text">{availableError}</div>
+        )}
+
+        {!availableLoading && availableRides.length === 0 && (
+          <div className="empty-state">No available rides</div>
+        )}
+
+        <div className="rides-grid">
+          {availableRides.map((ride) => (
+            <div key={ride.id} className="ride-card">
+              <div className="ride-info">
+                <p><strong>Pickup:</strong> {ride.pickupLocation}</p>
+                <p><strong>Drop:</strong> {ride.dropLocation}</p>
+              </div>
+
+              <div className="ride-actions">
+                <button className="accept-btn">Accept</button>
+                <button className="decline-btn">Decline</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* MY RIDES */}
+      <section className="rides-section">
+        <h2>My Rides</h2>
+
+        {myRidesLoading && (
+          <div className="info-text">Loading your rides...</div>
+        )}
+
+        {myRidesError && (
+          <div className="error-text">{myRidesError}</div>
+        )}
+
+        {!myRidesLoading && myRides.length === 0 && (
+          <div className="empty-state">No assigned rides</div>
+        )}
+
+        <div className="rides-grid">
+          {myRides.map((ride) => (
+            <div key={ride.id} className="ride-card">
+              <div className="ride-info">
+                <p><strong>Pickup:</strong> {ride.pickupLocation}</p>
+                <p><strong>Drop:</strong> {ride.dropLocation}</p>
+                <p className={`status ${ride.status?.toLowerCase()}`}>
+                  {ride.status}
+                </p>
+              </div>
+
+              {ride.status === "ACCEPTED" && (
+                <button className="primary-btn">Start Ride</button>
+              )}
+
+              {ride.status === "STARTED" && (
+                <button className="complete-btn">Complete Ride</button>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
-}
+};
+
+export default DriverDashboard;

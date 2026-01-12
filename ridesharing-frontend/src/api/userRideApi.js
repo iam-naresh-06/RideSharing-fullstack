@@ -14,3 +14,4 @@ export const getUserRides = async () => {
   const response = await api.get("/api/rides/user");
   return response.data;
 };
+

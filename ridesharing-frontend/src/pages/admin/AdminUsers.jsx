@@ -1,18 +1,25 @@
 import { useEffect, useState } from "react";
 import { getAllUsers, toggleUserStatus } from "../../api/adminApi";
+import ConfirmModal from "../../components/ConfirmModal";
+import Toast from "../../components/Toast";
 
 export default function AdminUsers() {
   const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [loading, setLoading] = useState(false);
 
+  // ================= LOAD USERS =================
   const loadUsers = async () => {
     try {
       const data = await getAllUsers();
       setUsers(data);
-    } catch (err) {
-      console.error("Failed to load users", err);
-    } finally {
-      setLoading(false);
+    } catch {
+      setToast({
+        type: "error",
+        message: "Failed to load users",
+      });
     }
   };
 
@@ -20,18 +27,49 @@ export default function AdminUsers() {
     loadUsers();
   }, []);
 
-  const handleToggle = async (id) => {
-    await toggleUserStatus(id);
-    loadUsers();
+  // ================= CONFIRM FLOW =================
+  const askConfirm = (user) => {
+    setSelected(user);
+    setOpen(true);
   };
 
-  if (loading) return <h3>Loading users...</h3>;
+  const handleConfirm = async () => {
+    if (!selected || loading) return;
 
+    setLoading(true);
+
+    try {
+      await toggleUserStatus(selected.id);
+
+      setToast({
+        type: "success",
+        message: `User ${
+          selected.enabled ? "disabled" : "enabled"
+        } successfully`,
+      });
+
+      await loadUsers();
+    } catch (err) {
+      setToast({
+        type: "error",
+        message:
+          err?.response?.status === 403
+            ? "Permission denied"
+            : "Action failed. Please try again.",
+      });
+    } finally {
+      setLoading(false);
+      setOpen(false);
+      setSelected(null);
+    }
+  };
+
+  // ================= RENDER =================
   return (
     <div style={{ padding: 20 }}>
       <h2>Admin – Users</h2>
 
-      <table style={tableStyle}>
+      <table border="1" cellPadding="10" cellSpacing="0" width="100%">
         <thead>
           <tr>
             <th>Name</th>
@@ -44,27 +82,27 @@ export default function AdminUsers() {
         </thead>
 
         <tbody>
+          {users.length === 0 && (
+            <tr>
+              <td colSpan="6" align="center">
+                No users found
+              </td>
+            </tr>
+          )}
+
           {users.map((u) => (
             <tr key={u.id}>
               <td>{u.name}</td>
               <td>{u.email}</td>
               <td>{u.phone}</td>
               <td>{u.role}</td>
-              <td>
-                <span
-                  style={{
-                    color: u.enabled ? "green" : "red",
-                    fontWeight: "bold",
-                  }}
-                >
-                  {u.enabled ? "ENABLED" : "DISABLED"}
-                </span>
-              </td>
+              <td>{u.enabled ? "ACTIVE" : "DISABLED"}</td>
               <td>
                 <button
-                  onClick={() => handleToggle(u.id)}
+                  disabled={loading}
+                  onClick={() => askConfirm(u)}
                   style={{
-                    background: u.enabled ? "#f44336" : "#4CAF50",
+                    backgroundColor: u.enabled ? "#e53935" : "#4CAF50",
                     color: "#fff",
                     border: "none",
                     padding: "6px 12px",
@@ -78,11 +116,27 @@ export default function AdminUsers() {
           ))}
         </tbody>
       </table>
+
+      {/* ===== CONFIRM MODAL ===== */}
+      <ConfirmModal
+        open={open}
+        title="Confirm Action"
+        message={`Are you sure you want to ${
+          selected?.enabled ? "disable" : "enable"
+        } this user?`}
+        confirmText={selected?.enabled ? "Disable" : "Enable"}
+        onConfirm={handleConfirm}
+        onCancel={() => setOpen(false)}
+      />
+
+      {/* ===== TOAST ===== */}
+      {toast && (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast(null)}
+        />
+      )}
     </div>
   );
 }
-
-const tableStyle = {
-  width: "100%",
-  borderCollapse: "collapse",
-};

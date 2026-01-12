@@ -35,8 +35,8 @@ public class SecurityConfig {
 
                 // 🔓 PUBLIC
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/users/register").permitAll()
-                .requestMatchers("/api/drivers/register").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/users/register").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/drivers/register").permitAll()
 
                 // 🧑‍💼 ADMIN (NO METHOD DUPLICATION)
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")

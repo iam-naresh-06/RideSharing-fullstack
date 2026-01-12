@@ -44,7 +44,7 @@ public class AdminController {
         return adminService.getAllDrivers();
     }
 
-    @PostMapping("/{id}/toggle")
+    @PostMapping("/drivers/{id}/toggle")
     public void toggleDriver(@PathVariable Long id) {
         driverService.toggleDriverStatus(id);
     }

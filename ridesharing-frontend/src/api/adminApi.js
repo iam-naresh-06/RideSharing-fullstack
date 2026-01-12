@@ -8,7 +8,7 @@ export const getAllUsers = async () =>{
 
 
 export const toggleUserStatus = async (id) => {
-  const response = await api.post(`/api/admin/user/${id}/toggle`).then(res => res.data);
+  const response = await api.post(`/api/admin/users/${id}/toggle`).then(res => res.data);
   return response;
 }
 

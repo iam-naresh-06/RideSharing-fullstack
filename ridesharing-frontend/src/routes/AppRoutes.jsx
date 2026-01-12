@@ -1,23 +1,25 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import RequireRole from "../auth/RequireRole";
 
-import Login from "../auth/Login";
 import UserDashboard from "../pages/user/UserDashboard";
 import DriverDashboard from "../pages/driver/DriverDashboard";
 import Unauthorized from "../pages/Unauthorized";
-import AdminDashboard from "../pages/admin/AdminDashboard";
+
 import AdminLayout from "../pages/admin/AdminLayout";
+import AdminDashboard from "../pages/admin/AdminDashboard";
 import AdminUsers from "../pages/admin/AdminUsers";
 import AdminDrivers from "../pages/admin/AdminDrivers";
 import AdminRides from "../pages/admin/AdminRides";
 
 import { useAuth } from "../auth/AuthContext";
+import AuthPage from "../auth/AuthPage";
 
 export default function AppRoutes() {
   const { auth } = useAuth();
 
   return (
     <Routes>
+
       {/* DEFAULT */}
       <Route
         path="/"
@@ -37,7 +39,7 @@ export default function AppRoutes() {
       />
 
       {/* PUBLIC */}
-      <Route path="/login" element={<Login />} />
+      <Route path="/login" element={<AuthPage />} />
       <Route path="/unauthorized" element={<Unauthorized />} />
 
       {/* USER */}
@@ -60,7 +62,7 @@ export default function AppRoutes() {
         }
       />
 
-      {/* ADMIN */}
+      {/* 🔥 ADMIN (NESTED — VERY IMPORTANT) */}
       <Route
         path="/admin"
         element={
@@ -68,31 +70,16 @@ export default function AppRoutes() {
             <AdminLayout />
           </RequireRole>
         }
-      />
-      {/* ADMIN Drivers */}
-      <Route
-        path="/admin/drivers"
-        element={
-          <RequireRole role="ADMIN">
-            <AdminDrivers />
-          </RequireRole>
-        }
-      />
-      {/* ADMIN Users */}
-      <Route
-        path="/admin/users"
-        element={
-          <RequireRole role="ADMIN">
-            <AdminUsers />
-          </RequireRole>
-        }
-      />
-      <Route index element={<AdminDashboard />} />
-      <Route path="/admin/rides" element={<AdminRides />} />
-      
+      >
+        <Route index element={<AdminDashboard />} />
+        <Route path="users" element={<AdminUsers />} />
+        <Route path="drivers" element={<AdminDrivers />} />
+        <Route path="rides" element={<AdminRides />} />
+      </Route>
 
       {/* FALLBACK */}
       <Route path="*" element={<Navigate to="/" replace />} />
+
     </Routes>
   );
 }

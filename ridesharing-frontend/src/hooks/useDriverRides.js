@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
-import {
-  getDriverRides,
-  startRide,
-  completeRide
-} from "../api/driverRideApi";
+import { getDriverRides, startRide, completeRide } from "../api/driverRideApi";
 
 export const useDriverRides = () => {
   const [rides, setRides] = useState([]);
   const [loading, setLoading] = useState(false);
 
   const loadDriverRides = async () => {
-    setLoading(true);
-    const data = await getDriverRides();
-    setRides(data);
-    setLoading(false);
+    try {
+      setLoading(true);
+      const data = await getDriverRides();
+      setRides(data || []);
+    } catch (e) {
+      console.error("Failed to load driver rides", e);
+      setRides([]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const start = async (rideId) => {
@@ -35,6 +37,6 @@ export const useDriverRides = () => {
     loading,
     start,
     complete,
-    refresh: loadDriverRides
+    refresh: loadDriverRides,
   };
 };

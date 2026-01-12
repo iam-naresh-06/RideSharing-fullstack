@@ -44,7 +44,7 @@ public class UserServiceImpl implements UserService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setPhone(request.getPhone());
         user.setRole(UserRole.USER);
-
+        user.setEnabled(true);
         return mapToDto(userRepository.save(user));
     }
 

@@ -62,7 +62,7 @@ public class DriverServiceImpl implements DriverService {
         driver.setPhone(request.getPhone());
         driver.setVehicleNumber(request.getVehicleNumber());
         driver.setAvailability(DriverAvailability.UNAVAILABLE);
-
+        driver.setEnabled(true);
         return mapToDto(driverRepository.save(driver));
     }
 

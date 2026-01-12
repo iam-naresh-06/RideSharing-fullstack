@@ -1,51 +1,56 @@
+import { useLocation, useNavigate } from "react-router-dom";
+import { IoArrowBack, IoLogOutOutline } from "react-icons/io5";
 import { useAuth } from "../auth/AuthContext";
-import { useNavigate, useLocation } from "react-router-dom";
+import "./css/navbar.css";
 
-export default function Navbar() {
-  const { auth, logout } = useAuth();
+const Navbar = () => {
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  // ❌ Hide navbar on login page
-  if (location.pathname === "/login") return null;
+  if (!user) return null;
 
-  if (!auth) return null;
+  const { role, email } = user;
 
-  const handleLogout = () => {
-    logout();
-    navigate("/login", { replace: true });
+  const dashboardPath =
+    role === "ADMIN"
+      ? "/admin"
+      : role === "DRIVER"
+      ? "/driver"
+      : "/user";
+
+  const showBack =
+    role !== "ADMIN" && location.pathname !== dashboardPath;
+
+  const handleBack = () => {
+    navigate(dashboardPath);
   };
 
   return (
-    <div
-      style={{
-        padding: "12px 20px",
-        background: "#222",
-        color: "#fff",
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center"
-      }}
-    >
-      <div>
-        <strong>RideSharing</strong> |
-        <span style={{ marginLeft: 10 }}>
-          {auth.email} ({auth.role})
-        </span>
+    <header className="top-navbar">
+      <div className="nav-left">
+        {showBack && (
+          <IoArrowBack
+            className="back-icon"
+            onClick={handleBack}
+            title="Back"
+          />
+        )}
+        <span className="brand">RideSharing</span>
       </div>
 
-      <button
-        onClick={handleLogout}
-        style={{
-          background: "red",
-          color: "#fff",
-          border: "none",
-          padding: "6px 12px",
-          cursor: "pointer"
-        }}
-      >
-        Logout
-      </button>
-    </div>
+      <div className="nav-right">
+        <span className="user-info">
+          {email} ({role})
+        </span>
+        <IoLogOutOutline
+          className="logout-icon"
+          onClick={logout}
+          title="Logout"
+        />
+      </div>
+    </header>
   );
-}
+};
+
+export default Navbar;

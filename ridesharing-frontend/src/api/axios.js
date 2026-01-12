@@ -10,7 +10,10 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
   // ❌ DO NOT attach token for auth endpoints
-  if (config.url && config.url.includes("/api/auth")) {
+  if (config.url.includes("/api/auth")||
+      config.url.includes("/api/users/register")||
+      config.url.includes("/api/drivers/register")
+    ){ 
     return config;
   }
 
@@ -19,7 +22,7 @@ api.interceptors.request.use(
     config.headers.Authorization = `Bearer ${token}`;
   }
 
-  return config;
+  return config;    
 },
   (error) =>  Promise.reject(error)
 );

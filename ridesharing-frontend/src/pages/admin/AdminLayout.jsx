@@ -1,67 +1,71 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { useAuth } from "../../auth/AuthContext";
+import {
+  MdDashboard,
+  MdPeople,
+  MdDirectionsCar,
+  MdLocalTaxi,
+  MdMenu,
+  MdLogout
+} from "react-icons/md";
+import "./css/adminLayout.css";
 
 export default function AdminLayout() {
-  const { logout } = useAuth();
+  const { auth, logout } = useAuth();
   const navigate = useNavigate();
+  const [collapsed, setCollapsed] = useState(false);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate("/login", { replace: true });
   };
 
   return (
-    <div style={layoutStyle}>
-      {/* SIDEBAR */}
-      <aside style={sidebarStyle}>
-        <h3>Admin</h3>
+    <div className={`admin-container ${collapsed ? "collapsed" : ""}`}>
+      <aside className="admin-sidebar">
+        <div className="sidebar-header">
+          {!collapsed && <h3>RideSharing</h3>}
+          <button onClick={() => setCollapsed(!collapsed)}>
+            <MdMenu size={22} />
+          </button>
+        </div>
 
-        <NavLink to="/admin" end style={linkStyle}>Dashboard</NavLink>
-        <NavLink to="/admin/users" style={linkStyle}>Users</NavLink>
-        <NavLink to="/admin/drivers" style={linkStyle}>Drivers</NavLink>
-        <NavLink to="/admin/rides" style={linkStyle}>Rides</NavLink>
-
-        <button onClick={handleLogout} style={logoutBtn}>Logout</button>
+        <nav className="admin-nav">
+          <NavItem to="/admin" end icon={<MdDashboard />} label="Dashboard" collapsed={collapsed} />
+          <NavItem to="/admin/users" icon={<MdPeople />} label="Users" collapsed={collapsed} />
+          <NavItem to="/admin/drivers" icon={<MdDirectionsCar />} label="Drivers" collapsed={collapsed} />
+          <NavItem to="/admin/rides" icon={<MdLocalTaxi />} label="Rides" collapsed={collapsed} />
+        </nav>
       </aside>
 
-      {/* CONTENT */}
-      <main style={contentStyle}>
-        <Outlet />
-      </main>
+      <div className="admin-main">
+        <header className="admin-header">
+          <span>{auth?.email}</span>
+          <button onClick={handleLogout} className="logout-btn">
+            <MdLogout /> Logout
+          </button>
+        </header>
+
+        <main className="admin-content">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }
 
-/* ===== Styles ===== */
-const layoutStyle = { display: "flex", minHeight: "100vh" };
-
-const sidebarStyle = {
-  width: 220,
-  background: "#1e1e2f",
-  color: "#fff",
-  padding: 20,
-  display: "flex",
-  flexDirection: "column",
-  gap: 12
-};
-
-const linkStyle = ({ isActive }) => ({
-  color: isActive ? "#4CAF50" : "#fff",
-  textDecoration: "none",
-  fontWeight: "bold"
-});
-
-const contentStyle = {
-  flex: 1,
-  padding: 20,
-  background: "#f4f6f8"
-};
-
-const logoutBtn = {
-  marginTop: "auto",
-  padding: 10,
-  background: "#F44336",
-  color: "#fff",
-  border: "none",
-  cursor: "pointer"
-};
+const NavItem = ({ to, label, icon, collapsed, end }) => (
+  <NavLink
+    to={to}
+    end={end}
+    className={({ isActive }) =>
+      `nav-link ${isActive ? "active" : ""}`
+    }
+  >
+    <span className="nav-icon" data-tooltip={collapsed ? label : ""}>
+      {icon}
+    </span>
+    {!collapsed && <span className="nav-text">{label}</span>}
+  </NavLink>
+);
