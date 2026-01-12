@@ -26,6 +26,9 @@ public class Driver {
     @Column(nullable = false)
     private String vehicleNumber;
 
+    @Column(nullable = false)
+    private boolean enabled = true;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private DriverAvailability availability = DriverAvailability.UNAVAILABLE;
@@ -53,4 +56,7 @@ public class Driver {
 
     public DriverAvailability getAvailability() { return availability; }
     public void setAvailability(DriverAvailability availability) { this.availability = availability; }
+
+    public boolean isEnabled() {return enabled;}
+    public void setEnabled(boolean enabled) {this.enabled = enabled;}
 }

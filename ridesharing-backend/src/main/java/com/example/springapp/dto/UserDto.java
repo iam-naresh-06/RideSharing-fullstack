@@ -9,15 +9,18 @@ public class UserDto {
     private String email;
     private String phone;
     private UserRole role;
+    private boolean enabled;
 
     public UserDto() {}
 
-    public UserDto(Long id, String name, String email, String phone, UserRole role) {
+    public UserDto(Long id, String name, String email, String phone, UserRole role, boolean enabled) {
         this.id = id;
         this.name = name;
         this.email = email;
         this.phone = phone;
         this.role = role;
+        this.enabled = enabled;
+
     }
 
     public Long getId() { return id; }
@@ -34,4 +37,6 @@ public class UserDto {
 
     public UserRole getRole() { return role; }
     public void setRole(UserRole role) { this.role = role; }
+
+    public boolean isEnabled() {return enabled;}
 }

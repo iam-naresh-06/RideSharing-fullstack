@@ -13,9 +13,18 @@ public interface DriverRepository extends JpaRepository<Driver, Long> {
 
     Optional<Driver> findByEmail(String email);
 
+    Optional<Driver> findById(Long id);
+
     boolean existsByEmail(String email);
 
     boolean existsByPhone(String phone);
 
     List<Driver> findByAvailability(DriverAvailability availability);
+
+    List<Driver> findByEnabled(boolean enabled);
+
+    List<Driver> findByEnabledAndAvailability(boolean enabled, DriverAvailability availability);
+
+
+
 }

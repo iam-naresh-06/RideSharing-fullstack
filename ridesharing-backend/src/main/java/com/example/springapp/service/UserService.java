@@ -10,10 +10,10 @@ public interface UserService {
 
     UserDto registerUser(CreateUserRequest request);
 
-    UserDto getUserById(Long id);
+    UserDto getUserById(Long userid);
 
     List<UserDto> getAllUsers();
     
-    void toggleUserStatus(Long id);
+    void toggleUserStatus(Long userid);
     
 }

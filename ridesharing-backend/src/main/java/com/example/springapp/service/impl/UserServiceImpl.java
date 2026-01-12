@@ -49,11 +49,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDto getUserById(Long id) {
+    public UserDto getUserById(Long userid) {
         return mapToDto(
-                userRepository.findById(id)
+                userRepository.findById(userid)
                         .orElseThrow(() ->
-                                new RuntimeException("User not found with id " + id))
+                                new RuntimeException("User not found with id " + userid))
         );
     }
 
@@ -71,14 +71,18 @@ public class UserServiceImpl implements UserService {
                 user.getName(),
                 user.getEmail(),
                 user.getPhone(),
-                user.getRole()
+                user.getRole(),
+                user.isEnabled()
         );
     }
 
     @Override
     @Transactional
-    public void toggleUserStatus(Long id) {
-        User user = userRepository.findById(id).orElseThrow(() 
+    public void toggleUserStatus(Long userid) {
+        if (userid == null) {
+            throw new RuntimeException("User id cannot be null");
+        }
+        User user = userRepository.findById(userid).orElseThrow(() 
             -> new RuntimeException("User not found"));
         user.setEnabled(!user.isEnabled());
     }

@@ -10,9 +10,11 @@ public interface DriverService {
 
     DriverDto registerDriver(CreateDriverRequest request);
 
-    DriverDto getDriverById(Long id);
+    DriverDto getDriverById(Long driverid);
 
     List<DriverDto> getAllDrivers();
+
+    void toggleDriverStatus(Long driverid);
 
     List<DriverDto> getDriversByAvailability(DriverAvailability availability);
 

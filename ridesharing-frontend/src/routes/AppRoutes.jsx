@@ -69,10 +69,26 @@ export default function AppRoutes() {
           </RequireRole>
         }
       />
+      {/* ADMIN Drivers */}
+      <Route
+        path="/admin/drivers"
+        element={
+          <RequireRole role="ADMIN">
+            <AdminDrivers />
+          </RequireRole>
+        }
+      />
+      {/* ADMIN Users */}
+      <Route
+        path="/admin/users"
+        element={
+          <RequireRole role="ADMIN">
+            <AdminUsers />
+          </RequireRole>
+        }
+      />
       <Route index element={<AdminDashboard />} />
-      <Route path="users" element={<AdminUsers />} />
-      <Route path="drivers" element={<AdminDrivers />} />
-      <Route path="rides" element={<AdminRides />} />
+      <Route path="/admin/rides" element={<AdminRides />} />
       
 
       {/* FALLBACK */}

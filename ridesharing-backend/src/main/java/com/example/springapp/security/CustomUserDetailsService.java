@@ -14,7 +14,6 @@ import java.util.List;
 
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
-
     private final UserRepository userRepository;
 
     public CustomUserDetailsService(UserRepository userRepository) {
@@ -31,7 +30,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                         new UsernameNotFoundException("User not found"));
         
         if(!user.isEnabled()) {
-                throw new DisabledException("User account is disabled by Admin");
+                throw new DisabledException("Account is disabled by Admin");
         }
 
         List<GrantedAuthority> authorities = List.of(

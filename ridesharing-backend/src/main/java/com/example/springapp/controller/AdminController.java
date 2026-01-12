@@ -4,9 +4,14 @@ import com.example.springapp.dto.AdminAnalyticsDto;
 import com.example.springapp.dto.DriverDto;
 import com.example.springapp.dto.RideResponseDto;
 import com.example.springapp.service.AdminService;
+import com.example.springapp.service.DriverService;
+
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+// import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController
 @RequestMapping("/api/admin")
@@ -14,9 +19,11 @@ import java.util.List;
 public class AdminController {
 
     private final AdminService adminService;
+    private final DriverService driverService;
 
-    public AdminController(AdminService adminService) {
+    public AdminController(AdminService adminService, DriverService driverService) {
         this.adminService = adminService;
+        this.driverService = driverService;
     }
 
     // 📊 Analytics
@@ -36,4 +43,10 @@ public class AdminController {
     public List<DriverDto> getAllDrivers() {
         return adminService.getAllDrivers();
     }
+
+    @PostMapping("/{id}/toggle")
+    public void toggleDriver(@PathVariable Long id) {
+        driverService.toggleDriverStatus(id);
+    }
+    
 }

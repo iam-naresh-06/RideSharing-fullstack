@@ -67,11 +67,11 @@ public class DriverServiceImpl implements DriverService {
     }
 
     @Override
-    public DriverDto getDriverById(Long id) {
+    public DriverDto getDriverById(Long driverid) {
         return mapToDto(
-                driverRepository.findById(id)
+                driverRepository.findById(driverid)
                         .orElseThrow(() ->
-                                new RuntimeException("Driver not found with id " + id))
+                                new RuntimeException("Driver not found with id " + driverid))
         );
     }
 
@@ -119,6 +119,14 @@ public class DriverServiceImpl implements DriverService {
         return mapToDto(driver);
     }
 
+    @Override
+    @Transactional
+    public void toggleDriverStatus(Long driverid){
+        Driver driver = driverRepository.findById(driverid)
+            .orElseThrow(() -> new RuntimeException("Driver not found"));
+        driver.setEnabled(!driver.isEnabled());
+    }
+
     private DriverDto mapToDto(Driver driver) {
         return new DriverDto(
                 driver.getId(),
@@ -126,7 +134,9 @@ public class DriverServiceImpl implements DriverService {
                 driver.getEmail(),
                 driver.getPhone(),
                 driver.getVehicleNumber(),
-                driver.getAvailability()
+                driver.getAvailability(),
+                driver.isEnabled()
+
         );
     }
 }

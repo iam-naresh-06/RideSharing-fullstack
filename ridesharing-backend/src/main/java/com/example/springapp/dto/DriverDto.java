@@ -10,17 +10,19 @@ public class DriverDto {
     private String phone;
     private String vehicleNumber;
     private DriverAvailability availability;
+    private boolean enabled;
 
     public DriverDto() {}
 
     public DriverDto(Long id, String name, String email, String phone,
-                     String vehicleNumber, DriverAvailability availability) {
+                     String vehicleNumber, DriverAvailability availability, boolean enabled) {
         this.id = id;
         this.name = name;
         this.email = email;
         this.phone = phone;
         this.vehicleNumber = vehicleNumber;
         this.availability = availability;
+        this.enabled = enabled;
     }
 
     public Long getId() { return id; }
@@ -44,4 +46,6 @@ public class DriverDto {
     public void setAvailability(DriverAvailability availability) {
         this.availability = availability;
     }
+
+    public boolean isEnabled() {return enabled;}
 }

@@ -85,7 +85,8 @@ public class AdminServiceImpl implements AdminService {
                         d.getEmail(),
                         d.getPhone(),
                         d.getVehicleNumber(),
-                        d.getAvailability()
+                        d.getAvailability(),
+                        d.isEnabled()
                 ))
                 .collect(Collectors.toList());
     }
