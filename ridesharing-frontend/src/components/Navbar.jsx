@@ -1,56 +1,64 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { IoArrowBack, IoLogOutOutline } from "react-icons/io5";
+import { FiLogOut, FiArrowLeft } from "react-icons/fi";
 import { useAuth } from "../auth/AuthContext";
+import ConfirmModal from "../components/ConfirmModal";
+import { useState } from "react";
+
 import "./css/navbar.css";
 
-const Navbar = () => {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+export default function Navbar() {
+  const { auth, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
-  if (!user) return null;
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
-  const { role, email } = user;
+  // ❌ Hide navbar completely for admin
+  if (auth?.role === "ADMIN" || location.pathname.startsWith("/admin")) {
+    return null;
+  }
 
-  const dashboardPath =
-    role === "ADMIN"
-      ? "/admin"
-      : role === "DRIVER"
-      ? "/driver"
-      : "/user";
-
-  const showBack =
-    role !== "ADMIN" && location.pathname !== dashboardPath;
-
-  const handleBack = () => {
-    navigate(dashboardPath);
-  };
+  // 🎯 Role-based title
+  const title =
+    auth?.role === "DRIVER"
+      ? "Driver Dashboard"
+      : "User Dashboard";
 
   return (
-    <header className="top-navbar">
-      <div className="nav-left">
-        {showBack && (
-          <IoArrowBack
+    <>
+      <div className="top-navbar">
+        <div className="nav-left">
+          <FiArrowLeft
             className="back-icon"
-            onClick={handleBack}
             title="Back"
+            onClick={() => navigate(-1)}
           />
-        )}
-        <span className="brand">RideSharing</span>
+          <span className="brand">{title}</span>
+        </div>
+
+        <div className="nav-right">
+          <span className="user-info">{auth?.email}</span>
+
+          <FiLogOut
+            className="logout-icon"
+            title="Logout"
+            onClick={() => setShowLogoutConfirm(true)}
+          />
+        </div>
       </div>
 
-      <div className="nav-right">
-        <span className="user-info">
-          {email} ({role})
-        </span>
-        <IoLogOutOutline
-          className="logout-icon"
-          onClick={logout}
+      {/* 🔐 Logout Confirmation */}
+      {showLogoutConfirm && (
+        <ConfirmModal
           title="Logout"
+          message="Are you sure you want to logout?"
+          onCancel={() => setShowLogoutConfirm(false)}
+          onConfirm={() => {
+            setShowLogoutConfirm(false);
+            logout();
+          }}
         />
-      </div>
-    </header>
+      )}
+    </>
   );
-};
-
-export default Navbar;
+}

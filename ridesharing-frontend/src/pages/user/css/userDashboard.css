@@ -1,116 +1,79 @@
-/* PAGE */
 .user-dashboard {
-  padding: 24px;
-  background: #f1f5f9;
-  min-height: 100vh;
-  font-family: "Inter", sans-serif;
-}
-
-.user-dashboard h2 {
-  font-size: 24px;
-  margin-bottom: 20px;
-  color: #0f172a;
-}
-
-/* REQUEST CARD */
-.ride-request-card {
-  background: #ffffff;
   padding: 20px;
-  border-radius: 14px;
-  display: flex;
-  gap: 12px;
-  margin-bottom: 28px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
 }
 
-.ride-request-card input {
-  flex: 1;
-  padding: 12px 14px;
-  border-radius: 10px;
-  border: 1px solid #cbd5e1;
+.map-wrapper {
+  margin: 16px 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.map-container {
+  height: 380px;
+  width: 100%;
+}
+
+.location-preview {
+  margin: 12px 0;
   font-size: 14px;
 }
 
-.ride-request-card input:focus {
-  outline: none;
-  border-color: #2563eb;
-}
-
-.ride-request-card button {
+.request-btn {
   background: #2563eb;
   color: white;
   border: none;
-  padding: 12px 20px;
-  border-radius: 10px;
-  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 8px;
   cursor: pointer;
-  transition: background 0.2s ease;
 }
 
-.ride-request-card button:hover {
-  background: #1e40af;
-}
-
-.ride-request-card button:disabled {
+.request-btn:disabled {
   background: #94a3b8;
-  cursor: not-allowed;
 }
 
-/* GRID */
 .rides-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 18px;
+  gap: 14px;
 }
 
-/* CARD */
 .ride-card {
-  background: #ffffff;
-  padding: 18px;
-  border-radius: 14px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
-  transition: transform 0.15s ease;
+  background: white;
+  padding: 14px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
 }
 
-.ride-card:hover {
-  transform: translateY(-3px);
-}
-
-.ride-row {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 10px;
-  color: #334155;
-}
-
-/* STATUS */
 .status {
   display: inline-block;
-  margin-top: 12px;
-  padding: 6px 12px;
-  border-radius: 999px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 20px;
   font-size: 12px;
-  font-weight: 600;
-}
-
-.status.requested {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.status.accepted {
-  background: #dbeafe;
-  color: #1e40af;
+  background: #e5e7eb;
 }
 
 .status.completed {
-  background: #dcfce7;
-  color: #166534;
+  background: #16a34a;
+  color: white;
 }
 
-/* MISC */
-.loading,
-.empty {
-  color: #64748b;
-  font-size: 14px;
+.fare-card {
+  display: flex;
+  justify-content: space-between;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  padding: 14px 16px;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+
+.fare-card span {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.fare-card strong {
+  font-size: 18px;
+  color: #111827;
 }

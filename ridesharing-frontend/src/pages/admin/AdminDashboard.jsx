@@ -4,7 +4,7 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell
 } from "recharts";
-import AdminRidesTable from "./AdminRideTable";
+import  AdminRidesTable  from "./AdminRidesTable";
 
 const COLORS = ["#4CAF50", "#FF9800", "#2196F3", "#F44336"];
 

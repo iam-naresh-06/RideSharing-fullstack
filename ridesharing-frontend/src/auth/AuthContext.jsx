@@ -38,6 +38,7 @@ export const AuthProvider = ({ children }) => {
   // ✅ LOGOUT (JWT CORRECT WAY)
   const logout = () => {
     localStorage.removeItem("token");
+    localStorage.removeItem("role")
     setAuth(null);
   };
 

@@ -1,142 +1,116 @@
 .driver-dashboard {
-  max-width: 1100px;
-  margin: auto;
-  padding: 24px;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: 20px;
+  background: #f1f5f9;
+  min-height: calc(100vh - 56px);
 }
 
-/* HEADER */
-.dashboard-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 24px;
-}
-
-.dashboard-header h1 {
-  font-size: 26px;
-  font-weight: 600;
-}
-
-.back-btn {
-  background: none;
-  border: none;
-  font-size: 22px;
-  cursor: pointer;
-}
-
-/* SECTIONS */
 .rides-section {
-  margin-top: 32px;
+  margin-bottom: 32px;
 }
 
 .rides-section h2 {
-  font-size: 20px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
+  color: #0f172a;
 }
 
-/* GRID */
 .rides-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 16px;
 }
 
-/* CARD */
 .ride-card {
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 16px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  background: white;
+  padding: 14px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
-.ride-info p {
-  margin: 4px 0;
-  font-size: 14px;
-}
-
-/* STATUS */
-.status {
-  font-size: 13px;
-  font-weight: 600;
-  margin-top: 6px;
-}
-
-.status.completed {
-  color: green;
-}
-
-.status.accepted {
-  color: #2563eb;
-}
-
-.status.started {
-  color: orange;
-}
-
-/* ACTIONS */
 .ride-actions {
   display: flex;
   gap: 10px;
 }
 
 .accept-btn {
-  flex: 1;
   background: #22c55e;
-  border: none;
   color: white;
-  padding: 8px;
+  border: none;
+  padding: 6px 10px;
   border-radius: 6px;
   cursor: pointer;
 }
 
 .decline-btn {
-  flex: 1;
   background: #ef4444;
-  border: none;
   color: white;
-  padding: 8px;
+  border: none;
+  padding: 6px 10px;
   border-radius: 6px;
   cursor: pointer;
 }
 
 .primary-btn {
   background: #2563eb;
-  border: none;
   color: white;
-  padding: 8px;
+  border: none;
+  padding: 6px;
   border-radius: 6px;
   cursor: pointer;
 }
 
 .complete-btn {
-  background: #16a34a;
-  border: none;
+  background: #0f766e;
   color: white;
-  padding: 8px;
+  border: none;
+  padding: 6px;
   border-radius: 6px;
   cursor: pointer;
 }
 
-/* STATES */
-.empty-state {
-  background: #f9fafb;
-  padding: 20px;
-  border-radius: 10px;
-  text-align: center;
-  color: #6b7280;
-  font-size: 14px;
+.status {
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  width: fit-content;
+}
+
+.status.accepted {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.status.started {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status.completed {
+  background: #e5e7eb;
+  color: #374151;
 }
 
 .info-text {
-  font-size: 14px;
-  color: #555;
+  color: #475569;
+}
+
+.empty-text {
+  color: #64748b;
 }
 
 .error-text {
-  font-size: 14px;
   color: #dc2626;
+}
+
+.map-container {
+  height: 300px;
+  width: 100%;
+  border-radius: 12px;
+  margin-top: 12px;
+}
+
+.leaflet-container {
+  border-radius: 12px;
 }

@@ -42,8 +42,16 @@ export const logoutDriver = async () => {
   return response.data;
 };
 
+// 🚗 Set Driver Availability
 export const setDriverAvailability = async (status) => {
   const response = await api.post(`/api/drivers/availability/${status}`);
   return response.data;
 };
 
+// 🚗 Update Driver Location
+export const updateDriverLocation = async (rideId, lng, lat) => {
+  const response = await api.post(`/api/driver/location/${rideId}`, null, {
+    params: { lng, lat },
+  });
+  return response.data;
+};

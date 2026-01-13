@@ -47,3 +47,21 @@
 .logout-icon:hover {
   color: #ef4444;
 }
+
+.top-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+
+  height: 56px;
+  background: #0f172a;
+  color: #ffffff;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 16px;
+  z-index: 1000;
+}

@@ -52,6 +52,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/rides/*/decline").hasRole("DRIVER")
                 .requestMatchers("/api/rides/*/start").hasRole("DRIVER")
                 .requestMatchers("/api/rides/*/complete").hasRole("DRIVER")
+                .requestMatchers("/api/driver/location/**").authenticated()
 
                 // 🚖 DRIVER (PROFILE)
                 .requestMatchers("/api/drivers/availability/*").hasRole("DRIVER")

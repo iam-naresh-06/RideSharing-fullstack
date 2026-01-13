@@ -1,15 +1,19 @@
-import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import Navbar from "../../components/Navbar";
+
+import {
+  acceptRide,
+  declineRide,
+  updateDriverLocation,
+} from "../../api/driverRideApi";
 
 import { useAvailableRides } from "../../hooks/useAvailableRides";
 import { useDriverRides } from "../../hooks/useDriverRides";
-
 import "./css/driverDashboard.css";
 
-const DriverDashboard = () => {
-  const navigate = useNavigate();
+export default function DriverDashboard() {
+  const [activeRideId, setActiveRideId] = useState(null);
 
-  // 🔹 Hooks (named exports)
   const {
     rides: availableRides = [],
     loading: availableLoading,
@@ -20,99 +24,150 @@ const DriverDashboard = () => {
   const {
     rides: myRides = [],
     loading: myRidesLoading,
-    error: myRidesError,
+    start,
+    complete,
     refresh: refreshMyRides,
   } = useDriverRides();
 
-  // 🔁 Initial fetch
-  useEffect(() => {
-    refreshAvailable?.();
-    refreshMyRides?.();
-  }, [refreshAvailable, refreshMyRides]);
+  const handleAccept = async (id) => {
+    await acceptRide(id);
+    refreshAvailable();
+    refreshMyRides();
+  };
+
+  const handleDecline = async (id) => {
+    await declineRide(id);
+    refreshAvailable();
+  };
+
+  const handleStartRide = async (id) => {
+    await start(id);
+    setActiveRideId(id);
+    refreshMyRides();
+  };
+
+  const handleCompleteRide = async (id) => {
+    await complete(id);
+    setActiveRideId(null);
+    refreshMyRides();
+  };
+
+  // 📍 Live driver location update
+      useEffect(() => {
+      if (!activeRideId) return;
+
+      const interval = setInterval(() => {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            updateDriverLocation(
+              activeRideId,
+              pos.coords.latitude,
+              pos.coords.longitude
+            );
+          },
+          (err) => console.error("GPS error", err),
+          { enableHighAccuracy: true }
+        );
+      }, 5000);
+
+      return () => clearInterval(interval);
+    }, [activeRideId]);
 
   return (
-    <div className="driver-dashboard">
-      {/* HEADER */}
-      <header className="dashboard-header">
-        <button className="back-btn" onClick={() => navigate(-1)}>
-          ←
-        </button>
-        <h1>Driver Dashboard</h1>
-      </header>
+    <>
+      <Navbar title="Driver Dashboard" />
 
-      {/* AVAILABLE RIDES */}
-      <section className="rides-section">
-        <h2>Available Rides</h2>
+      <div className="driver-dashboard">
+        {/* AVAILABLE RIDES */}
+        <section className="rides-section">
+          <h2>Available Rides</h2>
 
-        {availableLoading && (
-          <div className="info-text">Loading available rides...</div>
-        )}
+          {availableLoading && (
+            <p className="info-text">Loading available rides…</p>
+          )}
 
-        {availableError && (
-          <div className="error-text">{availableError}</div>
-        )}
+          {availableError && (
+            <p className="error-text">{availableError}</p>
+          )}
 
-        {!availableLoading && availableRides.length === 0 && (
-          <div className="empty-state">No available rides</div>
-        )}
+          {!availableLoading && availableRides.length === 0 && (
+            <p className="empty-text">No available rides</p>
+          )}
 
-        <div className="rides-grid">
-          {availableRides.map((ride) => (
-            <div key={ride.id} className="ride-card">
-              <div className="ride-info">
-                <p><strong>Pickup:</strong> {ride.pickupLocation}</p>
-                <p><strong>Drop:</strong> {ride.dropLocation}</p>
-              </div>
-
-              <div className="ride-actions">
-                <button className="accept-btn">Accept</button>
-                <button className="decline-btn">Decline</button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* MY RIDES */}
-      <section className="rides-section">
-        <h2>My Rides</h2>
-
-        {myRidesLoading && (
-          <div className="info-text">Loading your rides...</div>
-        )}
-
-        {myRidesError && (
-          <div className="error-text">{myRidesError}</div>
-        )}
-
-        {!myRidesLoading && myRides.length === 0 && (
-          <div className="empty-state">No assigned rides</div>
-        )}
-
-        <div className="rides-grid">
-          {myRides.map((ride) => (
-            <div key={ride.id} className="ride-card">
-              <div className="ride-info">
-                <p><strong>Pickup:</strong> {ride.pickupLocation}</p>
-                <p><strong>Drop:</strong> {ride.dropLocation}</p>
-                <p className={`status ${ride.status?.toLowerCase()}`}>
-                  {ride.status}
+          <div className="rides-grid">
+            {availableRides.map((ride) => (
+              <div className="ride-card" key={ride.id}>
+                <p>
+                  <strong>{ride.pickupLocation}</strong> →{" "}
+                  <strong>{ride.dropLocation}</strong>
                 </p>
+
+                <div className="ride-actions">
+                  <button
+                    className="accept-btn"
+                    onClick={() => handleAccept(ride.id)}
+                  >
+                    Accept
+                  </button>
+
+                  <button
+                    className="decline-btn"
+                    onClick={() => handleDecline(ride.id)}
+                  >
+                    Decline
+                  </button>
+                </div>
               </div>
+            ))}
+          </div>
+        </section>
 
-              {ride.status === "ACCEPTED" && (
-                <button className="primary-btn">Start Ride</button>
-              )}
+        {/* MY RIDES */}
+        <section className="rides-section">
+          <h2>My Rides</h2>
 
-              {ride.status === "STARTED" && (
-                <button className="complete-btn">Complete Ride</button>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-    </div>
+          {myRidesLoading && (
+            <p className="info-text">Loading your rides…</p>
+          )}
+
+          {!myRidesLoading && myRides.length === 0 && (
+            <p className="empty-text">No assigned rides</p>
+          )}
+
+          <div className="rides-grid">
+            {myRides.map((ride) => (
+              <div className="ride-card" key={ride.id}>
+                <p>
+                  <strong>{ride.pickupLocation}</strong> →{" "}
+                  <strong>{ride.dropLocation}</strong>
+                </p>
+
+                <span className={`status ${ride.status.toLowerCase()}`}>
+                  {ride.status}
+                </span>
+
+                {ride.status === "ACCEPTED" && (
+                  <button
+                    className="primary-btn"
+                    onClick={() => handleStartRide(ride.id)}
+                  >
+                    Start Ride
+                  </button>
+                )}
+
+                {ride.status === "STARTED" && (
+                  <button
+                    className="complete-btn"
+                    onClick={() => handleCompleteRide(ride.id)}
+                  >
+                    Complete Ride
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </>
   );
-};
-
-export default DriverDashboard;
+}
