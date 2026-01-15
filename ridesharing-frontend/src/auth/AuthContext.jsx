@@ -20,11 +20,11 @@ export const AuthProvider = ({ children }) => {
     }
   });
 
-  // ✅ LOGIN
+  // LOGIN
   const login = (token) => {
     localStorage.setItem("token", token);
-    const decoded = jwtDecode(token);
 
+    const decoded = jwtDecode(token);
     const authData = {
       token,
       role: decoded.sub.split(":")[0],
@@ -35,10 +35,9 @@ export const AuthProvider = ({ children }) => {
     return authData;
   };
 
-  // ✅ LOGOUT (JWT CORRECT WAY)
+  // LOGOUT (PURE AUTH LOGIC)
   const logout = () => {
     localStorage.removeItem("token");
-    localStorage.removeItem("role")
     setAuth(null);
   };
 

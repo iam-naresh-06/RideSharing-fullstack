@@ -5,15 +5,16 @@ import { registerUser } from "../api/userApi";
 import { registerDriver } from "../api/driverApi";
 import { useAuth } from "./AuthContext";
 import { FcGoogle } from "react-icons/fc";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function AuthPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
 
-  const [mode, setMode] = useState("login"); // login | signup
-  const [role, setRole] = useState("USER");
+  const [mode, setMode] = useState("login");
+  const [role] = useState("USER");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const [form, setForm] = useState({
     name: "",
@@ -23,15 +24,40 @@ export default function AuthPage() {
     vehicleNumber: "",
   });
 
-  const onChange = (e) =>
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const [errors, setErrors] = useState({});
 
-  // ---------------- LOGIN ----------------
+  const onChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+    setErrors({ ...errors, [e.target.name]: "" });
+  };
+
+  /* ================= VALIDATION ================= */
+  const validate = () => {
+    const e = {};
+
+    if (!form.email.includes("@")) e.email = "Invalid email address";
+    if (form.password.length < 6)
+      e.password = "Password must be at least 6 characters";
+
+    if (mode === "signup") {
+      if (!form.name) e.name = "Name is required";
+      if (!/^\d{10}$/.test(form.phone))
+        e.phone = "Phone must be 10 digits";
+
+      if (role === "DRIVER" && !form.vehicleNumber)
+        e.vehicleNumber = "Vehicle number required";
+    }
+
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  /* ================= LOGIN ================= */
   const handleLogin = async (e) => {
     e.preventDefault();
-    setError("");
-    setLoading(true);
+    if (!validate()) return;
 
+    setLoading(true);
     try {
       const res = await loginApi({
         email: form.email,
@@ -44,189 +70,154 @@ export default function AuthPage() {
       else if (authData.role === "DRIVER") navigate("/driver");
       else navigate("/user");
     } catch {
-      setError("Invalid email or password");
+      setErrors({ global: "Invalid email or password" });
     } finally {
       setLoading(false);
     }
   };
 
-  // ---------------- REGISTER ----------------
+  /* ================= REGISTER ================= */
   const handleRegister = async (e) => {
     e.preventDefault();
-    setError("");
-    setLoading(true);
+    if (!validate()) return;
 
+    setLoading(true);
     try {
-      if (role === "USER") {
-        await registerUser(form);
-      } else {
-        await registerDriver(form);
-      }
+      role === "USER"
+        ? await registerUser(form)
+        : await registerDriver(form);
+
       setMode("login");
-      setError("Registration successful. Please login.");
+      setErrors({ global: "Registration successful. Please login." });
     } catch {
-      setError("Registration failed");
+      setErrors({ global: "Registration failed" });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
-        
-        {/* HEADER */}
-        <h2 className="text-2xl font-bold text-center text-slate-800">
-          {mode === "login" ? "Sign In" : "Create Account"}
-        </h2>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 px-4">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 animate-fadeIn">
 
+        <h2 className="text-2xl font-bold text-center">
+          {mode === "login" ? "Welcome Back" : "Create Account"}
+        </h2>
         <p className="text-center text-slate-500 text-sm mt-1">
           Ride Sharing Platform
         </p>
 
-        {/* ERROR */}
-        {error && (
-          <p className="mt-3 text-sm text-center text-red-600">{error}</p>
+        {errors.global && (
+          <p className="mt-3 text-center text-sm text-red-600 animate-pulse">
+            {errors.global}
+          </p>
         )}
 
         {/* TOGGLE */}
-        <div className="mt-6 grid grid-cols-2 bg-slate-100 rounded-lg p-1">
-          <button
-            onClick={() => setMode("login")}
-            className={`py-2 rounded-md text-sm font-medium ${
-              mode === "login"
-                ? "bg-white shadow text-blue-600"
-                : "text-slate-500"
-            }`}
-          >
-            Login
-          </button>
-          <button
-            onClick={() => setMode("signup")}
-            className={`py-2 rounded-md text-sm font-medium ${
-              mode === "signup"
-                ? "bg-white shadow text-blue-600"
-                : "text-slate-500"
-            }`}
-          >
-            Sign Up
-          </button>
+        <div className="mt-6 flex bg-slate-100 rounded-lg p-1">
+          {["login", "signup"].map((m) => (
+            <button
+              key={m}
+              onClick={() => setMode(m)}
+              className={`flex-1 py-2 rounded-md transition-all ${
+                mode === m
+                  ? "bg-white shadow text-blue-600"
+                  : "text-slate-500"
+              }`}
+            >
+              {m === "login" ? "Login" : "Sign Up"}
+            </button>
+          ))}
         </div>
 
-        {/* FORM */}
         <form
           onSubmit={mode === "login" ? handleLogin : handleRegister}
           className="mt-6 space-y-4"
         >
-          {/* ROLE */}
           {mode === "signup" && (
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setRole("USER")}
-                className={`flex-1 py-2 rounded-lg border ${
-                  role === "USER"
-                    ? "bg-blue-600 text-white"
-                    : "border-slate-300 text-slate-600"
-                }`}
-              >
-                User
-              </button>
-              <button
-                type="button"
-                onClick={() => setRole("DRIVER")}
-                className={`flex-1 py-2 rounded-lg border ${
-                  role === "DRIVER"
-                    ? "bg-blue-600 text-white"
-                    : "border-slate-300 text-slate-600"
-                }`}
-              >
-                Driver
-              </button>
-            </div>
-          )}
-
-          {mode === "signup" && (
-            <input
-              name="name"
-              placeholder="Full Name"
-              onChange={onChange}
-              required
-              className="input"
-            />
+            <>
+              <input
+                name="name"
+                placeholder="Full Name"
+                onChange={onChange}
+                className="input"
+              />
+              {errors.name && <p className="error">{errors.name}</p>}
+            </>
           )}
 
           <input
             name="email"
-            type="email"
             placeholder="Email"
             onChange={onChange}
-            required
             className="input"
           />
+          {errors.email && <p className="error">{errors.email}</p>}
 
-          <input
-            name="password"
-            type="password"
-            placeholder="Password"
-            onChange={onChange}
-            required
-            className="input"
-          />
+          {/* PASSWORD WITH TOGGLE */}
+          <div className="relative">
+            <input
+              name="password"
+              type={showPassword ? "text" : "password"}
+              placeholder="Password"
+              onChange={onChange}
+              className="input pr-10"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-3 text-slate-500"
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+          {errors.password && <p className="error">{errors.password}</p>}
 
           {mode === "signup" && (
-            <input
-              name="phone"
-              placeholder="Phone Number"
-              onChange={onChange}
-              required
-              className="input"
-            />
+            <>
+              <input
+                name="phone"
+                placeholder="Phone Number"
+                onChange={onChange}
+                className="input"
+              />
+              {errors.phone && <p className="error">{errors.phone}</p>}
+            </>
           )}
 
           {mode === "signup" && role === "DRIVER" && (
-            <input
-              name="vehicleNumber"
-              placeholder="Vehicle Number"
-              onChange={onChange}
-              required
-              className="input"
-            />
+            <>
+              <input
+                name="vehicleNumber"
+                placeholder="Vehicle Number"
+                onChange={onChange}
+                className="input"
+              />
+              {errors.vehicleNumber && (
+                <p className="error">{errors.vehicleNumber}</p>
+              )}
+            </>
           )}
 
           <button
             disabled={loading}
-            className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold"
+            className="w-full py-3 bg-blue-600 hover:bg-blue-700 active:scale-95 transition text-white rounded-lg font-semibold"
           >
             {loading ? "Please wait..." : mode === "login" ? "Login" : "Register"}
           </button>
         </form>
 
-        {/* GOOGLE DUMMY */}
-        <button
-          type="button"
-          className="mt-4 w-full flex items-center justify-center gap-2 border rounded-lg py-2 text-slate-700 hover:bg-slate-50"
-        >
+        <div className="my-6 flex items-center gap-3">
+          <div className="flex-1 h-px bg-slate-200" />
+          <span className="text-xs text-slate-400">OR</span>
+          <div className="flex-1 h-px bg-slate-200" />
+        </div>
+
+        <button className="w-full flex items-center justify-center gap-3 border rounded-lg py-3 hover:bg-slate-50 transition">
           <FcGoogle size={20} />
           Continue with Google
         </button>
       </div>
-
-      {/* INPUT STYLE */}
-      <style>
-        {`
-          .input {
-            width: 100%;
-            padding: 0.75rem;
-            border-radius: 0.5rem;
-            border: 1px solid #cbd5e1;
-            outline: none;
-          }
-          .input:focus {
-            border-color: #2563eb;
-          }
-        `}
-      </style>
     </div>
   );
 }
