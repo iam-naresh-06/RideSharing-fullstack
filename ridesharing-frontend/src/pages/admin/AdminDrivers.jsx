@@ -2,24 +2,30 @@ import { useEffect, useState } from "react";
 import { getAllDrivers, toggleDriverStatus } from "../../api/adminApi";
 import ConfirmModal from "../../components/ConfirmModal";
 import Toast from "../../components/Toast";
+import "./css/AdminDrivers.css";
 
 export default function AdminDrivers() {
   const [drivers, setDrivers] = useState([]);
-  const [selected, setSelected] = useState(null);
-  const [open, setOpen] = useState(false);
+  const [filtered, setFiltered] = useState([]);
+
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("ALL");
+
+  const [confirmDriver, setConfirmDriver] = useState(null);
   const [toast, setToast] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // ================= LOAD DRIVERS =================
+  const [page, setPage] = useState(1);
+  const pageSize = 5;
+
+  // ================= LOAD =================
   const loadDrivers = async () => {
     try {
       const data = await getAllDrivers();
       setDrivers(data);
+      setFiltered(data);
     } catch {
-      setToast({
-        type: "error",
-        message: "Failed to load drivers",
-      });
+      setToast({ type: "error", message: "Failed to load drivers" });
     }
   };
 
@@ -27,49 +33,85 @@ export default function AdminDrivers() {
     loadDrivers();
   }, []);
 
-  // ================= CONFIRM FLOW =================
-  const askConfirm = (driver) => {
-    setSelected(driver);
-    setOpen(true);
-  };
+  // ================= FILTER =================
+  useEffect(() => {
+    let result = [...drivers];
 
-  const handleConfirm = async () => {
-    if (!selected || loading) return;
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      result = result.filter(
+        d =>
+          d.name.toLowerCase().includes(q) ||
+          d.email.toLowerCase().includes(q) ||
+          (d.vehicleNumber || "").toLowerCase().includes(q)
+      );
+    }
+
+    if (status !== "ALL") {
+      result = result.filter(d =>
+        status === "ACTIVE" ? d.enabled : !d.enabled
+      );
+    }
+
+    setFiltered(result);
+    setPage(1);
+  }, [search, status, drivers]);
+
+  // ================= PAGINATION =================
+  const totalPages = Math.ceil(filtered.length / pageSize);
+  const paginated = filtered.slice(
+    (page - 1) * pageSize,
+    page * pageSize
+  );
+
+  // ================= ACTION =================
+  const confirmToggle = async () => {
+    if (!confirmDriver) return;
 
     setLoading(true);
-
     try {
-      await toggleDriverStatus(selected.id);
-
+      await toggleDriverStatus(confirmDriver.id);
       setToast({
         type: "success",
         message: `Driver ${
-          selected.enabled ? "disabled" : "enabled"
+          confirmDriver.enabled ? "disabled" : "enabled"
         } successfully`,
       });
-
       await loadDrivers();
-    } catch (err) {
-      setToast({
-        type: "error",
-        message:
-          err?.response?.status === 403
-            ? "Permission denied"
-            : "Action failed. Please try again.",
-      });
+    } catch {
+      setToast({ type: "error", message: "Action failed" });
     } finally {
+      setConfirmDriver(null);
       setLoading(false);
-      setOpen(false);
-      setSelected(null);
     }
   };
 
   // ================= RENDER =================
   return (
-    <div style={{ padding: 20 }}>
+    <div className="admin-drivers">
+
       <h2>Admin – Drivers</h2>
 
-      <table border="1" cellPadding="10" cellSpacing="0" width="100%">
+      {/* SEARCH & FILTER */}
+      <div className="controls">
+        <input
+          placeholder="Search drivers..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+        />
+
+        <select
+          value={status}
+          onChange={e => setStatus(e.target.value)}
+        >
+          <option value="ALL">All</option>
+          <option value="ACTIVE">Active</option>
+          <option value="DISABLED">Disabled</option>
+        </select>
+      </div>
+
+      {/* TABLE */}
+      <table>
         <thead>
           <tr>
             <th>Name</th>
@@ -81,31 +123,27 @@ export default function AdminDrivers() {
         </thead>
 
         <tbody>
-          {drivers.length === 0 && (
+          {paginated.length === 0 && (
             <tr>
-              <td colSpan="5" align="center">
-                No drivers found
-              </td>
+              <td colSpan="5" className="empty">No drivers found</td>
             </tr>
           )}
 
-          {drivers.map((d) => (
+          {paginated.map(d => (
             <tr key={d.id}>
               <td>{d.name}</td>
               <td>{d.email}</td>
               <td>{d.vehicleNumber}</td>
-              <td>{d.enabled ? "ACTIVE" : "DISABLED"}</td>
+              <td>
+                <span className={d.enabled ? "active" : "disabled"}>
+                  {d.enabled ? "ACTIVE" : "DISABLED"}
+                </span>
+              </td>
               <td>
                 <button
+                  className={d.enabled ? "disable-btn" : "enable-btn"}
                   disabled={loading}
-                  onClick={() => askConfirm(d)}
-                  style={{
-                    backgroundColor: d.enabled ? "#e53935" : "#4CAF50",
-                    color: "#fff",
-                    border: "none",
-                    padding: "6px 12px",
-                    cursor: "pointer",
-                  }}
+                  onClick={() => setConfirmDriver(d)}
                 >
                   {d.enabled ? "Disable" : "Enable"}
                 </button>
@@ -115,19 +153,32 @@ export default function AdminDrivers() {
         </tbody>
       </table>
 
-      {/* ===== CONFIRM MODAL ===== */}
+      {/* PAGINATION */}
+      {totalPages > 1 && (
+        <div className="pagination">
+          <button disabled={page === 1} onClick={() => setPage(p => p - 1)}>
+            Prev
+          </button>
+          <span>{page} / {totalPages}</span>
+          <button disabled={page === totalPages} onClick={() => setPage(p => p + 1)}>
+            Next
+          </button>
+        </div>
+      )}
+
+      {/* CONFIRM MODAL */}
       <ConfirmModal
-        open={open}
+        open={!!confirmDriver}
         title="Confirm Action"
         message={`Are you sure you want to ${
-          selected?.enabled ? "disable" : "enable"
+          confirmDriver?.enabled ? "disable" : "enable"
         } this driver?`}
-        confirmText={selected?.enabled ? "Disable" : "Enable"}
-        onConfirm={handleConfirm}
-        onCancel={() => setOpen(false)}
+        confirmText={confirmDriver?.enabled ? "Disable" : "Enable"}
+        onConfirm={confirmToggle}
+        onCancel={() => setConfirmDriver(null)}
       />
 
-      {/* ===== TOAST ===== */}
+      {/* TOAST */}
       {toast && (
         <Toast
           type={toast.type}
@@ -135,6 +186,7 @@ export default function AdminDrivers() {
           onClose={() => setToast(null)}
         />
       )}
+
     </div>
   );
 }

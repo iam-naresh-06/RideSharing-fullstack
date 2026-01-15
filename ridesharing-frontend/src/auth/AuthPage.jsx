@@ -4,15 +4,16 @@ import { login as loginApi } from "../api/authApi";
 import { registerUser } from "../api/userApi";
 import { registerDriver } from "../api/driverApi";
 import { useAuth } from "./AuthContext";
+import { FcGoogle } from "react-icons/fc";
 
 export default function AuthPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
 
   const [mode, setMode] = useState("login"); // login | signup
-  const [role, setRole] = useState("USER"); // USER | DRIVER
-  const [error, setError] = useState("");
+  const [role, setRole] = useState("USER");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const [form, setForm] = useState({
     name: "",
@@ -25,7 +26,7 @@ export default function AuthPage() {
   const onChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
 
-  // ================= LOGIN =================
+  // ---------------- LOGIN ----------------
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
@@ -39,9 +40,9 @@ export default function AuthPage() {
 
       const authData = login(res.token);
 
-      if (authData.role === "ADMIN") navigate("/admin", { replace: true });
-      else if (authData.role === "DRIVER") navigate("/driver", { replace: true });
-      else navigate("/user", { replace: true });
+      if (authData.role === "ADMIN") navigate("/admin");
+      else if (authData.role === "DRIVER") navigate("/driver");
+      else navigate("/user");
     } catch {
       setError("Invalid email or password");
     } finally {
@@ -49,7 +50,7 @@ export default function AuthPage() {
     }
   };
 
-  // ================= REGISTER =================
+  // ---------------- REGISTER ----------------
   const handleRegister = async (e) => {
     e.preventDefault();
     setError("");
@@ -57,65 +58,92 @@ export default function AuthPage() {
 
     try {
       if (role === "USER") {
-        await registerUser({
-          name: form.name,
-          email: form.email,
-          password: form.password,
-          phone: form.phone,
-        });
+        await registerUser(form);
       } else {
-        await registerDriver({
-          name: form.name,
-          email: form.email,
-          password: form.password,
-          phone: form.phone,
-          vehicleNumber: form.vehicleNumber,
-        });
+        await registerDriver(form);
       }
-
       setMode("login");
       setError("Registration successful. Please login.");
     } catch {
-      setError("Registration failed. Check details.");
+      setError("Registration failed");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div style={styles.container}>
-      <div style={styles.card}>
-        <h2>{mode === "login" ? "Sign In" : "Create Account"}</h2>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
+        
+        {/* HEADER */}
+        <h2 className="text-2xl font-bold text-center text-slate-800">
+          {mode === "login" ? "Sign In" : "Create Account"}
+        </h2>
 
-        {error && <p style={styles.error}>{error}</p>}
+        <p className="text-center text-slate-500 text-sm mt-1">
+          Ride Sharing Platform
+        </p>
 
-        {/* MODE SWITCH */}
-        <div style={styles.toggle}>
+        {/* ERROR */}
+        {error && (
+          <p className="mt-3 text-sm text-center text-red-600">{error}</p>
+        )}
+
+        {/* TOGGLE */}
+        <div className="mt-6 grid grid-cols-2 bg-slate-100 rounded-lg p-1">
           <button
             onClick={() => setMode("login")}
-            style={mode === "login" ? styles.active : styles.inactive}
+            className={`py-2 rounded-md text-sm font-medium ${
+              mode === "login"
+                ? "bg-white shadow text-blue-600"
+                : "text-slate-500"
+            }`}
           >
             Login
           </button>
           <button
             onClick={() => setMode("signup")}
-            style={mode === "signup" ? styles.active : styles.inactive}
+            className={`py-2 rounded-md text-sm font-medium ${
+              mode === "signup"
+                ? "bg-white shadow text-blue-600"
+                : "text-slate-500"
+            }`}
           >
             Sign Up
           </button>
         </div>
 
-        <form onSubmit={mode === "login" ? handleLogin : handleRegister}>
-          {/* ROLE SELECT (SIGNUP ONLY) */}
+        {/* FORM */}
+        <form
+          onSubmit={mode === "login" ? handleLogin : handleRegister}
+          className="mt-6 space-y-4"
+        >
+          {/* ROLE */}
           {mode === "signup" && (
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              style={styles.input}
-            >
-              <option value="USER">User</option>
-              <option value="DRIVER">Driver</option>
-            </select>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setRole("USER")}
+                className={`flex-1 py-2 rounded-lg border ${
+                  role === "USER"
+                    ? "bg-blue-600 text-white"
+                    : "border-slate-300 text-slate-600"
+                }`}
+              >
+                User
+              </button>
+              <button
+                type="button"
+                onClick={() => setRole("DRIVER")}
+                className={`flex-1 py-2 rounded-lg border ${
+                  role === "DRIVER"
+                    ? "bg-blue-600 text-white"
+                    : "border-slate-300 text-slate-600"
+                }`}
+              >
+                Driver
+              </button>
+            </div>
           )}
 
           {mode === "signup" && (
@@ -124,7 +152,7 @@ export default function AuthPage() {
               placeholder="Full Name"
               onChange={onChange}
               required
-              style={styles.input}
+              className="input"
             />
           )}
 
@@ -134,7 +162,7 @@ export default function AuthPage() {
             placeholder="Email"
             onChange={onChange}
             required
-            style={styles.input}
+            className="input"
           />
 
           <input
@@ -143,7 +171,7 @@ export default function AuthPage() {
             placeholder="Password"
             onChange={onChange}
             required
-            style={styles.input}
+            className="input"
           />
 
           {mode === "signup" && (
@@ -152,7 +180,7 @@ export default function AuthPage() {
               placeholder="Phone Number"
               onChange={onChange}
               required
-              style={styles.input}
+              className="input"
             />
           )}
 
@@ -162,78 +190,43 @@ export default function AuthPage() {
               placeholder="Vehicle Number"
               onChange={onChange}
               required
-              style={styles.input}
+              className="input"
             />
           )}
 
-          <button type="submit" disabled={loading} style={styles.submit}>
-            {loading
-              ? "Please wait..."
-              : mode === "login"
-              ? "Login"
-              : "Register"}
+          <button
+            disabled={loading}
+            className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold"
+          >
+            {loading ? "Please wait..." : mode === "login" ? "Login" : "Register"}
           </button>
         </form>
+
+        {/* GOOGLE DUMMY */}
+        <button
+          type="button"
+          className="mt-4 w-full flex items-center justify-center gap-2 border rounded-lg py-2 text-slate-700 hover:bg-slate-50"
+        >
+          <FcGoogle size={20} />
+          Continue with Google
+        </button>
       </div>
+
+      {/* INPUT STYLE */}
+      <style>
+        {`
+          .input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid #cbd5e1;
+            outline: none;
+          }
+          .input:focus {
+            border-color: #2563eb;
+          }
+        `}
+      </style>
     </div>
   );
 }
-
-/* ================= STYLES ================= */
-
-const styles = {
-  container: {
-    minHeight: "100vh",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    background: "#f1f5f9",
-  },
-  card: {
-    background: "#fff",
-    padding: "30px",
-    width: "360px",
-    borderRadius: "10px",
-    boxShadow: "0 10px 30px rgba(0,0,0,0.1)",
-  },
-  toggle: {
-    display: "flex",
-    marginBottom: "20px",
-  },
-  active: {
-    flex: 1,
-    padding: "10px",
-    background: "#2563eb",
-    color: "white",
-    border: "none",
-    cursor: "pointer",
-  },
-  inactive: {
-    flex: 1,
-    padding: "10px",
-    background: "#e5e7eb",
-    border: "none",
-    cursor: "pointer",
-  },
-  input: {
-    width: "100%",
-    padding: "10px",
-    marginBottom: "12px",
-    borderRadius: "6px",
-    border: "1px solid #cbd5e1",
-  },
-  submit: {
-    width: "100%",
-    padding: "12px",
-    background: "#16a34a",
-    color: "white",
-    border: "none",
-    borderRadius: "6px",
-    cursor: "pointer",
-  },
-  error: {
-    color: "#dc2626",
-    marginBottom: "10px",
-    fontSize: "14px",
-  },
-};

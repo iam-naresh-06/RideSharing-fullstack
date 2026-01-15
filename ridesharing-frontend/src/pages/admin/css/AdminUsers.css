@@ -1,0 +1,85 @@
+.admin-users {
+  padding: 20px;
+}
+
+.controls {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.controls input {
+  padding: 6px;
+  width: 220px;
+}
+
+.controls select {
+  padding: 6px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  border: 1px solid #e5e7eb;
+  padding: 8px;
+  text-align: left;
+}
+
+th {
+  background: #f1f5f9;
+}
+
+.empty {
+  text-align: center;
+  padding: 20px;
+}
+
+.active {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.disabled {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.enable-btn {
+  background: #16a34a;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.disable-btn {
+  background: #dc2626;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.enable-btn:hover {
+  background: #15803d;
+}
+
+.disable-btn:hover {
+  background: #b91c1c;
+}
+
+.pagination {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.pagination button {
+  padding: 6px 12px;
+}

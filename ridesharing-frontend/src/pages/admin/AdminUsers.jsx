@@ -2,24 +2,30 @@ import { useEffect, useState } from "react";
 import { getAllUsers, toggleUserStatus } from "../../api/adminApi";
 import ConfirmModal from "../../components/ConfirmModal";
 import Toast from "../../components/Toast";
+import "./css/AdminUsers.css";
 
 export default function AdminUsers() {
   const [users, setUsers] = useState([]);
-  const [selected, setSelected] = useState(null);
-  const [open, setOpen] = useState(false);
+  const [filtered, setFiltered] = useState([]);
+
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("ALL");
+
+  const [confirmUser, setConfirmUser] = useState(null);
   const [toast, setToast] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  const [page, setPage] = useState(1);
+  const pageSize = 5;
 
   // ================= LOAD USERS =================
   const loadUsers = async () => {
     try {
       const data = await getAllUsers();
       setUsers(data);
+      setFiltered(data);
     } catch {
-      setToast({
-        type: "error",
-        message: "Failed to load users",
-      });
+      setToast({ type: "error", message: "Failed to load users" });
     }
   };
 
@@ -27,87 +33,116 @@ export default function AdminUsers() {
     loadUsers();
   }, []);
 
-  // ================= CONFIRM FLOW =================
-  const askConfirm = (user) => {
-    setSelected(user);
-    setOpen(true);
-  };
+  // ================= SEARCH + FILTER =================
+  useEffect(() => {
+    let result = [...users];
 
-  const handleConfirm = async () => {
-    if (!selected || loading) return;
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      result = result.filter(
+        u =>
+          u.name.toLowerCase().includes(q) ||
+          u.email.toLowerCase().includes(q) ||
+          u.phone?.includes(q)
+      );
+    }
+
+    if (status !== "ALL") {
+      result = result.filter(u =>
+        status === "ACTIVE" ? u.enabled : !u.enabled
+      );
+    }
+
+    setFiltered(result);
+    setPage(1);
+  }, [search, status, users]);
+
+  // ================= PAGINATION =================
+  const totalPages = Math.ceil(filtered.length / pageSize);
+  const paginated = filtered.slice(
+    (page - 1) * pageSize,
+    page * pageSize
+  );
+
+  // ================= TOGGLE =================
+  const confirmToggle = async () => {
+    if (!confirmUser) return;
 
     setLoading(true);
-
     try {
-      await toggleUserStatus(selected.id);
-
+      await toggleUserStatus(confirmUser.id);
       setToast({
         type: "success",
         message: `User ${
-          selected.enabled ? "disabled" : "enabled"
+          confirmUser.enabled ? "disabled" : "enabled"
         } successfully`,
       });
-
       await loadUsers();
-    } catch (err) {
-      setToast({
-        type: "error",
-        message:
-          err?.response?.status === 403
-            ? "Permission denied"
-            : "Action failed. Please try again.",
-      });
+    } catch {
+      setToast({ type: "error", message: "Action failed" });
     } finally {
+      setConfirmUser(null);
       setLoading(false);
-      setOpen(false);
-      setSelected(null);
     }
   };
 
   // ================= RENDER =================
   return (
-    <div style={{ padding: 20 }}>
+    <div className="admin-users">
+
       <h2>Admin – Users</h2>
 
-      <table border="1" cellPadding="10" cellSpacing="0" width="100%">
+      {/* CONTROLS */}
+      <div className="controls">
+        <input
+          placeholder="Search users..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+        />
+
+        <select value={status} onChange={e => setStatus(e.target.value)}>
+          <option value="ALL">All</option>
+          <option value="ACTIVE">Active</option>
+          <option value="DISABLED">Disabled</option>
+        </select>
+      </div>
+
+      {/* TABLE */}
+      <table>
         <thead>
           <tr>
             <th>Name</th>
             <th>Email</th>
             <th>Phone</th>
-            <th>Role</th>
             <th>Status</th>
             <th>Action</th>
           </tr>
         </thead>
 
         <tbody>
-          {users.length === 0 && (
+          {paginated.length === 0 && (
             <tr>
-              <td colSpan="6" align="center">
+              <td colSpan="5" className="empty">
                 No users found
               </td>
             </tr>
           )}
 
-          {users.map((u) => (
+          {paginated.map(u => (
             <tr key={u.id}>
               <td>{u.name}</td>
               <td>{u.email}</td>
-              <td>{u.phone}</td>
-              <td>{u.role}</td>
-              <td>{u.enabled ? "ACTIVE" : "DISABLED"}</td>
+              <td>{u.phone || "-"}</td>
+              <td>
+                <span className={u.enabled ? "active" : "disabled"}>
+                  {u.enabled ? "ACTIVE" : "DISABLED"}
+                </span>
+              </td>
               <td>
                 <button
+                  className={u.enabled ? "disable-btn" : "enable-btn"}
                   disabled={loading}
-                  onClick={() => askConfirm(u)}
-                  style={{
-                    backgroundColor: u.enabled ? "#e53935" : "#4CAF50",
-                    color: "#fff",
-                    border: "none",
-                    padding: "6px 12px",
-                    cursor: "pointer",
-                  }}
+                  onClick={() => setConfirmUser(u)}
                 >
                   {u.enabled ? "Disable" : "Enable"}
                 </button>
@@ -117,19 +152,35 @@ export default function AdminUsers() {
         </tbody>
       </table>
 
-      {/* ===== CONFIRM MODAL ===== */}
+      {/* PAGINATION */}
+      {totalPages > 1 && (
+        <div className="pagination">
+          <button disabled={page === 1} onClick={() => setPage(p => p - 1)}>
+            Prev
+          </button>
+          <span>{page} / {totalPages}</span>
+          <button
+            disabled={page === totalPages}
+            onClick={() => setPage(p => p + 1)}
+          >
+            Next
+          </button>
+        </div>
+      )}
+
+      {/* CONFIRM MODAL */}
       <ConfirmModal
-        open={open}
+        open={!!confirmUser}
         title="Confirm Action"
         message={`Are you sure you want to ${
-          selected?.enabled ? "disable" : "enable"
+          confirmUser?.enabled ? "disable" : "enable"
         } this user?`}
-        confirmText={selected?.enabled ? "Disable" : "Enable"}
-        onConfirm={handleConfirm}
-        onCancel={() => setOpen(false)}
+        confirmText={confirmUser?.enabled ? "Disable" : "Enable"}
+        onConfirm={confirmToggle}
+        onCancel={() => setConfirmUser(null)}
       />
 
-      {/* ===== TOAST ===== */}
+      {/* TOAST */}
       {toast && (
         <Toast
           type={toast.type}
@@ -137,6 +188,7 @@ export default function AdminUsers() {
           onClose={() => setToast(null)}
         />
       )}
+
     </div>
   );
 }
