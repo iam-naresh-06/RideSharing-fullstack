@@ -13,10 +13,8 @@ export default function UserTopBar() {
 
   if (!auth) return null;
 
-  const handleLogout = async () => {
+    const handleLogout = async () => {
     setLoading(true);
-
-    // ✅ close UI first
     setConfirm(false);
     setMenuOpen(false);
 
