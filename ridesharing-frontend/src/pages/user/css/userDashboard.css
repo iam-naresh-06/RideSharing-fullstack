@@ -65,7 +65,6 @@
   position: fixed;
   inset: 0;
   z-index: 1;
-  transition: filter 0.35s ease, transform 0.35s ease;
 }
 
 .map-blur {

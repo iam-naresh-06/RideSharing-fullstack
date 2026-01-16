@@ -33,6 +33,8 @@ public class AdminServiceImpl implements AdminService {
         this.rideRepository = rideRepository;
     }
 
+    // ================= ANALYTICS =================
+
     @Override
     public AdminAnalyticsDto getAnalytics() {
 
@@ -40,8 +42,11 @@ public class AdminServiceImpl implements AdminService {
         long totalDrivers = driverRepository.count();
         long totalRides = rideRepository.count();
 
-        long completedRides = rideRepository.countByStatus(RideStatus.COMPLETED);
-        long ongoingRides = rideRepository.countByStatus(RideStatus.ONGOING);
+        long completedRides =
+                rideRepository.countByStatus(RideStatus.COMPLETED);
+
+        long ongoingRides =
+                rideRepository.countByStatus(RideStatus.STARTED);
 
         long availableDrivers =
                 driverRepository.countByAvailability(DriverAvailability.AVAILABLE);
@@ -60,34 +65,85 @@ public class AdminServiceImpl implements AdminService {
         );
     }
 
+    // ================= RIDES =================
+
     @Override
     public List<RideResponseDto> getAllRides() {
         return rideRepository.findAll()
                 .stream()
-                .map(r -> new RideResponseDto(
-                        r.getId(),
-                        r.getUserId(),
-                        r.getDriverId(),
-                        r.getPickupLocation(),
-                        r.getDropLocation(),
-                        r.getStatus()
-                ))
+                .map(this::toRideDto)
                 .collect(Collectors.toList());
     }
+
+    // ================= DRIVERS =================
 
     @Override
     public List<DriverDto> getAllDrivers() {
         return driverRepository.findAll()
                 .stream()
-                .map(d -> new DriverDto(
-                        d.getId(),
-                        d.getName(),
-                        d.getEmail(),
-                        d.getPhone(),
-                        d.getVehicleNumber(),
-                        d.getAvailability(),
-                        d.isEnabled()
-                ))
+                .map(this::toDriverDto)
                 .collect(Collectors.toList());
+    }
+
+    // ================= MAPPERS =================
+
+        private RideResponseDto toRideDto(Ride ride) {
+
+        RideResponseDto dto = new RideResponseDto();
+
+        dto.setId(ride.getId());
+
+        if (ride.getUser() != null) {
+                dto.setUserEmail(ride.getUser().getEmail());
+        }
+
+        if (ride.getDriver() != null) {
+                dto.setDriverEmail(ride.getDriver().getEmail());
+        }
+
+        dto.setPickupLat(ride.getPickupLat());
+        dto.setPickupLng(ride.getPickupLng());
+        dto.setPickupAddress(ride.getPickupAddress());
+
+        dto.setDropLat(ride.getDropLat());
+        dto.setDropLng(ride.getDropLng());
+        dto.setDropAddress(ride.getDropAddress());
+
+        dto.setDistance(ride.getDistance());
+        dto.setFare(ride.getFare());
+
+        dto.setStatus(ride.getStatus());
+
+        // ✅ FIXED TIMESTAMP CONVERSION
+        dto.setCreatedAt(
+                ride.getCreatedAt() != null
+                ? ride.getCreatedAt().toEpochSecond(java.time.ZoneOffset.UTC)
+                : null
+        );
+
+        dto.setStartedAt(
+                ride.getStartedAt() != null
+                ? ride.getStartedAt().toEpochSecond(java.time.ZoneOffset.UTC)
+                : null
+        );
+
+        dto.setCompletedAt(
+                ride.getCompletedAt() != null
+                ? ride.getCompletedAt().toEpochSecond(java.time.ZoneOffset.UTC)
+                : null
+        );
+
+        return dto;
+        }
+    private DriverDto toDriverDto(Driver d) {
+        return new DriverDto(
+                d.getId(),
+                d.getName(),
+                d.getEmail(),
+                d.getPhone(),
+                d.getVehicleNumber(),
+                d.getAvailability(),
+                d.isEnabled()
+        );
     }
 }

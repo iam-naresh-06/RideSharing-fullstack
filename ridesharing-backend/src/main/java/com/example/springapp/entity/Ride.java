@@ -3,6 +3,8 @@ package com.example.springapp.entity;
 import com.example.springapp.enums.RideStatus;
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "rides")
 public class Ride {
@@ -11,57 +13,130 @@ public class Ride {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private Long userId;
+    /* ================= USER & DRIVER ================= */
 
-    private Long driverId;
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
-    @Column(nullable = false)
-    private String pickupLocation;
+    @ManyToOne
+    @JoinColumn(name = "driver_id")
+    private Driver driver;
 
-    @Column(nullable = false)
-    private String dropLocation;
+    /* ================= PICKUP ================= */
+
+    private Double pickupLat;
+    private Double pickupLng;
+
+    @Column(length = 255)
+    private String pickupAddress;
+
+    /* ================= DROP ================= */
+
+    private Double dropLat;
+    private Double dropLng;
+
+    @Column(length = 255)
+    private String dropAddress;
+
+    /* ================= RIDE META ================= */
+
+    private Double distance;
+    private Double fare;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private RideStatus status;
 
-    // ---------- GETTERS & SETTERS ----------
+    /* ================= TIMESTAMPS ================= */
+
+    private LocalDateTime createdAt;
+    private LocalDateTime startedAt;
+    private LocalDateTime completedAt;
+
+    /* ================= GETTERS & SETTERS ================= */
 
     public Long getId() {
         return id;
     }
 
-    public Long getUserId() {
-        return userId;
+    public User getUser() {
+        return user;
     }
 
-    public void setUserId(Long userId) {
-        this.userId = userId;
+    public void setUser(User user) {
+        this.user = user;
     }
 
-    public Long getDriverId() {
-        return driverId;
+    public Driver getDriver() {
+        return driver;
     }
 
-    public void setDriverId(Long driverId) {
-        this.driverId = driverId;
+    public void setDriver(Driver driver) {
+        this.driver = driver;
     }
 
-    public String getPickupLocation() {
-        return pickupLocation;
+    public Double getPickupLat() {
+        return pickupLat;
     }
 
-    public void setPickupLocation(String pickupLocation) {
-        this.pickupLocation = pickupLocation;
+    public void setPickupLat(Double pickupLat) {
+        this.pickupLat = pickupLat;
     }
 
-    public String getDropLocation() {
-        return dropLocation;
+    public Double getPickupLng() {
+        return pickupLng;
     }
 
-    public void setDropLocation(String dropLocation) {
-        this.dropLocation = dropLocation;
+    public void setPickupLng(Double pickupLng) {
+        this.pickupLng = pickupLng;
+    }
+
+    public String getPickupAddress() {
+        return pickupAddress;
+    }
+
+    public void setPickupAddress(String pickupAddress) {
+        this.pickupAddress = pickupAddress;
+    }
+
+    public Double getDropLat() {
+        return dropLat;
+    }
+
+    public void setDropLat(Double dropLat) {
+        this.dropLat = dropLat;
+    }
+
+    public Double getDropLng() {
+        return dropLng;
+    }
+
+    public void setDropLng(Double dropLng) {
+        this.dropLng = dropLng;
+    }
+
+    public String getDropAddress() {
+        return dropAddress;
+    }
+
+    public void setDropAddress(String dropAddress) {
+        this.dropAddress = dropAddress;
+    }
+
+    public Double getDistance() {
+        return distance;
+    }
+
+    public void setDistance(Double distance) {
+        this.distance = distance;
+    }
+
+    public Double getFare() {
+        return fare;
+    }
+
+    public void setFare(Double fare) {
+        this.fare = fare;
     }
 
     public RideStatus getStatus() {
@@ -70,5 +145,29 @@ public class Ride {
 
     public void setStatus(RideStatus status) {
         this.status = status;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getStartedAt() {
+        return startedAt;
+    }
+
+    public void setStartedAt(LocalDateTime startedAt) {
+        this.startedAt = startedAt;
+    }
+
+    public LocalDateTime getCompletedAt() {
+        return completedAt;
+    }
+
+    public void setCompletedAt(LocalDateTime completedAt) {
+        this.completedAt = completedAt;
     }
 }

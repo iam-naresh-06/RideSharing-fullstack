@@ -5,16 +5,14 @@ import com.example.springapp.dto.RideResponseDto;
 import com.example.springapp.entity.Driver;
 import com.example.springapp.entity.Ride;
 import com.example.springapp.entity.User;
-import com.example.springapp.enums.DriverAvailability;
 import com.example.springapp.enums.RideStatus;
 import com.example.springapp.repository.DriverRepository;
 import com.example.springapp.repository.RideRepository;
 import com.example.springapp.repository.UserRepository;
 import com.example.springapp.service.RideService;
-
-import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -35,7 +33,7 @@ public class RideServiceImpl implements RideService {
         this.driverRepository = driverRepository;
     }
 
-    // ================= REQUEST RIDE =================
+    /* ================= USER ================= */
 
     @Override
     public RideResponseDto requestRide(CreateRideRequest request, String userEmail) {
@@ -44,195 +42,189 @@ public class RideServiceImpl implements RideService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         Ride ride = new Ride();
-        ride.setUserId(user.getId());
-        ride.setPickupLocation(request.getPickupLocation());
-        ride.setDropLocation(request.getDropLocation());
-        ride.setStatus(RideStatus.REQUESTED);
 
-        return mapToResponse(rideRepository.save(ride));
+        // pickup
+        ride.setPickupLat(request.getPickupLat());
+        ride.setPickupLng(request.getPickupLng());
+        ride.setPickupAddress(request.getPickupAddress());
+
+        // drop
+        ride.setDropLat(request.getDropLat());
+        ride.setDropLng(request.getDropLng());
+        ride.setDropAddress(request.getDropAddress());
+
+        // meta
+        ride.setDistance(request.getDistance());
+        ride.setFare(request.getFare());
+
+        ride.setStatus(RideStatus.REQUESTED);
+        ride.setUser(user);
+        ride.setCreatedAt(LocalDateTime.now());
+
+        return toDto(rideRepository.save(ride));
     }
 
-
-    // ================= GET USER RIDES =================
     @Override
     public List<RideResponseDto> getUserRidesByEmail(String email) {
-
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        return rideRepository.findByUserId(user.getId())
+        return rideRepository.findByUserEmail(email)
                 .stream()
-                .map(this::mapToResponse)
+                .map(this::toDto)
                 .collect(Collectors.toList());
     }
 
-    // ================= GET DRIVER RIDES =================
+    /* ================= DRIVER ================= */
 
     @Override
     public List<RideResponseDto> getDriverRidesByEmail(String email) {
-
-        Driver driver = driverRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Driver not found"));
-
-        return rideRepository.findByDriverId(driver.getId())
+        return rideRepository.findByDriverEmail(email)
                 .stream()
-                .map(this::mapToResponse)
+                .map(this::toDto)
                 .collect(Collectors.toList());
     }
 
-
-    // ================= ACCEPT RIDE =================
     @Override
-    @Transactional
-    public RideResponseDto acceptRide(Long rideId, String driverEmail) {
-
-        Ride ride = rideRepository.findById(rideId)
-                .orElseThrow(() -> new RuntimeException("Ride not found"));
-
-        if (ride.getStatus() != RideStatus.REQUESTED) {
-                throw new RuntimeException("Ride already accepted");
-        }
-
-        Driver driver = driverRepository.findByEmail(driverEmail)
-                .orElseThrow(() -> new RuntimeException("Driver not found"));
-
-        // 1️⃣ Check availability
-        if (driver.getAvailability() != DriverAvailability.AVAILABLE) {
-            throw new RuntimeException("Driver is not available");
-        }
-
-        // 2️⃣ Assign driver
-        ride.setDriverId(driver.getId());
-        ride.setStatus(RideStatus.ACCEPTED);
-
-        // 3️⃣ Mark driver busy
-        driver.setAvailability(DriverAvailability.UNAVAILABLE);
-
-        driverRepository.save(driver);
-        rideRepository.save(ride);
-
-        return mapToResponse(ride);
+    public List<RideResponseDto> getAvailableRides() {
+        return rideRepository.findByStatus(RideStatus.REQUESTED)
+                .stream()
+                .map(this::toDto)
+                .collect(Collectors.toList());
     }
 
-
-    // ================= ASSIGN RIDE =================
     @Override
     public RideResponseDto assignDriverByEmail(Long rideId, String driverEmail) {
 
-        Driver driver = driverRepository.findByEmail(driverEmail)
-                .orElseThrow(() -> new RuntimeException("Driver not found"));
+        Ride ride = getRide(rideId);
+        Driver driver = getDriver(driverEmail);
 
-        Ride ride = rideRepository.findById(rideId)
-                .orElseThrow(() -> new RuntimeException("Ride not found"));
+        if (ride.getStatus() != RideStatus.REQUESTED) {
+            throw new RuntimeException("Ride not available");
+        }
 
-        ride.setDriverId(driver.getId());
-        ride.setStatus(RideStatus.ACCEPTED);
+        ride.setDriver(driver);
+        ride.setStatus(RideStatus.ASSIGNED);
 
-        return mapToResponse(rideRepository.save(ride));
+        return toDto(rideRepository.save(ride));
     }
 
+    @Override
+    public RideResponseDto acceptRide(Long rideId, String driverEmail) {
 
-    // ================= DECLINE RIDE =================
+        Ride ride = validateDriverRide(rideId, driverEmail, RideStatus.ASSIGNED);
+
+        ride.setStatus(RideStatus.ACCEPTED);
+
+        return toDto(rideRepository.save(ride));
+    }
+
     @Override
     public RideResponseDto declineRide(Long rideId, String driverEmail) {
 
-        Ride ride = rideRepository.findById(rideId)
-                .orElseThrow(() -> new RuntimeException("Ride not found"));
+        Ride ride = validateDriverRide(rideId, driverEmail, RideStatus.ASSIGNED);
 
-        if (ride.getStatus() != RideStatus.REQUESTED) {
-            throw new RuntimeException("Ride cannot be declined");
-        }
-
-        // Ride remains open for other drivers
-        ride.setDriverId(null);
+        ride.setDriver(null);
         ride.setStatus(RideStatus.REQUESTED);
 
-        return mapToResponse(rideRepository.save(ride));
+        return toDto(rideRepository.save(ride));
     }
 
-
-    // ================= GET AVAILABLE RIDES =================
     @Override
-        public List<RideResponseDto> getAvailableRides() {
+    public RideResponseDto startRide(Long rideId, String driverEmail) {
 
-        return rideRepository.findByStatus(RideStatus.REQUESTED)
-                .stream()
-                .filter(ride -> ride.getDriverId() == null)
-                .map(this::mapToResponse)
-                .toList();
-        }
+        Ride ride = validateDriverRide(rideId, driverEmail, RideStatus.ACCEPTED);
 
+        ride.setStatus(RideStatus.STARTED);
+        ride.setStartedAt(LocalDateTime.now());
 
-        // ================= START RIDE =================
-        @Override
-        @Transactional
-        public RideResponseDto startRide(Long rideId, String driverEmail) {
+        return toDto(rideRepository.save(ride));
+    }
 
-        Ride ride = rideRepository.findById(rideId)
-                .orElseThrow(() -> new RuntimeException("Ride not found"));
-
-        // 1️⃣ Ride must be ACCEPTED
-        if (ride.getStatus() != RideStatus.ACCEPTED) {
-                throw new RuntimeException("Ride cannot be started");
-        }
-
-        // 2️⃣ Ensure correct driver
-        Driver driver = driverRepository.findByEmail(driverEmail)
-                .orElseThrow(() -> new RuntimeException("Driver not found"));
-
-        if (!driver.getId().equals(ride.getDriverId())) {
-                throw new RuntimeException("You are not assigned to this ride");
-        }
-
-        // 3️⃣ Update status
-        ride.setStatus(RideStatus.ONGOING);
-
-        return mapToResponse(rideRepository.save(ride));
-        }
-
-
-    // ================= COMPLETE RIDE =================
     @Override
-    @Transactional
     public RideResponseDto completeRide(Long rideId) {
 
-        Ride ride = rideRepository.findById(rideId)
-                .orElseThrow(() -> new RuntimeException("Ride not found"));
+        Ride ride = getRide(rideId);
 
-        if (ride.getDriverId() == null) {
-            throw new RuntimeException("Ride has no assigned driver");
+        if (ride.getStatus() != RideStatus.STARTED) {
+            throw new RuntimeException("Ride not started");
         }
 
-        Driver driver = driverRepository.findById(ride.getDriverId())
-                .orElseThrow(() -> new RuntimeException("Driver not found"));
-
         ride.setStatus(RideStatus.COMPLETED);
-        driver.setAvailability(DriverAvailability.AVAILABLE);
+        ride.setCompletedAt(LocalDateTime.now());
 
-        driverRepository.save(driver);
-        rideRepository.save(ride);
-
-        return mapToResponse(ride);
+        return toDto(rideRepository.save(ride));
     }
 
     @Override
     public List<RideResponseDto> getAllRides() {
         return rideRepository.findAll()
                 .stream()
-                .map(this::mapToResponse)
+                .map(this::toDto)
                 .collect(Collectors.toList());
     }
 
-    // ================= MAPPER =================
+    /* ================= HELPERS ================= */
 
-    private RideResponseDto mapToResponse(Ride ride) {
-        return new RideResponseDto(
-                ride.getId(),
-                ride.getUserId(),
-                ride.getDriverId(),
-                ride.getPickupLocation(),
-                ride.getDropLocation(),
-                ride.getStatus()
+        private Ride getRide(Long id) {
+                return rideRepository.findById(id)
+                        .orElseThrow(() -> new RuntimeException("Ride not found"));
+        }
+
+        private Driver getDriver(String email) {
+                return driverRepository.findByEmail(email)
+                        .orElseThrow(() -> new RuntimeException("Driver not found"));
+        }
+
+        private Ride validateDriverRide(Long rideId, String driverEmail, RideStatus requiredStatus) {
+
+                Ride ride = getRide(rideId);
+
+                if (ride.getDriver() == null ||
+                !ride.getDriver().getEmail().equals(driverEmail)) {
+                throw new RuntimeException("Unauthorized driver");
+                }
+
+                if (ride.getStatus() != requiredStatus) {
+                throw new RuntimeException("Invalid ride state");
+                }
+
+                return ride;
+        }
+
+        private RideResponseDto toDto(Ride ride) {
+
+        RideResponseDto dto = new RideResponseDto();
+
+        dto.setId(ride.getId());
+
+        dto.setUserEmail(ride.getUser().getEmail());
+        dto.setDriverEmail(
+                ride.getDriver() != null ? ride.getDriver().getEmail() : null
         );
-    }
+
+        dto.setPickupLat(ride.getPickupLat());
+        dto.setPickupLng(ride.getPickupLng());
+        dto.setPickupAddress(ride.getPickupAddress());
+
+        dto.setDropLat(ride.getDropLat());
+        dto.setDropLng(ride.getDropLng());
+        dto.setDropAddress(ride.getDropAddress());
+
+        dto.setDistance(ride.getDistance());
+        dto.setFare(ride.getFare());
+
+        dto.setStatus(ride.getStatus());
+
+        dto.setCreatedAt(
+                ride.getCreatedAt() != null ? ride.getCreatedAt().toEpochSecond(java.time.ZoneOffset.UTC) : null
+        );
+
+        dto.setStartedAt(
+                ride.getStartedAt() != null ? ride.getStartedAt().toEpochSecond(java.time.ZoneOffset.UTC) : null
+        );
+
+        dto.setCompletedAt(
+                ride.getCompletedAt() != null ? ride.getCompletedAt().toEpochSecond(java.time.ZoneOffset.UTC) : null
+        );
+
+        return dto;
+        }
 }

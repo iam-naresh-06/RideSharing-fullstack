@@ -1,16 +1,24 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import DriverTopBar from "./DriverTopBar";
+import DriverMap from "../../components/DriverMap";
+import { MapContainer, TileLayer } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+
+
 import {
   acceptRide,
   declineRide,
   updateDriverLocation,
 } from "../../api/driverRideApi";
+
 import { useAvailableRides } from "../../hooks/useAvailableRides";
 import { useDriverRides } from "../../hooks/useDriverRides";
+
 import "./css/driverDashboard.css";
 
 export default function DriverDashboard() {
   const [activeRideId, setActiveRideId] = useState(null);
+  const [driverLocation, setDriverLocation] = useState(null);
 
   const {
     rides: availableRides = [],
@@ -25,6 +33,13 @@ export default function DriverDashboard() {
     complete,
     refresh: refreshMyRides,
   } = useDriverRides();
+
+  const activeRide = useMemo(
+    () => myRides.find((r) => r.id === activeRideId),
+    [myRides, activeRideId]
+  );
+
+  // ---------------- ACTIONS ----------------
 
   const handleAccept = async (id) => {
     await acceptRide(id);
@@ -49,13 +64,21 @@ export default function DriverDashboard() {
     refreshMyRides();
   };
 
-  // 📍 Live location update
+  // ---------------- LIVE LOCATION ----------------
+
   useEffect(() => {
     if (!activeRideId) return;
 
     const interval = setInterval(() => {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
+          const coords = [
+            pos.coords.latitude,
+            pos.coords.longitude,
+          ];
+
+          setDriverLocation(coords);
+
           updateDriverLocation(
             activeRideId,
             pos.coords.latitude,
@@ -70,18 +93,33 @@ export default function DriverDashboard() {
     return () => clearInterval(interval);
   }, [activeRideId]);
 
-  return (
-    <>
-      <DriverTopBar title={"Driver Dashboard"} />
+    return (
+    <div className="driver-dashboard-root">
+      <DriverTopBar />
 
-      <div className="driver-dashboard">
+      {/* 🗺 FULL SCREEN MAP */}
+      <div className="driver-map-layer">
+          <MapContainer
+            center={[13.0827, 80.2707]} // Chennai
+            zoom={13}
+            className="driver-map"
+          >
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+          </MapContainer>
+        </div>
+
+      {/* ⬆ FLOATING PANEL */}
+      <div className="driver-panel">
+
         {/* AVAILABLE RIDES */}
         <section className="rides-section">
           <h2>Available Rides</h2>
 
-          {availableLoading && <p>Loading available rides…</p>}
+          {availableLoading && <p className="info-text">Loading available rides…</p>}
           {!availableLoading && availableRides.length === 0 && (
-            <p>No available rides</p>
+            <p className="empty-text">No available rides</p>
           )}
 
           <div className="rides-grid">
@@ -93,8 +131,19 @@ export default function DriverDashboard() {
                 </p>
 
                 <div className="ride-actions">
-                  <button onClick={() => handleAccept(ride.id)}>Accept</button>
-                  <button onClick={() => handleDecline(ride.id)}>Decline</button>
+                  <button
+                    className="accept-btn"
+                    onClick={() => handleAccept(ride.id)}
+                  >
+                    Accept
+                  </button>
+
+                  <button
+                    className="decline-btn"
+                    onClick={() => handleDecline(ride.id)}
+                  >
+                    Decline
+                  </button>
                 </div>
               </div>
             ))}
@@ -105,9 +154,9 @@ export default function DriverDashboard() {
         <section className="rides-section">
           <h2>My Rides</h2>
 
-          {myRidesLoading && <p>Loading your rides…</p>}
+          {myRidesLoading && <p className="info-text">Loading your rides…</p>}
           {!myRidesLoading && myRides.length === 0 && (
-            <p>No assigned rides</p>
+            <p className="empty-text">No assigned rides</p>
           )}
 
           <div className="rides-grid">
@@ -123,13 +172,19 @@ export default function DriverDashboard() {
                 </span>
 
                 {ride.status === "ACCEPTED" && (
-                  <button onClick={() => handleStartRide(ride.id)}>
+                  <button
+                    className="primary-btn"
+                    onClick={() => handleStartRide(ride.id)}
+                  >
                     Start Ride
                   </button>
                 )}
 
                 {ride.status === "STARTED" && (
-                  <button onClick={() => handleCompleteRide(ride.id)}>
+                  <button
+                    className="complete-btn"
+                    onClick={() => handleCompleteRide(ride.id)}
+                  >
                     Complete Ride
                   </button>
                 )}
@@ -137,7 +192,8 @@ export default function DriverDashboard() {
             ))}
           </div>
         </section>
+
       </div>
-    </>
+    </div>
   );
 }

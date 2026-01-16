@@ -1,52 +1,49 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import "./css/rideBottomSheet.css";
 
 export default function RideBottomSheet({
-  pickup,
-  drop,
+  pickupAddress,
+  dropAddress,
   routeInfo,
   fare,
   submitting,
   onRequestRide,
-  onOpen,
-  onClose,
-  onDragStart,
-  onDragEnd,
 }) {
-  const sheetRef = useRef(null);
   const startY = useRef(0);
+  const currentY = useRef(0);
+
   const [expanded, setExpanded] = useState(false);
+  const [dragging, setDragging] = useState(false);
 
-  useEffect(() => {
-    expanded ? onOpen?.() : onClose?.();
-  }, [expanded, onOpen, onClose]);
-
-  const startDrag = (e) => {
-    if (!sheetRef.current) return;
+  const onTouchStart = (e) => {
     startY.current = e.touches[0].clientY;
-    onDragStart?.();
-    document.addEventListener("touchmove", onDrag);
-    document.addEventListener("touchend", endDrag);
+    setDragging(true);
   };
 
-  const onDrag = (e) => {
-    if (!sheetRef.current) return;
-    const delta = e.touches[0].clientY - startY.current;
-    if (delta > 80) setExpanded(false);
+  const onTouchMove = (e) => {
+    if (!dragging) return;
+    currentY.current = e.touches[0].clientY;
   };
 
-  const endDrag = () => {
-    onDragEnd?.();
-    document.removeEventListener("touchmove", onDrag);
-    document.removeEventListener("touchend", endDrag);
+  const onTouchEnd = () => {
+    if (!dragging) return;
+
+    const delta = currentY.current - startY.current;
+
+    if (delta < -60) setExpanded(true);
+    if (delta > 60) setExpanded(false);
+
+    setDragging(false);
   };
 
   return (
     <div
-      ref={sheetRef}
-      className={`bottom-sheet ${expanded ? "expanded" : ""}`}
+      className={`ride-bottom-sheet ${expanded ? "expanded" : ""}`}
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={onTouchEnd}
     >
-      <div className="sheet-handle" onTouchStart={startDrag}>
+      <div className="sheet-handle">
         <div className="handle-bar" />
       </div>
 
@@ -55,12 +52,12 @@ export default function RideBottomSheet({
 
         <div className="row">
           <span>Pickup</span>
-          <strong>{pickup ? `${pickup.lat.toFixed(5)}, ${pickup.lng.toFixed(5)}` : "Not selected"}</strong>
+          <strong>{pickupAddress || "Not selected"}</strong>
         </div>
 
         <div className="row">
           <span>Drop</span>
-          <strong>{drop ? `${drop.lat.toFixed(5)}, ${drop.lng.toFixed(5)}` : "Not selected"}</strong>
+          <strong>{dropAddress || "Not selected"}</strong>
         </div>
 
         {routeInfo && (
@@ -82,7 +79,7 @@ export default function RideBottomSheet({
 
         <button
           className="request-btn"
-          disabled={submitting || !routeInfo}
+          disabled={!routeInfo || submitting}
           onClick={onRequestRide}
         >
           {submitting ? "Requesting..." : "Request Ride"}

@@ -1,17 +1,28 @@
+import { useEffect } from "react";
+import { FiLoader } from "react-icons/fi";
+import "./css/confirmModal.css";
+
 export default function ConfirmModal({
   open,
-  title,
+  title = "Confirm Action",
   message,
-  onConfirm,
-  onCancel,
   confirmText = "Confirm",
   loading = false,
+  onConfirm,
+  onCancel,
 }) {
+  useEffect(() => {
+  document.body.style.overflow = "hidden";
+  return () => {
+    document.body.style.overflow = "auto";
+  };
+}, []);
+
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop">
-      <div className="modal-box">
+    <div className="modal-overlay">
+      <div className="modal-box animate-in">
         <h3>{title}</h3>
         <p>{message}</p>
 
@@ -29,7 +40,14 @@ export default function ConfirmModal({
             onClick={onConfirm}
             disabled={loading}
           >
-            {loading ? "Please wait..." : confirmText}
+            {loading ? (
+              <span className="spinner">
+                <FiLoader className="spin" />
+                Processing…
+              </span>
+            ) : (
+              confirmText
+            )}
           </button>
         </div>
       </div>

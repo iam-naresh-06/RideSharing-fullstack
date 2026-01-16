@@ -6,6 +6,7 @@ import com.example.springapp.service.RideService;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+
 import java.util.List;
 
 @RestController
@@ -19,82 +20,68 @@ public class RideController {
         this.rideService = rideService;
     }
 
-    // ================= USER =================
+    // ===== USER =====
 
-    // REQUEST RIDE
     @PostMapping
     public RideResponseDto requestRide(
             @RequestBody CreateRideRequest request,
             Authentication authentication
     ) {
-        String email = authentication.getName(); // ✅ already email
+        String email = authentication.getName();
         return rideService.requestRide(request, email);
     }
 
-    // VIEW USER RIDES
     @GetMapping("/user")
     public List<RideResponseDto> getUserRides(Authentication authentication) {
-        String email = authentication.getName();
-        return rideService.getUserRidesByEmail(email);
+        return rideService.getUserRidesByEmail(authentication.getName());
     }
 
-    // ================= DRIVER =================
+    // ===== DRIVER =====
 
-    // VIEW DRIVER RIDES
     @GetMapping("/driver")
     public List<RideResponseDto> getDriverRides(Authentication authentication) {
-        String email = authentication.getName();
-        return rideService.getDriverRidesByEmail(email);
+        return rideService.getDriverRidesByEmail(authentication.getName());
     }
 
-    // VIEW AVAILABLE RIDES
     @GetMapping("/available")
-    public List<RideResponseDto> getAvailableRides(Authentication authentication) {
+    public List<RideResponseDto> getAvailableRides() {
         return rideService.getAvailableRides();
     }
 
-
-    // ASSIGN RIDE
     @PostMapping("/{rideId}/assign")
     public RideResponseDto assignRide(
             @PathVariable Long rideId,
             Authentication authentication
     ) {
-        String email = authentication.getName();
-        return rideService.assignDriverByEmail(rideId, email);
+        return rideService.assignDriverByEmail(rideId, authentication.getName());
+    }
+
+    @PostMapping("/{rideId}/accept")
+    public RideResponseDto acceptRide(
+            @PathVariable Long rideId,
+            Authentication authentication
+    ) {
+        return rideService.acceptRide(rideId, authentication.getName());
+    }
+
+    @PostMapping("/{rideId}/decline")
+    public RideResponseDto declineRide(
+            @PathVariable Long rideId,
+            Authentication authentication
+    ) {
+        return rideService.declineRide(rideId, authentication.getName());
     }
 
     @PostMapping("/{rideId}/start")
-    public RideResponseDto startRide(@PathVariable Long rideId,
-        Authentication authentication) {
-        String email = authentication.getName();
-        return rideService.startRide(rideId, email);
+    public RideResponseDto startRide(
+            @PathVariable Long rideId,
+            Authentication authentication
+    ) {
+        return rideService.startRide(rideId, authentication.getName());
     }
 
     @PostMapping("/{rideId}/complete")
     public RideResponseDto completeRide(@PathVariable Long rideId) {
         return rideService.completeRide(rideId);
     }
-
-    // DRIVER ACCEPT RIDE
-    @PostMapping("/{rideId}/accept")
-    public RideResponseDto acceptRide(
-            @PathVariable Long rideId,
-            Authentication authentication
-    ) {
-        String email = authentication.getName();
-        return rideService.acceptRide(rideId, email);
-    }
-
-    // DRIVER DECLINE RIDE
-    @PostMapping("/{rideId}/decline")
-    public RideResponseDto declineRide(
-            @PathVariable Long rideId,
-            Authentication authentication
-    ) {
-        String email = authentication.getName();
-        return rideService.declineRide(rideId, email);
-    }
-
-
 }

@@ -1,28 +1,22 @@
 import { useState } from "react";
 import { FiLogOut, FiChevronDown, FiUser } from "react-icons/fi";
 import { useAuth } from "../../auth/AuthContext";
-import ConfirmModal from "../../components/ConfirmModal";
+// import ConfirmModal from "../../components/ConfirmModal";
 import "./css/userTopBar.css";
 
 export default function UserTopBar() {
   const { auth, logout } = useAuth();
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [confirm, setConfirm] = useState(false);
-  const [loading, setLoading] = useState(false);
+  // const [confirm, setConfirm] = useState(false);
 
   if (!auth) return null;
 
-    const handleLogout = async () => {
-    setLoading(true);
-    setConfirm(false);
-    setMenuOpen(false);
-
-    // ✅ clear auth (redirect handled by layout)
-    logout();
-
-    setLoading(false);
-  };
+  // const handleLogout = () => {
+  //   setMenuOpen(false);
+  //   setConfirm(false);
+  //   logout(); // ✅ triggers redirect via RequireRole / AppRoutes
+  // };
 
   return (
     <>
@@ -44,7 +38,7 @@ export default function UserTopBar() {
 
           {menuOpen && (
             <div className="dropdown">
-              <button onClick={() => setConfirm(true)}>
+              <button onClick={logout}>
                 <FiLogOut /> Logout
               </button>
             </div>
@@ -52,15 +46,13 @@ export default function UserTopBar() {
         </div>
       </div>
 
-      <ConfirmModal
+      {/* <ConfirmModal
         open={confirm}
         title="Logout"
         message="Are you sure you want to logout?"
-        confirmText="Logout"
-        loading={loading}
         onCancel={() => setConfirm(false)}
         onConfirm={handleLogout}
-      />
+      /> */}
     </>
   );
 }

@@ -5,52 +5,148 @@ import com.example.springapp.enums.RideStatus;
 public class RideResponseDto {
 
     private Long id;
-    private Long userId;
-    private Long driverId;
-    private String pickupLocation;
-    private String dropLocation;
+
+    private String userEmail;
+    private String driverEmail;
+
+    private Double pickupLat;
+    private Double pickupLng;
+    private String pickupAddress;
+
+    private Double dropLat;
+    private Double dropLng;
+    private String dropAddress;
+
+    private Double distance;
+    private Double fare;
+
     private RideStatus status;
 
-    public RideResponseDto() {
-    }
+    private Long createdAt;
+    private Long startedAt;
+    private Long completedAt;
 
-    public RideResponseDto(
-            Long id,
-            Long userId,
-            Long driverId,
-            String pickupLocation,
-            String dropLocation,
-            RideStatus status
-    ) {
-        this.id = id;
-        this.userId = userId;
-        this.driverId = driverId;
-        this.pickupLocation = pickupLocation;
-        this.dropLocation = dropLocation;
-        this.status = status;
-    }
+    // ================= GETTERS =================
 
     public Long getId() {
         return id;
     }
 
-    public Long getUserId() {
-        return userId;
+    public String getUserEmail() {
+        return userEmail;
     }
 
-    public Long getDriverId() {
-        return driverId;
+    public String getDriverEmail() {
+        return driverEmail;
     }
 
-    public String getPickupLocation() {
-        return pickupLocation;
+    public Double getPickupLat() {
+        return pickupLat;
     }
 
-    public String getDropLocation() {
-        return dropLocation;
+    public Double getPickupLng() {
+        return pickupLng;
+    }
+
+    public String getPickupAddress() {
+        return pickupAddress;
+    }
+
+    public Double getDropLat() {
+        return dropLat;
+    }
+
+    public Double getDropLng() {
+        return dropLng;
+    }
+
+    public String getDropAddress() {
+        return dropAddress;
+    }
+
+    public Double getDistance() {
+        return distance;
+    }
+
+    public Double getFare() {
+        return fare;
     }
 
     public RideStatus getStatus() {
         return status;
+    }
+
+    public Long getCreatedAt() {
+        return createdAt;
+    }
+
+    public Long getStartedAt() {
+        return startedAt;
+    }
+
+    public Long getCompletedAt() {
+        return completedAt;
+    }
+
+    // ================= SETTERS =================
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
+    }
+
+    public void setDriverEmail(String driverEmail) {
+        this.driverEmail = driverEmail;
+    }
+
+    public void setPickupLat(Double pickupLat) {
+        this.pickupLat = pickupLat;
+    }
+
+    public void setPickupLng(Double pickupLng) {
+        this.pickupLng = pickupLng;
+    }
+
+    public void setPickupAddress(String pickupAddress) {
+        this.pickupAddress = pickupAddress;
+    }
+
+    public void setDropLat(Double dropLat) {
+        this.dropLat = dropLat;
+    }
+
+    public void setDropLng(Double dropLng) {
+        this.dropLng = dropLng;
+    }
+
+    public void setDropAddress(String dropAddress) {
+        this.dropAddress = dropAddress;
+    }
+
+    public void setDistance(Double distance) {
+        this.distance = distance;
+    }
+
+    public void setFare(Double fare) {
+        this.fare = fare;
+    }
+
+    public void setStatus(RideStatus status) {
+        this.status = status;
+    }
+
+    public void setCreatedAt(Long createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public void setStartedAt(Long startedAt) {
+        this.startedAt = startedAt;
+    }
+
+    public void setCompletedAt(Long completedAt) {
+        this.completedAt = completedAt;
     }
 }

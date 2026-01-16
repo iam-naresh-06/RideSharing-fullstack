@@ -12,6 +12,10 @@ export default function UserDashboard() {
 
   const [pickup, setPickup] = useState(null);
   const [drop, setDrop] = useState(null);
+
+  const [pickupAddress, setPickupAddress] = useState("");
+  const [dropAddress, setDropAddress] = useState("");
+
   const [routeInfo, setRouteInfo] = useState(null);
   const [fare, setFare] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -37,16 +41,25 @@ export default function UserDashboard() {
       setSubmitting(true);
 
       await requestRide({
-        pickupLocation: `${pickup.lat},${pickup.lng}`,
-        dropLocation: `${drop.lat},${drop.lng}`,
+        pickupLat: pickup.lat,
+        pickupLng: pickup.lng,
+        pickupAddress,
+
+        dropLat: drop.lat,
+        dropLng: drop.lng,
+        dropAddress,
+
         distance: routeInfo.distanceKm,
         fare,
       });
 
       setPickup(null);
       setDrop(null);
+      setPickupAddress("");
+      setDropAddress("");
       setRouteInfo(null);
       setFare(null);
+
       refresh();
     } finally {
       setSubmitting(false);
@@ -64,6 +77,8 @@ export default function UserDashboard() {
           drop={drop}
           setPickup={setPickup}
           setDrop={setDrop}
+          setPickupAddress={setPickupAddress}
+          setDropAddress={setDropAddress}
           setRouteInfo={setRouteInfo}
           mapLocked={sheetOpen || draggingSheet}
         />
@@ -71,17 +86,14 @@ export default function UserDashboard() {
 
       {/* BACKDROP */}
       {sheetOpen && (
-        <div
-          className="map-backdrop"
-          onClick={() => setSheetOpen(false)}
-        />
+        <div className="map-backdrop" onClick={() => setSheetOpen(false)} />
       )}
 
       {/* BOTTOM SHEET */}
       <div className="ride-panel">
         <RideBottomSheet
-          pickup={pickup}
-          drop={drop}
+          pickupAddress={pickupAddress}
+          dropAddress={dropAddress}
           routeInfo={routeInfo}
           fare={fare}
           submitting={submitting}

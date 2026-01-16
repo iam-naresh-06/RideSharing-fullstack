@@ -1,17 +1,60 @@
-.driver-dashboard {
-  padding: 20px;
+/* ================= ROOT ================= */
+
+.driver-dashboard-root {
+  height: 100vh;
+  width: 100vw;
+  position: relative;
+  overflow: hidden;
   background: #f1f5f9;
-  min-height: calc(100vh - 56px);
 }
 
+/* ================= MAP ================= */
+
+.driver-map-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+/* Leaflet */
+.leaflet-container {
+  height: 100vh !important;
+  width: 100vw !important;
+}
+
+/* ================= BOTTOM PANEL ================= */
+
+.driver-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  max-height: 60vh;
+  background: rgba(255, 255, 255, 0.96);
+
+  border-radius: 18px 18px 0 0;
+  padding: 16px;
+
+  overflow-y: auto;
+  z-index: 5;
+
+  box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.15);
+}
+
+/* ================= SECTIONS ================= */
+
 .rides-section {
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 }
 
 .rides-section h2 {
   margin-bottom: 12px;
   color: #0f172a;
+  font-size: 18px;
 }
+
+/* ================= GRID ================= */
 
 .rides-grid {
   display: grid;
@@ -19,15 +62,20 @@
   gap: 16px;
 }
 
+/* ================= CARD ================= */
+
 .ride-card {
-  background: white;
+  background: #ffffff;
   padding: 14px;
-  border-radius: 10px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
+
+/* ================= ACTIONS ================= */
 
 .ride-actions {
   display: flex;
@@ -38,8 +86,8 @@
   background: #22c55e;
   color: white;
   border: none;
-  padding: 6px 10px;
-  border-radius: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
   cursor: pointer;
 }
 
@@ -47,8 +95,8 @@
   background: #ef4444;
   color: white;
   border: none;
-  padding: 6px 10px;
-  border-radius: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
   cursor: pointer;
 }
 
@@ -56,8 +104,8 @@
   background: #2563eb;
   color: white;
   border: none;
-  padding: 6px;
-  border-radius: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
   cursor: pointer;
 }
 
@@ -65,15 +113,17 @@
   background: #0f766e;
   color: white;
   border: none;
-  padding: 6px;
-  border-radius: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
   cursor: pointer;
 }
 
+/* ================= STATUS ================= */
+
 .status {
   font-size: 13px;
-  padding: 4px 8px;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
   width: fit-content;
 }
 
@@ -92,6 +142,8 @@
   color: #374151;
 }
 
+/* ================= TEXT ================= */
+
 .info-text {
   color: #475569;
 }
@@ -102,15 +154,4 @@
 
 .error-text {
   color: #dc2626;
-}
-
-.map-container {
-  height: 300px;
-  width: 100%;
-  border-radius: 12px;
-  margin-top: 12px;
-}
-
-.leaflet-container {
-  border-radius: 12px;
 }

@@ -2,18 +2,21 @@ package com.example.springapp.repository;
 
 import com.example.springapp.entity.Ride;
 import com.example.springapp.enums.RideStatus;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
 public interface RideRepository extends JpaRepository<Ride, Long> {
 
-    long countByStatus(RideStatus status);
+    // ================= USER =================
+    List<Ride> findByUserEmail(String email);
 
-    List<Ride> findByUserId(Long userId);
+    // ================= DRIVER =================
+    List<Ride> findByDriverEmail(String email);
 
-    List<Ride> findByDriverId(Long driverId);
-
+    // ================= AVAILABLE RIDES =================
     List<Ride> findByStatus(RideStatus status);
+
+    // ================= ANALYTICS =================
+    long countByStatus(RideStatus status);
 }

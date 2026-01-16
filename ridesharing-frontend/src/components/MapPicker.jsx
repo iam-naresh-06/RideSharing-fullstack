@@ -1,7 +1,14 @@
-import { MapContainer, TileLayer, Marker, Polyline, useMapEvents } from "react-leaflet";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Polyline,
+  useMapEvents,
+} from "react-leaflet";
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import { getRoute } from "../utils/osrm";
+import { reverseGeocode } from "../utils/reverseGeocode";
 import "leaflet/dist/leaflet.css";
 
 const icon = new L.Icon({
@@ -11,27 +18,53 @@ const icon = new L.Icon({
   iconAnchor: [12, 41],
 });
 
-function ClickHandler({ pickup, drop, setPickup, setDrop }) {
+/* =========================
+   MAP CLICK HANDLER
+========================= */
+function ClickHandler({
+  pickup,
+  drop,
+  setPickup,
+  setDrop,
+  setPickupAddress,
+  setDropAddress,
+}) {
   useMapEvents({
-    click(e) {
-      if (!pickup) setPickup(e.latlng);
-      else if (!drop) setDrop(e.latlng);
+    async click(e) {
+      const { lat, lng } = e.latlng;
+
+      if (!pickup) {
+        setPickup(e.latlng);
+        const address = await reverseGeocode(lat, lng);
+        setPickupAddress(address);
+      } else if (!drop) {
+        setDrop(e.latlng);
+        const address = await reverseGeocode(lat, lng);
+        setDropAddress(address);
+      }
     },
   });
+
   return null;
 }
 
+/* =========================
+   MAP PICKER
+========================= */
 export default function MapPicker({
   pickup,
   drop,
   setPickup,
   setDrop,
+  setPickupAddress,
+  setDropAddress,
   setRouteInfo,
   mapLocked,
 }) {
   const [routeLine, setRouteLine] = useState([]);
   const mapRef = useRef(null);
 
+  /* 🔒 Lock / unlock map interactions */
   useEffect(() => {
     if (!mapRef.current) return;
 
@@ -44,6 +77,7 @@ export default function MapPicker({
     map.touchZoom[method]();
   }, [mapLocked]);
 
+  /* 🧭 Route calculation */
   useEffect(() => {
     let cancelled = false;
 
@@ -75,6 +109,8 @@ export default function MapPicker({
         drop={drop}
         setPickup={setPickup}
         setDrop={setDrop}
+        setPickupAddress={setPickupAddress}
+        setDropAddress={setDropAddress}
       />
 
       {pickup && (
@@ -83,7 +119,12 @@ export default function MapPicker({
           icon={icon}
           draggable
           eventHandlers={{
-            dragend: (e) => setPickup(e.target.getLatLng()),
+            dragend: async (e) => {
+              const pos = e.target.getLatLng();
+              setPickup(pos);
+              const address = await reverseGeocode(pos.lat, pos.lng);
+              setPickupAddress(address);
+            },
           }}
         />
       )}
@@ -94,7 +135,12 @@ export default function MapPicker({
           icon={icon}
           draggable
           eventHandlers={{
-            dragend: (e) => setDrop(e.target.getLatLng()),
+            dragend: async (e) => {
+              const pos = e.target.getLatLng();
+              setDrop(pos);
+              const address = await reverseGeocode(pos.lat, pos.lng);
+              setDropAddress(address);
+            },
           }}
         />
       )}
