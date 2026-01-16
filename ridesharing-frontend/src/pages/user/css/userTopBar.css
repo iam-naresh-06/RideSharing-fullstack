@@ -1,0 +1,60 @@
+.user-topbar {
+  height: 56px;
+  background: #0f172a;
+  color: #ffffff;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 0 20px;
+  position: relative;
+  z-index: 10;
+}
+
+.left h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.left span {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.right {
+  position: relative;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.dropdown {
+  position: absolute;
+  right: 0;
+  top: 120%;
+  background: white;
+  color: #111827;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  overflow: hidden;
+}
+
+.dropdown button {
+  padding: 10px 14px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dropdown button:hover {
+  background: #f1f5f9;
+}

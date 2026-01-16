@@ -1,9 +1,8 @@
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 
 export default function RequireRole({ role, children }) {
   const { auth } = useAuth();
-  const location = useLocation();
   // ❌ Not logged in
   if (!auth) {
     return <Navigate to="/login" replace />;
@@ -16,5 +15,5 @@ export default function RequireRole({ role, children }) {
 
   // ✅ Authorized
   return children;
-};
+}
 

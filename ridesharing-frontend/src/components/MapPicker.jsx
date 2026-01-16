@@ -1,5 +1,5 @@
 import { MapContainer, TileLayer, Marker, Polyline, useMapEvents } from "react-leaflet";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import { getRoute } from "../utils/osrm";
 import "leaflet/dist/leaflet.css";
@@ -27,8 +27,22 @@ export default function MapPicker({
   setPickup,
   setDrop,
   setRouteInfo,
+  mapLocked,
 }) {
   const [routeLine, setRouteLine] = useState([]);
+  const mapRef = useRef(null);
+
+  useEffect(() => {
+    if (!mapRef.current) return;
+
+    const map = mapRef.current;
+    const method = mapLocked ? "disable" : "enable";
+
+    map.dragging[method]();
+    map.scrollWheelZoom[method]();
+    map.doubleClickZoom[method]();
+    map.touchZoom[method]();
+  }, [mapLocked]);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,6 +66,7 @@ export default function MapPicker({
       center={[13.0827, 80.2707]}
       zoom={13}
       className="map-container"
+      whenCreated={(map) => (mapRef.current = map)}
     >
       <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
 
