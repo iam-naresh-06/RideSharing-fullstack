@@ -12,7 +12,7 @@ export default function AuthPage() {
   const { login } = useAuth();
 
   const [mode, setMode] = useState("login");
-  const [role] = useState("USER");
+  const [role, setRole] = useState("USER"); // USER / DRIVER
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -32,30 +32,35 @@ export default function AuthPage() {
   };
 
   /* ================= VALIDATION ================= */
-  const validate = () => {
-    const e = {};
 
+  const validateLogin = () => {
+    const e = {};
     if (!form.email.includes("@")) e.email = "Invalid email address";
     if (form.password.length < 6)
       e.password = "Password must be at least 6 characters";
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
 
-    if (mode === "signup") {
-      if (!form.name) e.name = "Name is required";
-      if (!/^\d{10}$/.test(form.phone))
-        e.phone = "Phone must be 10 digits";
-
-      if (role === "DRIVER" && !form.vehicleNumber)
-        e.vehicleNumber = "Vehicle number required";
-    }
-
+  const validateSignup = () => {
+    const e = {};
+    if (!form.name) e.name = "Name is required";
+    if (!form.email.includes("@")) e.email = "Invalid email address";
+    if (form.password.length < 6)
+      e.password = "Password must be at least 6 characters";
+    if (!/^\d{10}$/.test(form.phone))
+      e.phone = "Phone must be 10 digits";
+    if (role === "DRIVER" && !form.vehicleNumber)
+      e.vehicleNumber = "Vehicle number required";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
   /* ================= LOGIN ================= */
+
   const handleLogin = async (e) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (!validateLogin()) return;
 
     setLoading(true);
     try {
@@ -64,11 +69,13 @@ export default function AuthPage() {
         password: form.password,
       });
 
+      // ✅ SINGLE source of truth
       const authData = login(res.token);
 
       if (authData.role === "ADMIN") navigate("/admin");
       else if (authData.role === "DRIVER") navigate("/driver");
       else navigate("/user");
+
     } catch {
       setErrors({ global: "Invalid email or password" });
     } finally {
@@ -77,9 +84,10 @@ export default function AuthPage() {
   };
 
   /* ================= REGISTER ================= */
+
   const handleRegister = async (e) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (!validateSignup()) return;
 
     setLoading(true);
     try {
@@ -89,8 +97,12 @@ export default function AuthPage() {
 
       setMode("login");
       setErrors({ global: "Registration successful. Please login." });
-    } catch {
-      setErrors({ global: "Registration failed" });
+    } catch (err) {
+      setErrors({
+        global:
+          err?.response?.data?.message ||
+          "Registration failed",
+      });
     } finally {
       setLoading(false);
     }
@@ -98,26 +110,28 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 animate-fadeIn">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
 
         <h2 className="text-2xl font-bold text-center">
           {mode === "login" ? "Welcome Back" : "Create Account"}
         </h2>
+
         <p className="text-center text-slate-500 text-sm mt-1">
           Ride Sharing Platform
         </p>
 
         {errors.global && (
-          <p className="mt-3 text-center text-sm text-red-600 animate-pulse">
+          <p className="mt-3 text-center text-sm text-red-600">
             {errors.global}
           </p>
         )}
 
-        {/* TOGGLE */}
+        {/* LOGIN / SIGNUP TOGGLE */}
         <div className="mt-6 flex bg-slate-100 rounded-lg p-1">
           {["login", "signup"].map((m) => (
             <button
               key={m}
+              type="button"
               onClick={() => setMode(m)}
               className={`flex-1 py-2 rounded-md transition-all ${
                 mode === m
@@ -129,6 +143,26 @@ export default function AuthPage() {
             </button>
           ))}
         </div>
+
+        {/* ROLE TOGGLE (SIGNUP ONLY) */}
+        {mode === "signup" && (
+          <div className="mt-4 flex gap-2">
+            {["USER", "DRIVER"].map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => setRole(r)}
+                className={`flex-1 py-2 rounded-lg border ${
+                  role === r
+                    ? "bg-blue-600 text-white"
+                    : "bg-white text-slate-600"
+                }`}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+        )}
 
         <form
           onSubmit={mode === "login" ? handleLogin : handleRegister}
@@ -154,7 +188,6 @@ export default function AuthPage() {
           />
           {errors.email && <p className="error">{errors.email}</p>}
 
-          {/* PASSWORD WITH TOGGLE */}
           <div className="relative">
             <input
               name="password"
@@ -201,9 +234,13 @@ export default function AuthPage() {
 
           <button
             disabled={loading}
-            className="w-full py-3 bg-blue-600 hover:bg-blue-700 active:scale-95 transition text-white rounded-lg font-semibold"
+            className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold"
           >
-            {loading ? "Please wait..." : mode === "login" ? "Login" : "Register"}
+            {loading
+              ? "Please wait..."
+              : mode === "login"
+              ? "Login"
+              : "Register"}
           </button>
         </form>
 
@@ -213,10 +250,11 @@ export default function AuthPage() {
           <div className="flex-1 h-px bg-slate-200" />
         </div>
 
-        <button className="w-full flex items-center justify-center gap-3 border rounded-lg py-3 hover:bg-slate-50 transition">
+        <button className="w-full flex items-center justify-center gap-3 border rounded-lg py-3 hover:bg-slate-50">
           <FcGoogle size={20} />
           Continue with Google
         </button>
+
       </div>
     </div>
   );

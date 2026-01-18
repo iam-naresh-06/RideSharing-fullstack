@@ -8,102 +8,71 @@ public class CreateRideRequest {
 
     /* ================= PICKUP ================= */
 
-    @NotNull(message = "Pickup latitude is required")
+    @NotBlank
+    private String pickupLocation;
+
+    @NotNull
     private Double pickupLat;
 
-    @NotNull(message = "Pickup longitude is required")
+    @NotNull
     private Double pickupLng;
 
-    @NotBlank(message = "Pickup address is required")
+    @NotBlank
     private String pickupAddress;
-
 
     /* ================= DROP ================= */
 
-    @NotNull(message = "Drop latitude is required")
+    @NotBlank
+    private String dropLocation;
+
+    @NotNull
     private Double dropLat;
 
-    @NotNull(message = "Drop longitude is required")
+    @NotNull
     private Double dropLng;
 
-    @NotBlank(message = "Drop address is required")
+    @NotBlank
     private String dropAddress;
 
+    /* ================= META ================= */
 
-    /* ================= RIDE META ================= */
-
-    @NotNull(message = "Distance is required")
-    @Positive(message = "Distance must be positive")
+    @NotNull
+    @Positive
     private Double distance;
 
-    @NotNull(message = "Fare is required")
-    @Positive(message = "Fare must be positive")
+    @NotNull
+    @Positive
     private Double fare;
-
 
     /* ================= GETTERS & SETTERS ================= */
 
-    public Double getPickupLat() {
-        return pickupLat;
-    }
+    public String getPickupLocation() { return pickupLocation; }
+    public void setPickupLocation(String pickupLocation) { this.pickupLocation = pickupLocation; }
 
-    public void setPickupLat(Double pickupLat) {
-        this.pickupLat = pickupLat;
-    }
+    public Double getPickupLat() { return pickupLat; }
+    public void setPickupLat(Double pickupLat) { this.pickupLat = pickupLat; }
 
-    public Double getPickupLng() {
-        return pickupLng;
-    }
+    public Double getPickupLng() { return pickupLng; }
+    public void setPickupLng(Double pickupLng) { this.pickupLng = pickupLng; }
 
-    public void setPickupLng(Double pickupLng) {
-        this.pickupLng = pickupLng;
-    }
+    public String getPickupAddress() { return pickupAddress; }
+    public void setPickupAddress(String pickupAddress) { this.pickupAddress = pickupAddress; }
 
-    public String getPickupAddress() {
-        return pickupAddress;
-    }
+    public String getDropLocation() { return dropLocation; }
+    public void setDropLocation(String dropLocation) { this.dropLocation = dropLocation; }
 
-    public void setPickupAddress(String pickupAddress) {
-        this.pickupAddress = pickupAddress;
-    }
+    public Double getDropLat() { return dropLat; }
+    public void setDropLat(Double dropLat) { this.dropLat = dropLat; }
 
-    public Double getDropLat() {
-        return dropLat;
-    }
+    public Double getDropLng() { return dropLng; }
+    public void setDropLng(Double dropLng) { this.dropLng = dropLng; }
 
-    public void setDropLat(Double dropLat) {
-        this.dropLat = dropLat;
-    }
+    public String getDropAddress() { return dropAddress; }
+    public void setDropAddress(String dropAddress) { this.dropAddress = dropAddress; }
 
-    public Double getDropLng() {
-        return dropLng;
-    }
+    public Double getDistance() { return distance; }
+    public void setDistance(Double distance) { this.distance = distance; }
 
-    public void setDropLng(Double dropLng) {
-        this.dropLng = dropLng;
-    }
-
-    public String getDropAddress() {
-        return dropAddress;
-    }
-
-    public void setDropAddress(String dropAddress) {
-        this.dropAddress = dropAddress;
-    }
-
-    public Double getDistance() {
-        return distance;
-    }
-
-    public void setDistance(Double distance) {
-        this.distance = distance;
-    }
-
-    public Double getFare() {
-        return fare;
-    }
-
-    public void setFare(Double fare) {
-        this.fare = fare;
-    }
+    public Double getFare() { return fare; }
+    public void setFare(Double fare) { this.fare = fare; }
 }

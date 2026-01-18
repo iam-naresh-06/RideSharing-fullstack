@@ -4,13 +4,12 @@ import com.example.springapp.dto.AuthResponse;
 import com.example.springapp.dto.LoginRequest;
 import com.example.springapp.enums.DriverAvailability;
 import com.example.springapp.security.JwtUtil;
+import com.example.springapp.service.DriverService;
+
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import com.example.springapp.enums.DriverAvailability;
-import com.example.springapp.service.DriverService;
-
 
 @RestController
 @RequestMapping("/api/auth")
@@ -47,7 +46,7 @@ public class AuthController {
 
         String email = authentication.getName();
 
-        // ✅ AUTO SET DRIVER AVAILABLE ON LOGIN
+        // ✅ DRIVER AUTO AVAILABLE
         if ("DRIVER".equals(role)) {
             driverService.updateAvailabilityByEmail(
                     email,
@@ -55,8 +54,8 @@ public class AuthController {
             );
         }
 
-        String subject = role + ":" + email;
-        String token = JwtUtil.generateToken(subject);
+        // ✅ NEW JWT FORMAT (FIX)
+        String token = JwtUtil.generateToken(email, role);
 
         return new AuthResponse(token);
     }

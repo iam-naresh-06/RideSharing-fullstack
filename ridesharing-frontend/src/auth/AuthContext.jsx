@@ -1,24 +1,31 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { jwtDecode } from "jwt-decode";
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  const [auth, setAuth] = useState(() => {
+  const [auth, setAuth] = useState(undefined);
+
+  useEffect(() => {
     const token = localStorage.getItem("token");
-    if (!token) return null;
+    if (!token) {
+      setAuth(null);
+      return;
+    }
 
     try {
       const decoded = jwtDecode(token);
-      return {
+
+      setAuth({
         token,
-        role: decoded.sub.split(":")[0],
-        email: decoded.sub.split(":")[1],
-      };
+        email: decoded.sub,          // ✅ email
+        role: decoded.role,          // ✅ role from claim
+      });
     } catch {
-      return null;
+      localStorage.removeItem("token");
+      setAuth(null);
     }
-  });
+  }, []);
 
   const login = (token) => {
     localStorage.setItem("token", token);
@@ -26,8 +33,8 @@ export const AuthProvider = ({ children }) => {
 
     const authData = {
       token,
-      role: decoded.sub.split(":")[0],
-      email: decoded.sub.split(":")[1],
+      email: decoded.sub,
+      role: decoded.role,
     };
 
     setAuth(authData);

@@ -43,22 +43,27 @@ public class RideServiceImpl implements RideService {
 
         Ride ride = new Ride();
 
-        // pickup
+        // ===== PICKUP =====
+        ride.setPickupLocation(request.getPickupLocation());
         ride.setPickupLat(request.getPickupLat());
         ride.setPickupLng(request.getPickupLng());
         ride.setPickupAddress(request.getPickupAddress());
 
-        // drop
+        // ===== DROP =====
+        ride.setDropLocation(request.getDropLocation());
         ride.setDropLat(request.getDropLat());
         ride.setDropLng(request.getDropLng());
         ride.setDropAddress(request.getDropAddress());
 
-        // meta
+        // ===== META =====
         ride.setDistance(request.getDistance());
         ride.setFare(request.getFare());
 
-        ride.setStatus(RideStatus.REQUESTED);
+        // ===== RELATION & DENORMALIZED FIELDS =====
         ride.setUser(user);
+        ride.setUserEmail(user.getEmail());
+
+        ride.setStatus(RideStatus.REQUESTED);
         ride.setCreatedAt(LocalDateTime.now());
 
         return toDto(rideRepository.save(ride));

@@ -13,7 +13,7 @@ public class Ride {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /* ================= USER & DRIVER ================= */
+    /* ================= RELATIONS ================= */
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
@@ -23,35 +23,65 @@ public class Ride {
     @JoinColumn(name = "driver_id")
     private Driver driver;
 
-    /* ================= PICKUP ================= */
+    /* ================= LOCATIONS ================= */
 
-    private Double pickupLat;
-    private Double pickupLng;
+    @Column(name = "pickup_location", nullable = false)
+    private String pickupLocation;
 
-    @Column(length = 255)
+    @Column(name = "drop_location", nullable = false)
+    private String dropLocation;
+
+    @Column(name = "pickup_address", nullable = false)
     private String pickupAddress;
 
-    /* ================= DROP ================= */
-
-    private Double dropLat;
-    private Double dropLng;
-
-    @Column(length = 255)
+    @Column(name = "drop_address", nullable = false)
     private String dropAddress;
 
-    /* ================= RIDE META ================= */
+    @Column(nullable = false)
+    private Double pickupLat;
 
+    @Column(nullable = false)
+    private Double pickupLng;
+
+    @Column(nullable = false)
+    private Double dropLat;
+
+    @Column(nullable = false)
+    private Double dropLng;
+
+    /* ================= META ================= */
+
+    @Column(nullable = false)
     private Double distance;
+
+    @Column(nullable = false)
     private Double fare;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private RideStatus status;
+
+    /* ================= DENORMALIZED EMAILS ================= */
+
+    @Column(name = "user_email", nullable = false)
+    private String userEmail;
+
+    @Column(name = "driver_email")
+    private String driverEmail;
 
     /* ================= TIMESTAMPS ================= */
 
     private LocalDateTime createdAt;
     private LocalDateTime startedAt;
     private LocalDateTime completedAt;
+
+    @PrePersist
+    public void onCreate() {
+        this.createdAt = LocalDateTime.now();
+        if (this.status == null) {
+            this.status = RideStatus.REQUESTED;
+        }
+    }
 
     /* ================= GETTERS & SETTERS ================= */
 
@@ -73,6 +103,39 @@ public class Ride {
 
     public void setDriver(Driver driver) {
         this.driver = driver;
+        this.driverEmail = driver != null ? driver.getEmail() : null;
+    }
+
+    public String getPickupLocation() {
+        return pickupLocation;
+    }
+
+    public void setPickupLocation(String pickupLocation) {
+        this.pickupLocation = pickupLocation;
+    }
+
+    public String getDropLocation() {
+        return dropLocation;
+    }
+
+    public void setDropLocation(String dropLocation) {
+        this.dropLocation = dropLocation;
+    }
+
+    public String getPickupAddress() {
+        return pickupAddress;
+    }
+
+    public void setPickupAddress(String pickupAddress) {
+        this.pickupAddress = pickupAddress;
+    }
+
+    public String getDropAddress() {
+        return dropAddress;
+    }
+
+    public void setDropAddress(String dropAddress) {
+        this.dropAddress = dropAddress;
     }
 
     public Double getPickupLat() {
@@ -91,14 +154,6 @@ public class Ride {
         this.pickupLng = pickupLng;
     }
 
-    public String getPickupAddress() {
-        return pickupAddress;
-    }
-
-    public void setPickupAddress(String pickupAddress) {
-        this.pickupAddress = pickupAddress;
-    }
-
     public Double getDropLat() {
         return dropLat;
     }
@@ -113,14 +168,6 @@ public class Ride {
 
     public void setDropLng(Double dropLng) {
         this.dropLng = dropLng;
-    }
-
-    public String getDropAddress() {
-        return dropAddress;
-    }
-
-    public void setDropAddress(String dropAddress) {
-        this.dropAddress = dropAddress;
     }
 
     public Double getDistance() {
@@ -145,6 +192,18 @@ public class Ride {
 
     public void setStatus(RideStatus status) {
         this.status = status;
+    }
+
+    public String getUserEmail() {
+        return userEmail;
+    }
+
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
+    }
+
+    public String getDriverEmail() {
+        return driverEmail;
     }
 
     public LocalDateTime getCreatedAt() {

@@ -10,7 +10,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import java.util.List;
+
 
 @Configuration
 public class SecurityConfig {
@@ -30,38 +30,32 @@ public class SecurityConfig {
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
-
             .authorizeHttpRequests(auth -> auth
 
-                // 🔓 PUBLIC
+                // ===== PUBLIC =====
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/users/register").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/drivers/register").permitAll()
+                .requestMatchers("api/geocode/**").permitAll()
 
-                // 🧑‍💼 ADMIN (NO METHOD DUPLICATION)
+                // ===== ADMIN =====
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
-                // 👤 USER (RIDES)
-                .requestMatchers("/api/rides").hasRole("USER")
-                .requestMatchers("/api/rides/user").hasRole("USER")
+                // ===== USER =====
+                .requestMatchers(HttpMethod.POST, "/api/rides").hasRole("USER")
+                .requestMatchers("/api/rides/user/**").hasRole("USER")
 
-                // 🚖 DRIVER (RIDES)
+                // ===== DRIVER =====
                 .requestMatchers("/api/rides/available").hasRole("DRIVER")
-                .requestMatchers("/api/rides/driver").hasRole("DRIVER")
+                .requestMatchers("/api/rides/driver/**").hasRole("DRIVER")
+                .requestMatchers("/api/rides/*/assign").hasRole("DRIVER")
                 .requestMatchers("/api/rides/*/accept").hasRole("DRIVER")
                 .requestMatchers("/api/rides/*/decline").hasRole("DRIVER")
                 .requestMatchers("/api/rides/*/start").hasRole("DRIVER")
                 .requestMatchers("/api/rides/*/complete").hasRole("DRIVER")
-                .requestMatchers("/api/driver/location/**").authenticated()
 
-                // 🚖 DRIVER (PROFILE)
-                .requestMatchers("/api/drivers/availability/*").hasRole("DRIVER")
-                .requestMatchers("/api/drivers/me").hasRole("DRIVER")
-
-                // 🔒 FALLBACK
                 .anyRequest().authenticated()
             )
-
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
@@ -69,7 +63,8 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationManager authenticationManager(
-            AuthenticationConfiguration config) throws Exception {
+            AuthenticationConfiguration config
+    ) throws Exception {
         return config.getAuthenticationManager();
     }
 }

@@ -1,11 +1,13 @@
-export async function reverseGeocode(lat, lng) {
+export async function reverseGeocode(lat, lon) {
   const res = await fetch(
-    `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
+    `http://localhost:8080/api/geocode/reverse?lat=${lat}&lon=${lon}`
   );
 
-  if (!res.ok) throw new Error("Failed to fetch address");
+  if (!res.ok) {
+    throw new Error("Reverse geocoding failed");
+  }
 
   const data = await res.json();
 
-  return data.display_name || "Unknown location";
+  return data.display_name || "";
 }
