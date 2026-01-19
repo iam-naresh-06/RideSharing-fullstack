@@ -5,7 +5,6 @@ import MapPicker from "../../components/MapPicker";
 import { useUserRides } from "../../hooks/useUserRides";
 import { requestRide } from "../../api/userRideApi";
 import { calculateFare } from "../../utils/fareUtils";
-import "./css/userDashboard.css";
 
 export default function UserDashboard() {
   const { refresh } = useUserRides();
@@ -18,6 +17,7 @@ export default function UserDashboard() {
 
   const [routeInfo, setRouteInfo] = useState(null);
   const [fare, setFare] = useState(null);
+  const [vehicleType, setVehicleType] = useState("CAR"); // Default to CAR
   const [submitting, setSubmitting] = useState(false);
 
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -25,11 +25,11 @@ export default function UserDashboard() {
 
   useEffect(() => {
     if (routeInfo?.distanceKm) {
-      setFare(calculateFare(routeInfo.distanceKm));
+      setFare(calculateFare(routeInfo.distanceKm, vehicleType));
     } else {
       setFare(null);
     }
-  }, [routeInfo]);
+  }, [routeInfo, vehicleType]);
 
   const handleRequestRide = async () => {
     if (!pickup || !drop || !routeInfo) {
@@ -51,6 +51,7 @@ export default function UserDashboard() {
 
         distance: routeInfo.distanceKm,
         fare,
+        vehicleType
       });
 
       setPickup(null);
@@ -67,11 +68,14 @@ export default function UserDashboard() {
   };
 
   return (
-    <div className="user-dashboard-root">
+    <div className="h-screen w-screen relative overflow-hidden overscroll-none font-sans">
       <UserTopBar />
 
       {/* MAP */}
-      <div className={`map-layer ${sheetOpen ? "map-blur" : ""}`}>
+      <div
+        className={`fixed inset-0 z-10 transition-all duration-300 will-change-transform ${sheetOpen ? "backdrop-blur-[5px] brightness-[0.88] scale-[1.015]" : ""
+          }`}
+      >
         <MapPicker
           pickup={pickup}
           drop={drop}
@@ -86,24 +90,29 @@ export default function UserDashboard() {
 
       {/* BACKDROP */}
       {sheetOpen && (
-        <div className="map-backdrop" onClick={() => setSheetOpen(false)} />
+        <div
+          className="fixed inset-0 bg-slate-900/35 z-20 animate-[fadeIn_0.3s_ease]"
+          onClick={() => setSheetOpen(false)}
+        />
       )}
 
       {/* BOTTOM SHEET */}
-      <div className="ride-panel">
-        <RideBottomSheet
-          pickupAddress={pickupAddress}
-          dropAddress={dropAddress}
-          routeInfo={routeInfo}
-          fare={fare}
-          submitting={submitting}
-          onRequestRide={handleRequestRide}
-          onOpen={() => setSheetOpen(true)}
-          onClose={() => setSheetOpen(false)}
-          onDragStart={() => setDraggingSheet(true)}
-          onDragEnd={() => setDraggingSheet(false)}
-        />
-      </div>
+      {/* RideBottomSheet is fixed z-[1001], so it sits on top. We don't need a wrapper here. */}
+      {/* We add pointer-events-auto just in case, but the component handles it. */}
+      <RideBottomSheet
+        pickupAddress={pickupAddress}
+        dropAddress={dropAddress}
+        routeInfo={routeInfo}
+        fare={fare}
+        submitting={submitting}
+        onRequestRide={handleRequestRide}
+        vehicleType={vehicleType}
+        setVehicleType={setVehicleType}
+        onOpen={() => setSheetOpen(true)}
+        onClose={() => setSheetOpen(false)}
+        onDragStart={() => setDraggingSheet(true)}
+        onDragEnd={() => setDraggingSheet(false)}
+      />
     </div>
   );
 }

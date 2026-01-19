@@ -14,10 +14,14 @@ function AutoCenter({ position, active }) {
   const map = useMap();
 
   useEffect(() => {
-    if (active && position) {
-      map.flyTo(position, map.getZoom(), {
-        duration: 0.6,
-      });
+    if (active && position && position.length === 2 && !isNaN(position[0])) {
+      // Small timeout to ensure map is ready/rendered
+      const timer = setTimeout(() => {
+        map.flyTo(position, map.getZoom(), {
+          duration: 0.6,
+        });
+      }, 100);
+      return () => clearTimeout(timer);
     }
   }, [position, active, map]);
 

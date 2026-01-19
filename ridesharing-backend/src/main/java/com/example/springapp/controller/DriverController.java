@@ -61,4 +61,21 @@ public class DriverController {
                 DriverAvailability.UNAVAILABLE
         );
     }
+
+    @PutMapping("/me")
+    public DriverDto updateMyProfile(
+            @RequestBody com.example.springapp.dto.UpdateProfileRequest request,
+            org.springframework.security.core.Authentication authentication
+    ) {
+        return driverService.updateDriverProfile(authentication.getName(), request);
+    }
+
+    @PostMapping("/location/{rideId}")
+    public void updateLocation(
+            @PathVariable String rideId,
+            @RequestParam double lat,
+            @RequestParam double lng
+    ) {
+        driverService.updateDriverLocation(rideId, lat, lng);
+    }
 }

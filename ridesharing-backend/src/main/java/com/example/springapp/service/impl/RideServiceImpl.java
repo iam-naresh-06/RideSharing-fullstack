@@ -22,15 +22,18 @@ public class RideServiceImpl implements RideService {
     private final RideRepository rideRepository;
     private final UserRepository userRepository;
     private final DriverRepository driverRepository;
+    private final com.example.springapp.service.WalletService walletService;
 
     public RideServiceImpl(
             RideRepository rideRepository,
             UserRepository userRepository,
-            DriverRepository driverRepository
+            DriverRepository driverRepository,
+            com.example.springapp.service.WalletService walletService
     ) {
         this.rideRepository = rideRepository;
         this.userRepository = userRepository;
         this.driverRepository = driverRepository;
+        this.walletService = walletService;
     }
 
     /* ================= USER ================= */
@@ -66,6 +69,7 @@ public class RideServiceImpl implements RideService {
         // ===== META =====
         ride.setDistance(request.getDistance());
         ride.setFare(request.getFare());
+        ride.setVehicleType(request.getVehicleType());
 
         // ===== RELATION & DENORMALIZED FIELDS =====
         ride.setUser(user);
@@ -121,10 +125,22 @@ public class RideServiceImpl implements RideService {
 
     @Override
     public RideResponseDto acceptRide(String rideId, String driverEmail) {
+        Ride ride = getRide(rideId);
+        Driver driver = getDriver(driverEmail);
 
-        Ride ride = validateDriverRide(rideId, driverEmail, RideStatus.ASSIGNED);
-
-        ride.setStatus(RideStatus.ACCEPTED);
+        if (ride.getStatus() == RideStatus.REQUESTED) {
+            // Assign and Accept
+            ride.setDriver(driver);
+            ride.setStatus(RideStatus.ACCEPTED);
+        } else if (ride.getStatus() == RideStatus.ASSIGNED) {
+            // Only assigned driver can accept
+            if (!ride.getDriver().getEmail().equals(driverEmail)) {
+                throw new RuntimeException("Unauthorized driver");
+            }
+            ride.setStatus(RideStatus.ACCEPTED);
+        } else {
+            throw new RuntimeException("Ride not available");
+        }
 
         return toDto(rideRepository.save(ride));
     }
@@ -162,6 +178,22 @@ public class RideServiceImpl implements RideService {
 
         ride.setStatus(RideStatus.COMPLETED);
         ride.setCompletedAt(LocalDateTime.now());
+        
+        // Handle Wallet Payment
+        double fare = ride.getFare();
+        String userEmail = ride.getUser() != null ? ride.getUser().getEmail() : ride.getUserEmail();
+        String driverEmail = ride.getDriver() != null ? ride.getDriver().getEmail() : ride.getDriverEmail();
+
+        try {
+            // Deduct from User
+            walletService.deductBalance(userEmail, fare);
+            // Add to Driver
+            walletService.addBalance(driverEmail, fare);
+        } catch (Exception e) {
+            System.err.println("Payment failed: " + e.getMessage());
+            // In real app, we might handle this differently (e.g., mark ride as 'PAYMENT_FAILED')
+            // For now, allow completion but log error.
+        }
 
         return toDto(rideRepository.save(ride));
     }
@@ -225,6 +257,7 @@ public class RideServiceImpl implements RideService {
         dto.setFare(ride.getFare());
 
         dto.setStatus(ride.getStatus());
+        dto.setVehicleType(ride.getVehicleType());
 
         dto.setCreatedAt(
                 ride.getCreatedAt() != null ? ride.getCreatedAt().toEpochSecond(java.time.ZoneOffset.UTC) : null

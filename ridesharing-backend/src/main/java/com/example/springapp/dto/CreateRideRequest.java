@@ -44,6 +44,9 @@ public class CreateRideRequest {
     @Positive
     private Double fare;
 
+    @NotNull
+    private com.example.springapp.enums.VehicleType vehicleType;
+
     /* ================= GETTERS & SETTERS ================= */
 
     public String getPickupLocation() { return pickupLocation; }
@@ -75,4 +78,7 @@ public class CreateRideRequest {
 
     public Double getFare() { return fare; }
     public void setFare(Double fare) { this.fare = fare; }
+
+    public com.example.springapp.enums.VehicleType getVehicleType() { return vehicleType; }
+    public void setVehicleType(com.example.springapp.enums.VehicleType vehicleType) { this.vehicleType = vehicleType; }
 }

@@ -4,7 +4,6 @@ import DriverMap from "../../components/DriverMap";
 import { MapContainer, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
-
 import {
   acceptRide,
   declineRide,
@@ -13,8 +12,6 @@ import {
 
 import { useAvailableRides } from "../../hooks/useAvailableRides";
 import { useDriverRides } from "../../hooks/useDriverRides";
-
-import "./css/driverDashboard.css";
 
 export default function DriverDashboard() {
   const [activeRideId, setActiveRideId] = useState(null);
@@ -85,7 +82,7 @@ export default function DriverDashboard() {
             pos.coords.longitude
           );
         },
-        () => {},
+        () => { },
         { enableHighAccuracy: true }
       );
     }, 5000);
@@ -93,106 +90,209 @@ export default function DriverDashboard() {
     return () => clearInterval(interval);
   }, [activeRideId]);
 
-    return (
-    <div className="driver-dashboard-root">
+  /* ================= VIEW STATES ================= */
+  const [activeTab, setActiveTab] = useState("REQUESTS"); // REQUESTS | MY_RIDES
+
+  // Dummy earnings
+  const todayEarnings = 450;
+
+  return (
+    <div className="h-screen w-screen relative overflow-hidden bg-slate-50 font-sans">
       <DriverTopBar />
 
-      {/* 🗺 FULL SCREEN MAP */}
-      <div className="driver-map-layer">
-          <MapContainer
-            center={[13.0827, 80.2707]} // Chennai
-            zoom={13}
-            className="driver-map"
-          >
-            <TileLayer
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      {/* 🗺 MAP LAYER */}
+      <div className="absolute top-0 left-0 w-full h-[60%] z-0">
+        <MapContainer
+          center={[13.0827, 80.2707]} // Chennai
+          zoom={13}
+          style={{ height: '100%', width: '100%' }}
+        >
+          <TileLayer
+            url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+          />
+          {activeRide && activeRide.pickupLat && (
+            <DriverMap
+              driverLocation={driverLocation}
+              route={[
+                [activeRide.pickupLat, activeRide.pickupLng],
+                [activeRide.dropLat, activeRide.dropLng]
+              ]}
             />
-          </MapContainer>
+          )}
+        </MapContainer>
+      </div>
+
+      {/* ⬆ BOTTOM PANEL */}
+      <div className="absolute bottom-0 left-0 w-full h-[45%] bg-white rounded-t-3xl shadow-[0_-8px_32px_rgba(0,0,0,0.12)] z-10 flex flex-col overflow-hidden">
+
+        {/* HEADER */}
+        <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+          <div className="bg-green-50 text-green-700 px-3 py-1.5 rounded-full font-semibold text-sm flex items-center gap-1.5 border border-green-100">
+            <span>₹ {todayEarnings}</span>
+            <small>Today</small>
+          </div>
+          <div className="flex items-center gap-1.5 text-sm text-green-500 font-semibold">
+            <span className="w-2 h-2 bg-green-500 rounded-full" /> Online
+          </div>
         </div>
 
-      {/* ⬆ FLOATING PANEL */}
-      <div className="driver-panel">
+        {/* TABS */}
+        <div className="flex px-6 border-b border-slate-200 bg-white">
+          <button
+            className={`flex-1 py-3 bg-transparent font-semibold cursor-pointer relative transition-all ${activeTab === "REQUESTS"
+                ? "text-slate-900 border-b-2 border-slate-900"
+                : "text-slate-500 border-b-2 border-transparent hover:text-slate-700"
+              }`}
+            onClick={() => setActiveTab("REQUESTS")}
+          >
+            Requests ({availableRides.length})
+          </button>
+          <button
+            className={`flex-1 py-3 bg-transparent font-semibold cursor-pointer relative transition-all ${activeTab === "MY_RIDES"
+                ? "text-slate-900 border-b-2 border-slate-900"
+                : "text-slate-500 border-b-2 border-transparent hover:text-slate-700"
+              }`}
+            onClick={() => setActiveTab("MY_RIDES")}
+          >
+            My Rides ({myRides.length})
+          </button>
+        </div>
 
-        {/* AVAILABLE RIDES */}
-        <section className="rides-section">
-          <h2>Available Rides</h2>
+        {/* CONTENT */}
+        <div className="flex-1 overflow-y-auto p-6 bg-slate-50">
 
-          {availableLoading && <p className="info-text">Loading available rides…</p>}
-          {!availableLoading && availableRides.length === 0 && (
-            <p className="empty-text">No available rides</p>
-          )}
-
-          <div className="rides-grid">
-            {availableRides.map((ride) => (
-              <div className="ride-card" key={ride.id}>
-                <p>
-                  <strong>{ride.pickupLocation}</strong> →{" "}
-                  <strong>{ride.dropLocation}</strong>
-                </p>
-
-                <div className="ride-actions">
-                  <button
-                    className="accept-btn"
-                    onClick={() => handleAccept(ride.id)}
-                  >
-                    Accept
-                  </button>
-
-                  <button
-                    className="decline-btn"
-                    onClick={() => handleDecline(ride.id)}
-                  >
-                    Decline
-                  </button>
+          {/* REQUESTS TAB */}
+          {activeTab === "REQUESTS" && (
+            <>
+              {availableLoading && <p className="text-center py-8 text-slate-400">Searching for requests...</p>}
+              {!availableLoading && availableRides.length === 0 && (
+                <div className="text-center py-8 text-slate-400">
+                  <h3 className="text-lg font-semibold text-slate-600 mb-1">No new requests</h3>
+                  <p>Stay online to receive ride requests nearby.</p>
                 </div>
-              </div>
-            ))}
-          </div>
-        </section>
+              )}
 
-        {/* MY RIDES */}
-        <section className="rides-section">
-          <h2>My Rides</h2>
+              {availableRides.map((ride) => (
+                <div
+                  className="bg-white rounded-2xl p-4 mb-4 shadow-sm border border-slate-200 transition-transform active:scale-[0.99]"
+                  key={ride.id}
+                >
+                  <div className="flex justify-between items-center mb-3 pb-3 border-b border-dashed border-slate-200">
+                    <span className="flex items-center gap-1.5 bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg text-xs font-semibold">
+                      {ride.vehicleType === 'BIKE' && '🛵 Bike'}
+                      {ride.vehicleType === 'AUTO' && '🛺 Auto'}
+                      {(!ride.vehicleType || ride.vehicleType === 'CAR') && '🚗 Car'}
+                    </span>
+                    <span className="text-lg font-bold text-slate-900">₹{ride.fare}</span>
+                  </div>
 
-          {myRidesLoading && <p className="info-text">Loading your rides…</p>}
-          {!myRidesLoading && myRides.length === 0 && (
-            <p className="empty-text">No assigned rides</p>
+                  <div className="flex flex-col gap-3 mb-4">
+                    <div className="flex gap-3 items-start">
+                      <div className="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 bg-blue-500" />
+                      <div className="flex flex-col">
+                        <strong className="block text-sm text-slate-800 leading-tight">Pickup</strong>
+                        <span className="text-xs text-slate-500 block truncate max-w-[250px]">{ride.pickupAddress || ride.pickupLocation}</span>
+                      </div>
+                    </div>
+                    <div className="flex gap-3 items-start">
+                      <div className="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 bg-red-500" />
+                      <div className="flex flex-col">
+                        <strong className="block text-sm text-slate-800 leading-tight">Drop</strong>
+                        <span className="text-xs text-slate-500 block truncate max-w-[250px]">{ride.dropAddress || ride.dropLocation}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3">
+                    <button
+                      className="flex-1 bg-slate-900 text-white border-none p-3 rounded-xl font-semibold cursor-pointer hover:bg-slate-800 transition-colors"
+                      onClick={() => handleAccept(ride.id)}
+                    >
+                      Accept Ride
+                    </button>
+                    <button
+                      className="w-12 bg-red-50 text-red-500 border-none rounded-xl text-xl cursor-pointer flex items-center justify-center hover:bg-red-100 transition-colors"
+                      onClick={() => handleDecline(ride.id)}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </>
           )}
 
-          <div className="rides-grid">
-            {myRides.map((ride) => (
-              <div className="ride-card" key={ride.id}>
-                <p>
-                  <strong>{ride.pickupLocation}</strong> →{" "}
-                  <strong>{ride.dropLocation}</strong>
-                </p>
+          {/* MY RIDES TAB */}
+          {activeTab === "MY_RIDES" && (
+            <>
+              {myRidesLoading && <p className="text-center py-8 text-slate-400">Loading your rides...</p>}
+              {!myRidesLoading && myRides.length === 0 && (
+                <div className="text-center py-8 text-slate-400">
+                  <p>You have no active rides.</p>
+                </div>
+              )}
 
-                <span className={`status ${ride.status.toLowerCase()}`}>
-                  {ride.status}
-                </span>
+              {myRides.map((ride) => (
+                <div
+                  className={`bg-white rounded-2xl p-4 mb-4 shadow-sm border border-slate-200 border-l-4 ${ride.status === 'ACCEPTED' ? 'border-l-blue-500' :
+                      ride.status === 'STARTED' ? 'border-l-emerald-500' :
+                        ride.status === 'COMPLETED' ? 'border-l-green-500' :
+                          ride.status === 'CANCELLED' ? 'border-l-red-500' : 'border-l-slate-400'
+                    }`}
+                  key={ride.id}
+                >
+                  <div className="flex justify-between items-center mb-3 pb-3 border-b border-dashed border-slate-200">
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded uppercase tracking-wide ${ride.status === 'ACCEPTED' ? 'bg-blue-100 text-blue-700' :
+                        ride.status === 'STARTED' ? 'bg-emerald-100 text-emerald-700' :
+                          ride.status === 'COMPLETED' ? 'bg-green-100 text-green-700' :
+                            ride.status === 'CANCELLED' ? 'bg-red-100 text-red-700' :
+                              'bg-slate-100 text-slate-600'
+                      }`}>
+                      {ride.status}
+                    </span>
+                    <span className="text-lg font-bold text-slate-900">₹{ride.fare}</span>
+                  </div>
 
-                {ride.status === "ACCEPTED" && (
-                  <button
-                    className="primary-btn"
-                    onClick={() => handleStartRide(ride.id)}
-                  >
-                    Start Ride
-                  </button>
-                )}
+                  <div className="flex flex-col gap-3 mb-4">
+                    <div className="flex gap-3 items-start">
+                      <div className="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 bg-blue-500" />
+                      <div className="flex flex-col">
+                        <strong className="block text-sm text-slate-800 leading-tight">Pickup</strong>
+                        <span className="text-xs text-slate-500 block truncate max-w-[250px]">{ride.pickupLocation}</span>
+                      </div>
+                    </div>
+                    <div className="flex gap-3 items-start">
+                      <div className="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 bg-red-500" />
+                      <div className="flex flex-col">
+                        <strong className="block text-sm text-slate-800 leading-tight">Drop</strong>
+                        <span className="text-xs text-slate-500 block truncate max-w-[250px]">{ride.dropLocation}</span>
+                      </div>
+                    </div>
+                  </div>
 
-                {ride.status === "STARTED" && (
-                  <button
-                    className="complete-btn"
-                    onClick={() => handleCompleteRide(ride.id)}
-                  >
-                    Complete Ride
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
+                  {ride.status === "ACCEPTED" && (
+                    <button
+                      className="w-full bg-blue-600 text-white border-none p-3.5 rounded-xl font-semibold cursor-pointer hover:bg-blue-700 transition-colors"
+                      onClick={() => handleStartRide(ride.id)}
+                    >
+                      Start Ride
+                    </button>
+                  )}
 
+                  {ride.status === "STARTED" && (
+                    <button
+                      className="w-full bg-emerald-600 text-white border-none p-3.5 rounded-xl font-semibold cursor-pointer hover:bg-emerald-700 transition-colors"
+                      onClick={() => handleCompleteRide(ride.id)}
+                    >
+                      Complete Ride
+                    </button>
+                  )}
+                </div>
+              ))}
+            </>
+          )}
+
+        </div>
       </div>
     </div>
   );

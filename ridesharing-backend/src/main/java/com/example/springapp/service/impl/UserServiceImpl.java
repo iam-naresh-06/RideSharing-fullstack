@@ -86,4 +86,26 @@ public class UserServiceImpl implements UserService {
         user.setEnabled(!user.isEnabled());
         userRepository.save(user); // Explicit save needed for MongoDB updates sometimes if not fully managed same as JPA dirty checking
     }
+
+    @Override
+    public UserDto updateUserProfile(String email, com.example.springapp.dto.UpdateProfileRequest request) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (request.getName() != null && !request.getName().isEmpty()) {
+            user.setName(request.getName());
+        }
+        if (request.getPhone() != null && !request.getPhone().isEmpty()) {
+            user.setPhone(request.getPhone());
+        }
+
+        return mapToDto(userRepository.save(user));
+    }
+
+    @Override
+    public UserDto getUserByEmail(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return mapToDto(user);
+    }
 }

@@ -2,6 +2,7 @@ package com.example.springapp.service;
 
 import com.example.springapp.dto.CreateDriverRequest;
 import com.example.springapp.dto.DriverDto;
+import com.example.springapp.dto.UpdateProfileRequest;
 import com.example.springapp.enums.DriverAvailability;
 
 import java.util.List;
@@ -23,4 +24,8 @@ public interface DriverService {
     void updateAvailabilityByEmail(String email, DriverAvailability availability);
 
     DriverDto getDriverByEmail(String email);
+
+    DriverDto updateDriverProfile(String email, UpdateProfileRequest request);
+
+    void updateDriverLocation(String rideId, double lat, double lng);
 }

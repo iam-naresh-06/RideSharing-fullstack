@@ -38,7 +38,7 @@ export const completeRide = async (rideId) => {
 
 // 🚗 Driver → logout
 export const logoutDriver = async () => {
-  const response = await api.post("/api/driver/logout");
+  const response = await api.post("/api/drivers/logout");
   return response.data;
 };
 
@@ -50,7 +50,7 @@ export const setDriverAvailability = async (status) => {
 
 // 🚗 Update Driver Location
 export const updateDriverLocation = async (rideId, lng, lat) => {
-  const response = await api.post(`/api/driver/location/${rideId}`, null, {
+  const response = await api.post(`/api/drivers/location/${rideId}`, null, {
     params: { lng, lat },
   });
   return response.data;

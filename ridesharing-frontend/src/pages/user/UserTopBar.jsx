@@ -1,6 +1,8 @@
-import { useState } from "react";
-import { FiLogOut, FiChevronDown, FiUser } from "react-icons/fi";
+import { useState, useEffect } from "react";
+import { FiLogOut, FiChevronDown, FiUser, FiSettings } from "react-icons/fi";
 import { useAuth } from "../../auth/AuthContext";
+import { getMyProfile, updateUserProfile } from "../../api/userApi";
+import ProfileModal from "../../components/ProfileModal";
 // import ConfirmModal from "../../components/ConfirmModal";
 import "./css/userTopBar.css";
 
@@ -8,22 +10,35 @@ export default function UserTopBar() {
   const { auth, logout } = useAuth();
 
   const [menuOpen, setMenuOpen] = useState(false);
-  // const [confirm, setConfirm] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [profile, setProfile] = useState(null);
+
+  useEffect(() => {
+    loadProfile();
+  }, []);
+
+  const loadProfile = async () => {
+    try {
+      const data = await getMyProfile();
+      setProfile(data);
+    } catch (error) {
+      console.error("Failed to load profile", error);
+    }
+  };
+
+  const handleUpdateProfile = async (data) => {
+    await updateUserProfile(data);
+    loadProfile(); // Refresh
+  };
 
   if (!auth) return null;
-
-  // const handleLogout = () => {
-  //   setMenuOpen(false);
-  //   setConfirm(false);
-  //   logout(); // ✅ triggers redirect via RequireRole / AppRoutes
-  // };
 
   return (
     <>
       <div className="user-topbar">
         <div className="left">
           <h3>User Dashboard</h3>
-          <span>Welcome back</span>
+          <span>Welcome back, {profile?.name || "User"}</span>
         </div>
 
         <div className="right">
@@ -32,12 +47,18 @@ export default function UserTopBar() {
             onClick={() => setMenuOpen((p) => !p)}
           >
             <FiUser />
-            <span>{auth.email}</span>
+            <span>{profile?.name || auth.email}</span>
             <FiChevronDown />
           </div>
 
           {menuOpen && (
             <div className="dropdown">
+              <button onClick={() => {
+                setMenuOpen(false);
+                setModalOpen(true);
+              }}>
+                <FiSettings /> Profile
+              </button>
               <button onClick={logout}>
                 <FiLogOut /> Logout
               </button>
@@ -46,13 +67,13 @@ export default function UserTopBar() {
         </div>
       </div>
 
-      {/* <ConfirmModal
-        open={confirm}
-        title="Logout"
-        message="Are you sure you want to logout?"
-        onCancel={() => setConfirm(false)}
-        onConfirm={handleLogout}
-      /> */}
+      <ProfileModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        user={profile}
+        onSave={handleUpdateProfile}
+        role="PASSENGER"
+      />
     </>
   );
 }

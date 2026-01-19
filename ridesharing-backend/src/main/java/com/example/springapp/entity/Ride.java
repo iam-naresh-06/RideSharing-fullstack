@@ -60,6 +60,9 @@ public class Ride {
 
     @Field
     private RideStatus status;
+    
+    @Field
+    private com.example.springapp.enums.VehicleType vehicleType;
 
     /* ================= DENORMALIZED EMAILS ================= */
 
@@ -192,6 +195,14 @@ public class Ride {
 
     public void setStatus(RideStatus status) {
         this.status = status;
+    }
+
+    public com.example.springapp.enums.VehicleType getVehicleType() {
+        return vehicleType;
+    }
+
+    public void setVehicleType(com.example.springapp.enums.VehicleType vehicleType) {
+        this.vehicleType = vehicleType;
     }
 
     public String getUserEmail() {

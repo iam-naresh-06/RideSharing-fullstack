@@ -2,6 +2,7 @@ package com.example.springapp.service;
 
 import com.example.springapp.dto.CreateUserRequest;
 import com.example.springapp.dto.UserDto;
+import com.example.springapp.dto.UpdateProfileRequest;
 
 
 import java.util.List;
@@ -15,5 +16,8 @@ public interface UserService {
     List<UserDto> getAllUsers();
     
     void toggleUserStatus(String userid);
-    
+
+    UserDto updateUserProfile(String email, UpdateProfileRequest request);
+
+    UserDto getUserByEmail(String email);
 }

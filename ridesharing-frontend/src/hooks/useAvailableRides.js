@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { getAvailableRides } from "../api/driverRideApi";
 
 export const useAvailableRides = () => {
@@ -13,11 +13,15 @@ export const useAvailableRides = () => {
       setRides(data || []);
     } catch {
       setError("Failed to load available rides");
-    } 
+    }
     finally {
       setLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
 
   return {
     rides,

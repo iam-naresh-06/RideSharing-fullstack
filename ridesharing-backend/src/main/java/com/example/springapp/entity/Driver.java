@@ -59,6 +59,16 @@ public class Driver {
     public DriverAvailability getAvailability() { return availability; }
     public void setAvailability(DriverAvailability availability) { this.availability = availability; }
 
+    @Field
+    private double latitude;
+    @Field
+    private double longitude;
+
     public boolean isEnabled() {return enabled;}
     public void setEnabled(boolean enabled) {this.enabled = enabled;}
+
+    public double getLatitude() { return latitude; }
+    public void setLatitude(double latitude) { this.latitude = latitude; }
+    public double getLongitude() { return longitude; }
+    public void setLongitude(double longitude) { this.longitude = longitude; }
 }

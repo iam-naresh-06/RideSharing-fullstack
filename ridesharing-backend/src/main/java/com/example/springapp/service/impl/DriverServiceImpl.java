@@ -21,15 +21,18 @@ public class DriverServiceImpl implements DriverService {
 
     private final DriverRepository driverRepository;
     private final UserRepository userRepository;
+    private final com.example.springapp.repository.RideRepository rideRepository;
     private final PasswordEncoder passwordEncoder;
 
     public DriverServiceImpl(
             DriverRepository driverRepository,
             UserRepository userRepository,
+            com.example.springapp.repository.RideRepository rideRepository,
             PasswordEncoder passwordEncoder
     ) {
         this.driverRepository = driverRepository;
         this.userRepository = userRepository;
+        this.rideRepository = rideRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -140,5 +143,49 @@ public class DriverServiceImpl implements DriverService {
                 driver.isEnabled()
 
         );
+    }
+    @Override
+    @Transactional
+    public DriverDto updateDriverProfile(String email, com.example.springapp.dto.UpdateProfileRequest request) {
+        // 1. Update Driver Entity
+        Driver driver = driverRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Driver not found"));
+
+        if (request.getName() != null && !request.getName().isEmpty()) {
+            driver.setName(request.getName());
+        }
+        if (request.getPhone() != null && !request.getPhone().isEmpty()) {
+            driver.setPhone(request.getPhone());
+        }
+        Driver savedDriver = driverRepository.save(driver);
+
+        // 2. Update Linked User Entity (to keep them in sync)
+        userRepository.findByEmail(email).ifPresent(user -> {
+            boolean changed = false;
+            if (request.getName() != null && !request.getName().isEmpty()) {
+                user.setName(request.getName());
+                changed = true;
+            }
+            if (request.getPhone() != null && !request.getPhone().isEmpty()) {
+                user.setPhone(request.getPhone());
+                changed = true;
+            }
+            if (changed) {
+                userRepository.save(user);
+            }
+        });
+
+        return mapToDto(savedDriver);
+    }
+
+    @Override
+    public void updateDriverLocation(String rideId, double lat, double lng) {
+        com.example.springapp.entity.Ride ride = rideRepository.findById(rideId).orElse(null);
+        if (ride != null && ride.getDriver() != null) {
+             com.example.springapp.entity.Driver driver = ride.getDriver();
+             driver.setLatitude(lat);
+             driver.setLongitude(lng);
+             driverRepository.save(driver);
+        }
     }
 }

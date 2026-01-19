@@ -21,6 +21,7 @@ public class RideResponseDto {
     private Double fare;
 
     private RideStatus status;
+    private com.example.springapp.enums.VehicleType vehicleType;
 
     private Long createdAt;
     private Long startedAt;
@@ -139,6 +140,9 @@ public class RideResponseDto {
     public void setStatus(RideStatus status) {
         this.status = status;
     }
+
+    public com.example.springapp.enums.VehicleType getVehicleType() { return vehicleType; }
+    public void setVehicleType(com.example.springapp.enums.VehicleType vehicleType) { this.vehicleType = vehicleType; }
 
     public void setCreatedAt(Long createdAt) {
         this.createdAt = createdAt;
