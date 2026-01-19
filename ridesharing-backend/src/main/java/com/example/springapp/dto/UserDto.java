@@ -4,7 +4,7 @@ import com.example.springapp.enums.UserRole;
 
 public class UserDto {
 
-    private Long id;
+    private String id;
     private String name;
     private String email;
     private String phone;
@@ -13,7 +13,7 @@ public class UserDto {
 
     public UserDto() {}
 
-    public UserDto(Long id, String name, String email, String phone, UserRole role, boolean enabled) {
+    public UserDto(String id, String name, String email, String phone, UserRole role, boolean enabled) {
         this.id = id;
         this.name = name;
         this.email = email;
@@ -23,8 +23,8 @@ public class UserDto {
 
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
@@ -39,4 +39,5 @@ public class UserDto {
     public void setRole(UserRole role) { this.role = role; }
 
     public boolean isEnabled() {return enabled;}
+    public void setEnabled(boolean enabled) {this.enabled = enabled;}
 }

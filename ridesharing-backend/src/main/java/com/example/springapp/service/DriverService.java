@@ -10,15 +10,15 @@ public interface DriverService {
 
     DriverDto registerDriver(CreateDriverRequest request);
 
-    DriverDto getDriverById(Long driverid);
+    DriverDto getDriverById(String driverid);
 
     List<DriverDto> getAllDrivers();
 
-    void toggleDriverStatus(Long driverid);
+    void toggleDriverStatus(String driverid);
 
     List<DriverDto> getDriversByAvailability(DriverAvailability availability);
 
-    DriverDto updateAvailability(Long driverId, DriverAvailability availability);
+    DriverDto updateAvailability(String driverId, DriverAvailability availability);
 
     void updateAvailabilityByEmail(String email, DriverAvailability availability);
 

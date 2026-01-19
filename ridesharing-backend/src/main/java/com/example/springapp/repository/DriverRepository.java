@@ -2,18 +2,18 @@ package com.example.springapp.repository;
 
 import com.example.springapp.entity.Driver;
 import com.example.springapp.enums.DriverAvailability;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface DriverRepository extends JpaRepository<Driver, Long> {
+public interface DriverRepository extends MongoRepository<Driver, String> {
 
     long countByAvailability(DriverAvailability availability);
 
     Optional<Driver> findByEmail(String email);
 
-    Optional<Driver> findById(Long id);
+    // Optional<Driver> findById(Long id); // Removed as ID is now String and handled by default
 
     boolean existsByEmail(String email);
 
@@ -24,7 +24,5 @@ public interface DriverRepository extends JpaRepository<Driver, Long> {
     List<Driver> findByEnabled(boolean enabled);
 
     List<Driver> findByEnabledAndAvailability(boolean enabled, DriverAvailability availability);
-
-
 
 }

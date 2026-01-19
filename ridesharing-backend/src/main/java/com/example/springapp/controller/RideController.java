@@ -50,7 +50,7 @@ public class RideController {
 
     @PostMapping("/{rideId}/assign")
     public RideResponseDto assignRide(
-            @PathVariable Long rideId,
+            @PathVariable String rideId,
             Authentication authentication
     ) {
         return rideService.assignDriverByEmail(rideId, authentication.getName());
@@ -58,7 +58,7 @@ public class RideController {
 
     @PostMapping("/{rideId}/accept")
     public RideResponseDto acceptRide(
-            @PathVariable Long rideId,
+            @PathVariable String rideId,
             Authentication authentication
     ) {
         return rideService.acceptRide(rideId, authentication.getName());
@@ -66,7 +66,7 @@ public class RideController {
 
     @PostMapping("/{rideId}/decline")
     public RideResponseDto declineRide(
-            @PathVariable Long rideId,
+            @PathVariable String rideId,
             Authentication authentication
     ) {
         return rideService.declineRide(rideId, authentication.getName());
@@ -74,14 +74,14 @@ public class RideController {
 
     @PostMapping("/{rideId}/start")
     public RideResponseDto startRide(
-            @PathVariable Long rideId,
+            @PathVariable String rideId,
             Authentication authentication
     ) {
         return rideService.startRide(rideId, authentication.getName());
     }
 
     @PostMapping("/{rideId}/complete")
-    public RideResponseDto completeRide(@PathVariable Long rideId) {
+    public RideResponseDto completeRide(@PathVariable String rideId) {
         return rideService.completeRide(rideId);
     }
 }

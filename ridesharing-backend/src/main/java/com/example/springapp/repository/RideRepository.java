@@ -2,11 +2,11 @@ package com.example.springapp.repository;
 
 import com.example.springapp.entity.Ride;
 import com.example.springapp.enums.RideStatus;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;
 
-public interface RideRepository extends JpaRepository<Ride, Long> {
+public interface RideRepository extends MongoRepository<Ride, String> {
 
     // ================= USER =================
     List<Ride> findByUserEmail(String email);

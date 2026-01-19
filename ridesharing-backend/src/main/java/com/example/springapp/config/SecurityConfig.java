@@ -36,7 +36,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/users/register").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/drivers/register").permitAll()
-                .requestMatchers("api/geocode/**").permitAll()
+                .requestMatchers("/api/geocode/**").permitAll()
 
                 // ===== ADMIN =====
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")

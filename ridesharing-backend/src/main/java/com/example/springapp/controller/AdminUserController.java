@@ -27,7 +27,7 @@ public class AdminUserController {
     }
 
     @PostMapping("/{id}/toggle")
-    public void toggleUser(@PathVariable Long id) {
+    public void toggleUser(@PathVariable String id) {
         userService.toggleUserStatus(id);
     }
 }

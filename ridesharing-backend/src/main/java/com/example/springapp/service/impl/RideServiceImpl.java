@@ -44,13 +44,21 @@ public class RideServiceImpl implements RideService {
         Ride ride = new Ride();
 
         // ===== PICKUP =====
-        ride.setPickupLocation(request.getPickupLocation());
+        ride.setPickupLocation(
+                request.getPickupLocation() != null && !request.getPickupLocation().isBlank()
+                        ? request.getPickupLocation()
+                        : request.getPickupAddress()
+        );
         ride.setPickupLat(request.getPickupLat());
         ride.setPickupLng(request.getPickupLng());
         ride.setPickupAddress(request.getPickupAddress());
 
         // ===== DROP =====
-        ride.setDropLocation(request.getDropLocation());
+        ride.setDropLocation(
+                request.getDropLocation() != null && !request.getDropLocation().isBlank()
+                        ? request.getDropLocation()
+                        : request.getDropAddress()
+        );
         ride.setDropLat(request.getDropLat());
         ride.setDropLng(request.getDropLng());
         ride.setDropAddress(request.getDropAddress());
@@ -96,7 +104,7 @@ public class RideServiceImpl implements RideService {
     }
 
     @Override
-    public RideResponseDto assignDriverByEmail(Long rideId, String driverEmail) {
+    public RideResponseDto assignDriverByEmail(String rideId, String driverEmail) {
 
         Ride ride = getRide(rideId);
         Driver driver = getDriver(driverEmail);
@@ -112,7 +120,7 @@ public class RideServiceImpl implements RideService {
     }
 
     @Override
-    public RideResponseDto acceptRide(Long rideId, String driverEmail) {
+    public RideResponseDto acceptRide(String rideId, String driverEmail) {
 
         Ride ride = validateDriverRide(rideId, driverEmail, RideStatus.ASSIGNED);
 
@@ -122,7 +130,7 @@ public class RideServiceImpl implements RideService {
     }
 
     @Override
-    public RideResponseDto declineRide(Long rideId, String driverEmail) {
+    public RideResponseDto declineRide(String rideId, String driverEmail) {
 
         Ride ride = validateDriverRide(rideId, driverEmail, RideStatus.ASSIGNED);
 
@@ -133,7 +141,7 @@ public class RideServiceImpl implements RideService {
     }
 
     @Override
-    public RideResponseDto startRide(Long rideId, String driverEmail) {
+    public RideResponseDto startRide(String rideId, String driverEmail) {
 
         Ride ride = validateDriverRide(rideId, driverEmail, RideStatus.ACCEPTED);
 
@@ -144,7 +152,7 @@ public class RideServiceImpl implements RideService {
     }
 
     @Override
-    public RideResponseDto completeRide(Long rideId) {
+    public RideResponseDto completeRide(String rideId) {
 
         Ride ride = getRide(rideId);
 
@@ -168,41 +176,41 @@ public class RideServiceImpl implements RideService {
 
     /* ================= HELPERS ================= */
 
-        private Ride getRide(Long id) {
-                return rideRepository.findById(id)
-                        .orElseThrow(() -> new RuntimeException("Ride not found"));
-        }
+    private Ride getRide(String id) {
+        return rideRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Ride not found"));
+    }
 
-        private Driver getDriver(String email) {
-                return driverRepository.findByEmail(email)
-                        .orElseThrow(() -> new RuntimeException("Driver not found"));
-        }
+    private Driver getDriver(String email) {
+        return driverRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Driver not found"));
+    }
 
-        private Ride validateDriverRide(Long rideId, String driverEmail, RideStatus requiredStatus) {
+    private Ride validateDriverRide(String rideId, String driverEmail, RideStatus requiredStatus) {
 
-                Ride ride = getRide(rideId);
+        Ride ride = getRide(rideId);
 
-                if (ride.getDriver() == null ||
+        if (ride.getDriver() == null ||
                 !ride.getDriver().getEmail().equals(driverEmail)) {
-                throw new RuntimeException("Unauthorized driver");
-                }
-
-                if (ride.getStatus() != requiredStatus) {
-                throw new RuntimeException("Invalid ride state");
-                }
-
-                return ride;
+            throw new RuntimeException("Unauthorized driver");
         }
 
-        private RideResponseDto toDto(Ride ride) {
+        if (ride.getStatus() != requiredStatus) {
+            throw new RuntimeException("Invalid ride state");
+        }
+
+        return ride;
+    }
+
+    private RideResponseDto toDto(Ride ride) {
 
         RideResponseDto dto = new RideResponseDto();
 
         dto.setId(ride.getId());
 
-        dto.setUserEmail(ride.getUser().getEmail());
+        dto.setUserEmail(ride.getUser() != null ? ride.getUser().getEmail() : ride.getUserEmail());
         dto.setDriverEmail(
-                ride.getDriver() != null ? ride.getDriver().getEmail() : null
+                ride.getDriver() != null ? ride.getDriver().getEmail() : ride.getDriverEmail()
         );
 
         dto.setPickupLat(ride.getPickupLat());
@@ -231,5 +239,5 @@ public class RideServiceImpl implements RideService {
         );
 
         return dto;
-        }
+    }
 }

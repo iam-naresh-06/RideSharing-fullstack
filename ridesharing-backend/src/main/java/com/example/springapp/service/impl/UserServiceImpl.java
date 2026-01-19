@@ -7,10 +7,9 @@ import com.example.springapp.enums.UserRole;
 import com.example.springapp.repository.UserRepository;
 import com.example.springapp.service.UserService;
 
-import jakarta.transaction.Transactional;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -49,7 +48,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDto getUserById(Long userid) {
+    public UserDto getUserById(String userid) {
         return mapToDto(
                 userRepository.findById(userid)
                         .orElseThrow(() ->
@@ -78,12 +77,13 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void toggleUserStatus(Long userid) {
+    public void toggleUserStatus(String userid) {
         if (userid == null) {
             throw new RuntimeException("User id cannot be null");
         }
         User user = userRepository.findById(userid).orElseThrow(() 
             -> new RuntimeException("User not found"));
         user.setEnabled(!user.isEnabled());
+        userRepository.save(user); // Explicit save needed for MongoDB updates sometimes if not fully managed same as JPA dirty checking
     }
 }

@@ -20,7 +20,7 @@ public class DriverLocationService {
      * 📍 Update or insert driver location for a ride
      */
     public DriverLocation updateLocation(
-            Long rideId,
+            String rideId,
             Double lat,
             Double lng
     ) {
@@ -43,14 +43,14 @@ public class DriverLocationService {
     /**
      * 🔎 Get driver location for user tracking
      */
-    public Optional<DriverLocation> getLocationByRideId(Long rideId) {
+    public Optional<DriverLocation> getLocationByRideId(String rideId) {
         return driverLocationRepository.findByRideId(rideId);
     }
 
     /**
      * 🧹 Cleanup after ride completion (optional but recommended)
      */
-    public void deleteByRideId(Long rideId) {
+    public void deleteByRideId(String rideId) {
         driverLocationRepository.findByRideId(rideId)
                 .ifPresent(driverLocationRepository::delete);
     }

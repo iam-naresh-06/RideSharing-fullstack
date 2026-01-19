@@ -1,12 +1,11 @@
 package com.example.springapp.repository;
 
 import com.example.springapp.entity.DriverLocation;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 import java.util.Optional;
 
 public interface DriverLocationRepository 
-    extends JpaRepository<DriverLocation, Long> {
+    extends MongoRepository<DriverLocation, String> {
     // Repository logic will go here
-    Optional<DriverLocation> findByRideId(Long rideId);
+    Optional<DriverLocation> findByRideId(String rideId);
 }
-

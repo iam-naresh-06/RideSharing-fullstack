@@ -1,8 +1,7 @@
-// DriverLocationController.java
 package com.example.springapp.controller;
 
 import com.example.springapp.entity.DriverLocation;
-import com.example.springapp.repository.DriverLocationRepository;
+import com.example.springapp.service.DriverLocationService;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -10,26 +9,29 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/driver-location")
 public class DriverLocationController {
 
-    private final DriverLocationRepository repo;
+    private final DriverLocationService driverLocationService;
 
-    public DriverLocationController(DriverLocationRepository repo) {
-        this.repo = repo;
+    public DriverLocationController(DriverLocationService driverLocationService) {
+        this.driverLocationService = driverLocationService;
     }
 
     // 🚗 DRIVER sends live location
     @PostMapping("/{rideId}")
     public void updateLocation(
-            @PathVariable Long rideId,
+            @PathVariable String rideId,
             @RequestBody DriverLocation location,
             Authentication auth
     ) {
-        location.setRideId(rideId);
-        repo.save(location);
+        driverLocationService.updateLocation(
+                rideId,
+                location.getLatitude(),
+                location.getLongitude()
+        );
     }
 
     // 👤 USER fetches driver location
     @GetMapping("/{rideId}")
-    public DriverLocation getLocation(@PathVariable Long rideId) {
-        return repo.findById(rideId).orElse(null);
+    public DriverLocation getLocation(@PathVariable String rideId) {
+        return driverLocationService.getLocationByRideId(rideId).orElse(null);
     }
 }

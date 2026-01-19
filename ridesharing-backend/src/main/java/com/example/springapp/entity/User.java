@@ -1,34 +1,35 @@
 package com.example.springapp.entity;
 
 import com.example.springapp.enums.UserRole;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
-import jakarta.persistence.*;
-
-@Entity
-@Table(name = "users")
+@Document(collection = "users")
 public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
-    @Column(nullable = false)
+    @Field
     private String name;
 
-    @Column(nullable = false, unique = true)
+    @Indexed(unique = true)
+    @Field
     private String email;
 
-    @Column(nullable = false)
+    @Field
     private String password;
 
-    @Column(nullable = false, unique = true)
+    @Indexed(unique = true)
+    @Field
     private String phone;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Field
     private UserRole role = UserRole.USER;
 
-    @Column(nullable = false)
+    @Field
     private boolean enabled = true;
 
     public User() {}
@@ -42,9 +43,9 @@ public class User {
         this.enabled = true;
     }
 
-    // Getters and Setters (Or use Lombok)
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    // Getters and Setters
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }

@@ -1,0 +1,94 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< com.example:ridesharing-backend >-------------------
+[INFO] Building ridesharing-backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.4.0:clean (default-clean) @ ridesharing-backend ---
+[INFO] Deleting C:\Users\maste\OneDrive\Documents\Skcet\Projects\RideSharing-fullstack\ridesharing-backend\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ ridesharing-backend ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ ridesharing-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 47 source files with javac [debug parameters release 17] to target\classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/repository/DriverLocationRepository.java:[4,47] package org.springframework.data.jpa.repository does not exist
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/repository/DriverLocationRepository.java:[8,13] cannot find symbol
+  symbol: class JpaRepository
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[6,2] cannot find symbol
+  symbol: class Entity
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[7,2] cannot find symbol
+  symbol: class Table
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[3,1] package jakarta.persistence does not exist
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[10,6] cannot find symbol
+  symbol:   class Id
+  location: class com.example.springapp.entity.DriverLocation
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[11,6] cannot find symbol
+  symbol:   class GeneratedValue
+  location: class com.example.springapp.entity.DriverLocation
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[11,32] cannot find symbol
+  symbol:   variable GenerationType
+  location: class com.example.springapp.entity.DriverLocation
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[14,6] cannot find symbol
+  symbol:   class Column
+  location: class com.example.springapp.entity.DriverLocation
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[17,6] cannot find symbol
+  symbol:   class Column
+  location: class com.example.springapp.entity.DriverLocation
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[20,6] cannot find symbol
+  symbol:   class Column
+  location: class com.example.springapp.entity.DriverLocation
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[23,6] cannot find symbol
+  symbol:   class Column
+  location: class com.example.springapp.entity.DriverLocation
+[INFO] 12 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  6.189 s
+[INFO] Finished at: 2026-01-19T15:02:13+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project ridesharing-backend: Compilation failure: Compilation failure: 
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/repository/DriverLocationRepository.java:[4,47] package org.springframework.data.jpa.repository does not exist
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/repository/DriverLocationRepository.java:[8,13] cannot find symbol
+[ERROR]   symbol: class JpaRepository
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[6,2] cannot find symbol
+[ERROR]   symbol: class Entity
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[7,2] cannot find symbol
+[ERROR]   symbol: class Table
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[3,1] package jakarta.persistence does not exist
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[10,6] cannot find symbol
+[ERROR]   symbol:   class Id
+[ERROR]   location: class com.example.springapp.entity.DriverLocation
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[11,6] cannot find symbol
+[ERROR]   symbol:   class GeneratedValue
+[ERROR]   location: class com.example.springapp.entity.DriverLocation
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[11,32] cannot find symbol
+[ERROR]   symbol:   variable GenerationType
+[ERROR]   location: class com.example.springapp.entity.DriverLocation
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[14,6] cannot find symbol
+[ERROR]   symbol:   class Column
+[ERROR]   location: class com.example.springapp.entity.DriverLocation
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[17,6] cannot find symbol
+[ERROR]   symbol:   class Column
+[ERROR]   location: class com.example.springapp.entity.DriverLocation
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[20,6] cannot find symbol
+[ERROR]   symbol:   class Column
+[ERROR]   location: class com.example.springapp.entity.DriverLocation
+[ERROR] /C:/Users/maste/OneDrive/Documents/Skcet/Projects/RideSharing-fullstack/ridesharing-backend/src/main/java/com/example/springapp/entity/DriverLocation.java:[23,6] cannot find symbol
+[ERROR]   symbol:   class Column
+[ERROR]   location: class com.example.springapp.entity.DriverLocation
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

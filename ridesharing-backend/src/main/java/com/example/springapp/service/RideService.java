@@ -16,15 +16,15 @@ public interface RideService {
     List<RideResponseDto> getAvailableRides();
 
     List<RideResponseDto> getAllRides();
-    
-    RideResponseDto assignDriverByEmail(Long rideId, String driverEmail);
 
-    RideResponseDto acceptRide(Long rideId, String driverEmail);
+    RideResponseDto assignDriverByEmail(String rideId, String driverEmail);
 
-    RideResponseDto declineRide(Long rideId, String driverEmail);
+    RideResponseDto acceptRide(String rideId, String driverEmail);
 
-    RideResponseDto startRide(Long rideId, String driverEmail);
-    
-    RideResponseDto completeRide(Long rideId);
+    RideResponseDto declineRide(String rideId, String driverEmail);
+
+    RideResponseDto startRide(String rideId, String driverEmail);
+
+    RideResponseDto completeRide(String rideId);
 
 }

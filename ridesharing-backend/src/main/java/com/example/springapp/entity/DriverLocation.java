@@ -1,35 +1,35 @@
 package com.example.springapp.entity;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "driver_locations")
+@Document(collection = "driver_locations")
 public class DriverLocation {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
-    @Column(nullable = false)
-    private Long rideId;
+    @Field("ride_id")
+    private String rideId;
 
-    @Column(nullable = false)
+    @Field("latitude")
     private Double latitude;
 
-    @Column(nullable = false)
+    @Field("longitude")
     private Double longitude;
 
-    @Column(nullable = false)
+    @Field("updated_at")
     private LocalDateTime updatedAt;
 
     // ===== GETTERS =====
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public Long getRideId() {
+    public String getRideId() {
         return rideId;
     }
 
@@ -47,11 +47,11 @@ public class DriverLocation {
 
     // ===== SETTERS =====
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
-    public void setRideId(Long rideId) {
+    public void setRideId(String rideId) {
         this.rideId = rideId;
     }
 

@@ -4,7 +4,7 @@ import com.example.springapp.enums.RideStatus;
 
 public class RideResponseDto {
 
-    private Long id;
+    private String id;
 
     private String userEmail;
     private String driverEmail;
@@ -28,8 +28,12 @@ public class RideResponseDto {
 
     // ================= GETTERS =================
 
-    public Long getId() {
+    public String getId() {
         return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     public String getUserEmail() {
@@ -90,9 +94,7 @@ public class RideResponseDto {
 
     // ================= SETTERS =================
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+
 
     public void setUserEmail(String userEmail) {
         this.userEmail = userEmail;

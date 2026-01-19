@@ -1,72 +1,72 @@
 package com.example.springapp.entity;
 
 import com.example.springapp.enums.RideStatus;
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "rides")
+@Document(collection = "rides")
 public class Ride {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
     /* ================= RELATIONS ================= */
 
-    @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @DBRef
+    @Field("user")
     private User user;
 
-    @ManyToOne
-    @JoinColumn(name = "driver_id")
+    @DBRef
+    @Field("driver")
     private Driver driver;
 
     /* ================= LOCATIONS ================= */
 
-    @Column(name = "pickup_location", nullable = false)
+    @Field("pickup_location")
     private String pickupLocation;
 
-    @Column(name = "drop_location", nullable = false)
+    @Field("drop_location")
     private String dropLocation;
 
-    @Column(name = "pickup_address", nullable = false)
+    @Field("pickup_address")
     private String pickupAddress;
 
-    @Column(name = "drop_address", nullable = false)
+    @Field("drop_address")
     private String dropAddress;
 
-    @Column(nullable = false)
+    @Field
     private Double pickupLat;
 
-    @Column(nullable = false)
+    @Field
     private Double pickupLng;
 
-    @Column(nullable = false)
+    @Field
     private Double dropLat;
 
-    @Column(nullable = false)
+    @Field
     private Double dropLng;
 
     /* ================= META ================= */
 
-    @Column(nullable = false)
+    @Field
     private Double distance;
 
-    @Column(nullable = false)
+    @Field
     private Double fare;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Field
     private RideStatus status;
 
     /* ================= DENORMALIZED EMAILS ================= */
 
-    @Column(name = "user_email", nullable = false)
+    @Field("user_email")
     private String userEmail;
 
-    @Column(name = "driver_email")
+    @Field("driver_email")
     private String driverEmail;
 
     /* ================= TIMESTAMPS ================= */
@@ -75,18 +75,18 @@ public class Ride {
     private LocalDateTime startedAt;
     private LocalDateTime completedAt;
 
-    @PrePersist
-    public void onCreate() {
+    public Ride() {
         this.createdAt = LocalDateTime.now();
-        if (this.status == null) {
-            this.status = RideStatus.REQUESTED;
-        }
+        this.status = RideStatus.REQUESTED;
     }
 
     /* ================= GETTERS & SETTERS ================= */
 
-    public Long getId() {
+    public String getId() {
         return id;
+    }
+    public void setId(String id) {
+        this.id = id;
     }
 
     public User getUser() {

@@ -51,6 +51,7 @@ public class DriverServiceImpl implements DriverService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setPhone(request.getPhone());
         user.setRole(UserRole.DRIVER);
+        user.setEnabled(true);
 
         userRepository.save(user);
 
@@ -67,7 +68,7 @@ public class DriverServiceImpl implements DriverService {
     }
 
     @Override
-    public DriverDto getDriverById(Long driverid) {
+    public DriverDto getDriverById(String driverid) {
         return mapToDto(
                 driverRepository.findById(driverid)
                         .orElseThrow(() ->
@@ -92,7 +93,7 @@ public class DriverServiceImpl implements DriverService {
     }
 
     @Override
-    public DriverDto updateAvailability(Long driverId, DriverAvailability availability) {
+    public DriverDto updateAvailability(String driverId, DriverAvailability availability) {
         Driver driver = driverRepository.findById(driverId)
                 .orElseThrow(() ->
                         new RuntimeException("Driver not found with id " + driverId));
@@ -121,10 +122,11 @@ public class DriverServiceImpl implements DriverService {
 
     @Override
     @Transactional
-    public void toggleDriverStatus(Long driverid){
+    public void toggleDriverStatus(String driverid){
         Driver driver = driverRepository.findById(driverid)
             .orElseThrow(() -> new RuntimeException("Driver not found"));
         driver.setEnabled(!driver.isEnabled());
+        driverRepository.save(driver); // Explicit save for MongoDB
     }
 
     private DriverDto mapToDto(Driver driver) {
