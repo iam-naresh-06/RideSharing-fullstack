@@ -1,0 +1,92 @@
+.admin-rides-table-container {
+    padding: 10px;
+}
+
+.dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+}
+
+.dashboard-table th {
+    background: var(--bg-tertiary);
+    padding: 16px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.dashboard-table td {
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.dashboard-table tr:hover {
+    background-color: var(--bg-tertiary);
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-transform: uppercase;
+}
+
+.status-requested {
+    background-color: var(--bg-info);
+    color: var(--color-info);
+}
+
+.status-accepted {
+    background-color: var(--bg-warning);
+    color: var(--color-warning);
+}
+
+.status-ongoing {
+    background-color: var(--bg-info);
+    color: var(--color-info);
+}
+
+.status-completed {
+    background-color: var(--bg-success);
+    color: var(--color-success);
+}
+
+.status-cancelled {
+    background-color: var(--bg-danger);
+    color: var(--color-danger);
+}
+
+.price-text {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-email {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.user-id {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}

@@ -12,13 +12,13 @@
   align-items: center;
   justify-content: space-between;
 
-  background: rgba(15, 23, 42, 0.92); /* slate-900 glass */
+  background: var(--bg-secondary);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 
-  color: #ffffff;
+  color: var(--text-primary);
   z-index: 100;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-sm);
 }
 
 /* ===== LEFT SECTION ===== */
@@ -36,7 +36,7 @@
 
 .user-topbar .left span {
   font-size: 12px;
-  color: #94a3b8; /* slate-400 */
+  color: var(--text-secondary);
 }
 
 /* ===== RIGHT SECTION ===== */
@@ -55,13 +55,13 @@
   cursor: pointer;
 
   font-size: 13px;
-  color: #e5e7eb;
+  color: var(--text-primary);
 
   transition: background 0.2s ease;
 }
 
 .profile:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--bg-tertiary);
 }
 
 /* ===== DROPDOWN ===== */
@@ -72,11 +72,12 @@
 
   min-width: 160px;
 
-  background: #ffffff;
-  color: #111827;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
 
   border-radius: 10px;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-md);
 
   overflow: hidden;
   animation: dropdownFade 0.18s ease;
@@ -100,7 +101,7 @@
 }
 
 .dropdown button:hover {
-  background: #f1f5f9; /* slate-100 */
+  background: var(--bg-tertiary);
 }
 
 /* ===== ANIMATION ===== */
@@ -109,6 +110,7 @@
     opacity: 0;
     transform: translateY(-4px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);

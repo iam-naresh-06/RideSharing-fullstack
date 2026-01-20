@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getAllDrivers, toggleDriverStatus } from "../../api/adminApi";
-import ConfirmModal from "../../components/ConfirmModal";
+import { FiUserCheck, FiUserX } from "react-icons/fi";
+import ConfirmActionModal from "../../components/ConfirmActionModal";
 import Toast from "../../components/Toast";
 import "./css/AdminDrivers.css";
 
@@ -73,9 +74,8 @@ export default function AdminDrivers() {
       await toggleDriverStatus(confirmDriver.id);
       setToast({
         type: "success",
-        message: `Driver ${
-          confirmDriver.enabled ? "disabled" : "enabled"
-        } successfully`,
+        message: `Driver ${confirmDriver.enabled ? "disabled" : "enabled"
+          } successfully`,
       });
       await loadDrivers();
     } catch {
@@ -144,8 +144,9 @@ export default function AdminDrivers() {
                   className={d.enabled ? "disable-btn" : "enable-btn"}
                   disabled={loading}
                   onClick={() => setConfirmDriver(d)}
+                  title={d.enabled ? "Disable Driver" : "Enable Driver"}
                 >
-                  {d.enabled ? "Disable" : "Enable"}
+                  {d.enabled ? <FiUserX size={18} /> : <FiUserCheck size={18} />}
                 </button>
               </td>
             </tr>
@@ -167,15 +168,15 @@ export default function AdminDrivers() {
       )}
 
       {/* CONFIRM MODAL */}
-      <ConfirmModal
-        open={!!confirmDriver}
-        title="Confirm Action"
-        message={`Are you sure you want to ${
-          confirmDriver?.enabled ? "disable" : "enable"
-        } this driver?`}
-        confirmText={confirmDriver?.enabled ? "Disable" : "Enable"}
+      <ConfirmActionModal
+        isOpen={!!confirmDriver}
+        onClose={() => setConfirmDriver(null)}
         onConfirm={confirmToggle}
-        onCancel={() => setConfirmDriver(null)}
+        title="Confirm Action"
+        message={`Are you sure you want to ${confirmDriver?.enabled ? "disable" : "enable"
+          } this driver?`}
+        confirmText={confirmDriver?.enabled ? "Disable" : "Enable"}
+        confirmColor={confirmDriver?.enabled ? "bg-red-500" : "bg-emerald-500"}
       />
 
       {/* TOAST */}

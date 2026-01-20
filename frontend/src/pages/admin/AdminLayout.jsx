@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../../auth/AuthContext";
+import ConfirmLogoutModal from "../../components/ConfirmLogoutModal";
 import {
   MdDashboard,
   MdPeople,
@@ -14,9 +15,11 @@ import "./css/adminLayout.css";
 export default function AdminLayout() {
   const { auth, logout } = useAuth();
   const navigate = useNavigate();
-  const [collapsed, setCollapsed] = useState(false);
 
-  const handleLogout = async () => {
+  const [collapsed, setCollapsed] = useState(false);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
+
+  const handleConfirmLogout = async () => {
     await logout();
     navigate("/login", { replace: true });
   };
@@ -42,7 +45,7 @@ export default function AdminLayout() {
       <div className="admin-main">
         <header className="admin-header">
           <span>{auth?.email}</span>
-          <button onClick={handleLogout} className="logout-btn">
+          <button onClick={() => setLogoutModalOpen(true)} className="logout-btn">
             <MdLogout /> Logout
           </button>
         </header>
@@ -51,6 +54,12 @@ export default function AdminLayout() {
           <Outlet />
         </main>
       </div>
+
+      <ConfirmLogoutModal
+        isOpen={logoutModalOpen}
+        onClose={() => setLogoutModalOpen(false)}
+        onConfirm={handleConfirmLogout}
+      />
     </div>
   );
 }

@@ -3,7 +3,8 @@ import { FiLogOut, FiChevronDown, FiTruck, FiSettings } from "react-icons/fi";
 import { useAuth } from "../../auth/AuthContext";
 import { getDriverProfile, updateDriverProfile } from "../../api/driverApi";
 import ProfileModal from "../../components/ProfileModal";
-// import ConfirmModal from "../../components/ConfirmModal";/
+import ConfirmLogoutModal from "../../components/ConfirmLogoutModal";
+import ThemeToggle from "../../components/ThemeToggle";
 import "./css/driverTopBar.css";
 
 export default function DriverTopBar() {
@@ -11,6 +12,7 @@ export default function DriverTopBar() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [profile, setProfile] = useState(null);
 
   useEffect(() => {
@@ -42,6 +44,12 @@ export default function DriverTopBar() {
         </div>
 
         <div className="driver-right">
+          {/* Theme Toggle */}
+          <div className="mr-2">
+            <ThemeToggle />
+          </div>
+
+          {/* Profile Dropdown */}
           <div
             className="driver-profile"
             onClick={() => setMenuOpen((p) => !p)}
@@ -59,7 +67,10 @@ export default function DriverTopBar() {
               }}>
                 <FiSettings /> Profile
               </button>
-              <button onClick={logout}>
+              <button onClick={() => {
+                setMenuOpen(false);
+                setLogoutModalOpen(true);
+              }}>
                 <FiLogOut /> Logout
               </button>
             </div>
@@ -73,6 +84,12 @@ export default function DriverTopBar() {
         user={profile}
         onSave={handleUpdateProfile}
         role="DRIVER"
+      />
+
+      <ConfirmLogoutModal
+        isOpen={logoutModalOpen}
+        onClose={() => setLogoutModalOpen(false)}
+        onConfirm={logout}
       />
     </>
   );

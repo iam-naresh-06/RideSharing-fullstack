@@ -1,5 +1,5 @@
 import { MapContainer, TileLayer, Marker, Polyline, useMap } from "react-leaflet";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./css/driverMap.css";
@@ -33,7 +33,7 @@ export default function DriverMap({
   route,
   followDriver = true,
 }) {
-  const lastPos = useRef(null);
+
 
   return (
     <MapContainer

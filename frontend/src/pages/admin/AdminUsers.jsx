@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getAllUsers, toggleUserStatus } from "../../api/adminApi";
-import ConfirmModal from "../../components/ConfirmModal";
+import { FiUserCheck, FiUserX } from "react-icons/fi";
+import ConfirmActionModal from "../../components/ConfirmActionModal";
 import Toast from "../../components/Toast";
 import "./css/AdminUsers.css";
 
@@ -10,9 +11,9 @@ export default function AdminUsers() {
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
+  const [toast, setToast] = useState(null);
 
   const [confirmUser, setConfirmUser] = useState(null);
-  const [toast, setToast] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const [page, setPage] = useState(1);
@@ -73,9 +74,8 @@ export default function AdminUsers() {
       await toggleUserStatus(confirmUser.id);
       setToast({
         type: "success",
-        message: `User ${
-          confirmUser.enabled ? "disabled" : "enabled"
-        } successfully`,
+        message: `User ${confirmUser.enabled ? "disabled" : "enabled"
+          } successfully`,
       });
       await loadUsers();
     } catch {
@@ -143,8 +143,9 @@ export default function AdminUsers() {
                   className={u.enabled ? "disable-btn" : "enable-btn"}
                   disabled={loading}
                   onClick={() => setConfirmUser(u)}
+                  title={u.enabled ? "Disable User" : "Enable User"}
                 >
-                  {u.enabled ? "Disable" : "Enable"}
+                  {u.enabled ? <FiUserX size={18} /> : <FiUserCheck size={18} />}
                 </button>
               </td>
             </tr>
@@ -169,15 +170,15 @@ export default function AdminUsers() {
       )}
 
       {/* CONFIRM MODAL */}
-      <ConfirmModal
-        open={!!confirmUser}
-        title="Confirm Action"
-        message={`Are you sure you want to ${
-          confirmUser?.enabled ? "disable" : "enable"
-        } this user?`}
-        confirmText={confirmUser?.enabled ? "Disable" : "Enable"}
+      <ConfirmActionModal
+        isOpen={!!confirmUser}
+        onClose={() => setConfirmUser(null)}
         onConfirm={confirmToggle}
-        onCancel={() => setConfirmUser(null)}
+        title="Confirm Action"
+        message={`Are you sure you want to ${confirmUser?.enabled ? "disable" : "enable"
+          } this user?`}
+        confirmText={confirmUser?.enabled ? "Disable" : "Enable"}
+        confirmColor={confirmUser?.enabled ? "bg-red-500" : "bg-emerald-500"}
       />
 
       {/* TOAST */}

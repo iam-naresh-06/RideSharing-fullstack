@@ -1,7 +1,8 @@
 .driver-topbar {
   height: 56px;
-  background: #020617; /* slate-950 */
-  color: #ffffff;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -18,7 +19,7 @@
 
 .driver-left span {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--text-secondary);
 }
 
 .driver-right {
@@ -44,10 +45,11 @@
   position: absolute;
   right: 0;
   top: 120%;
-  background: #ffffff;
-  color: #020617;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
   border-radius: 10px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-md);
   overflow: hidden;
   min-width: 140px;
 }
@@ -65,5 +67,5 @@
 }
 
 .driver-dropdown button:hover {
-  background: #f1f5f9;
+  background: var(--bg-tertiary);
 }

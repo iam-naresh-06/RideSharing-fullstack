@@ -22,14 +22,16 @@ table {
   border-collapse: collapse;
 }
 
-th, td {
-  border: 1px solid #e5e7eb;
+th,
+td {
+  border: 1px solid var(--border-color);
   padding: 8px;
   text-align: left;
 }
 
 th {
-  background: #f1f5f9;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
 }
 
 .empty {
@@ -38,31 +40,55 @@ th {
 }
 
 .active {
-  color: #16a34a;
+  color: var(--color-success);
+  background-color: var(--bg-success);
+  padding: 4px 12px;
+  border-radius: 9999px;
   font-weight: 600;
+  font-size: 0.75rem;
+  display: inline-block;
+  letter-spacing: 0.05em;
 }
 
 .disabled {
-  color: #dc2626;
+  color: var(--color-danger);
+  background-color: var(--bg-danger);
+  padding: 4px 12px;
+  border-radius: 9999px;
   font-weight: 600;
+  font-size: 0.75rem;
+  display: inline-block;
+  letter-spacing: 0.05em;
 }
 
 .enable-btn {
   background: #16a34a;
   color: white;
   border: none;
-  padding: 6px 12px;
-  border-radius: 4px;
+  padding: 8px;
+  border-radius: 50%;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  width: 32px;
+  height: 32px;
 }
 
 .disable-btn {
   background: #dc2626;
   color: white;
   border: none;
-  padding: 6px 12px;
-  border-radius: 4px;
+  padding: 8px;
+  border-radius: 50%;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  width: 32px;
+  height: 32px;
 }
 
 .enable-btn:hover {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { getUserRides } from "../api/userApi";
 import { getDriverRides } from "../api/driverApi";
 import { getWalletBalance, addMoney } from "../api/walletApi";
@@ -22,14 +22,7 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
     }, [user]);
 
     // Load Tab Data
-    useEffect(() => {
-        if (isOpen) {
-            if (activeTab === "history") loadHistory();
-            if (activeTab === "wallet") loadWallet();
-        }
-    }, [isOpen, activeTab]);
-
-    const loadHistory = async () => {
+    const loadHistory = useCallback(async () => {
         try {
             const data = role === "DRIVER" ? await getDriverRides() : await getUserRides();
             // Sort by latest
@@ -37,16 +30,24 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
         } catch (error) {
             console.error("Failed to load history", error);
         }
-    };
+    }, [role]);
 
-    const loadWallet = async () => {
+    const loadWallet = useCallback(async () => {
         try {
             const data = await getWalletBalance();
             setWallet(data);
         } catch (error) {
             console.error("Failed to load wallet", error);
         }
-    };
+    }, []);
+
+    // Load Tab Data
+    useEffect(() => {
+        if (isOpen) {
+            if (activeTab === "history") loadHistory();
+            if (activeTab === "wallet") loadWallet();
+        }
+    }, [isOpen, activeTab, loadHistory, loadWallet]);
 
     const handleAddMoney = async (amount) => {
         try {
@@ -98,8 +99,8 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
                     <h3 className="mt-3 mb-1 text-xl text-slate-800 font-bold">{formData.name}</h3>
 
                     <span className={`text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wide mt-1 ${role === 'DRIVER'
-                            ? 'bg-emerald-50 text-emerald-600'
-                            : 'bg-slate-100 text-slate-500'
+                        ? 'bg-emerald-50 text-emerald-600'
+                        : 'bg-slate-100 text-slate-500'
                         }`}>
                         {role}
                     </span>
@@ -108,8 +109,8 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
                 <div className="flex mb-5 bg-slate-100 p-1 rounded-xl shrink-0">
                     <button
                         className={`flex-1 p-2 border-none rounded-lg text-sm font-semibold cursor-pointer transition-all ${activeTab === 'profile'
-                                ? 'bg-white text-slate-900 shadow-sm'
-                                : 'bg-transparent text-slate-500 hover:text-slate-700'
+                            ? 'bg-white text-slate-900 shadow-sm'
+                            : 'bg-transparent text-slate-500 hover:text-slate-700'
                             }`}
                         onClick={() => setActiveTab('profile')}
                     >
@@ -117,8 +118,8 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
                     </button>
                     <button
                         className={`flex-1 p-2 border-none rounded-lg text-sm font-semibold cursor-pointer transition-all ${activeTab === 'history'
-                                ? 'bg-white text-slate-900 shadow-sm'
-                                : 'bg-transparent text-slate-500 hover:text-slate-700'
+                            ? 'bg-white text-slate-900 shadow-sm'
+                            : 'bg-transparent text-slate-500 hover:text-slate-700'
                             }`}
                         onClick={() => setActiveTab('history')}
                     >
@@ -126,8 +127,8 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
                     </button>
                     <button
                         className={`flex-1 p-2 border-none rounded-lg text-sm font-semibold cursor-pointer transition-all ${activeTab === 'wallet'
-                                ? 'bg-white text-slate-900 shadow-sm'
-                                : 'bg-transparent text-slate-500 hover:text-slate-700'
+                            ? 'bg-white text-slate-900 shadow-sm'
+                            : 'bg-transparent text-slate-500 hover:text-slate-700'
                             }`}
                         onClick={() => setActiveTab('wallet')}
                     >
@@ -198,10 +199,10 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
                                     <div
                                         key={ride.id}
                                         className={`bg-slate-50 p-4 rounded-xl border-l-4 flex justify-between items-center ${ride.status === 'COMPLETED' ? 'border-l-emerald-500' :
-                                                ride.status === 'CANCELLED' ? 'border-l-red-500' :
-                                                    ride.status === 'STARTED' ? 'border-l-blue-500' :
-                                                        ride.status === 'ACCEPTED' ? 'border-l-amber-500' :
-                                                            'border-l-slate-400'
+                                            ride.status === 'CANCELLED' ? 'border-l-red-500' :
+                                                ride.status === 'STARTED' ? 'border-l-blue-500' :
+                                                    ride.status === 'ACCEPTED' ? 'border-l-amber-500' :
+                                                        'border-l-slate-400'
                                             }`}
                                     >
                                         <div className="flex flex-col gap-1">

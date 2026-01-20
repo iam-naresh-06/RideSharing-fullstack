@@ -1,0 +1,136 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* ================= LIGHT THEME (Default) ================= */
+  --bg-primary: #f8fafc;
+  /* Slate 50 */
+  --bg-secondary: #ffffff;
+  /* White */
+  --bg-tertiary: #f1f5f9;
+  /* Slate 100 */
+
+  --text-primary: #0f172a;
+  /* Slate 900 */
+  --text-secondary: #64748b;
+  /* Slate 500 */
+  --text-tertiary: #94a3b8;
+  /* Slate 400 */
+
+  --border-color: #e2e8f0;
+  /* Slate 200 */
+  --divider-color: #f1f5f9;
+  /* Slate 100 */
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+
+  /* Status Colors (Same for both usually, can tweak if needed) */
+  --color-success: #16a34a;
+  --bg-success: #dcfce7;
+
+  --color-danger: #dc2626;
+  --bg-danger: #fee2e2;
+
+  --color-warning: #d97706;
+  --bg-warning: #fef3c7;
+
+  --color-info: #0284c7;
+  --bg-info: #e0f2fe;
+}
+
+.dark-mode {
+  /* ================= DARK THEME ================= */
+  --bg-primary: #0f172a;
+  /* Slate 900 */
+  --bg-secondary: #1e293b;
+  /* Slate 800 */
+  --bg-tertiary: #334155;
+  /* Slate 700 */
+
+  --text-primary: #f1f5f9;
+  /* Slate 100 */
+  --text-secondary: #94a3b8;
+  /* Slate 400 */
+  --text-tertiary: #64748b;
+  /* Slate 500 */
+
+  --border-color: #334155;
+  /* Slate 700 */
+  --divider-color: #1e293b;
+  /* Slate 800 */
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3);
+
+  /* Adjusted Status Colors for Dark Mode readability */
+  --color-success: #4ade80;
+  /* Green 400 */
+  --bg-success: #14532d;
+  /* Green 900 */
+
+  --color-danger: #f87171;
+  /* Red 400 */
+  --bg-danger: #7f1d1d;
+  /* Red 900 */
+
+  --color-warning: #fbbf24;
+  /* Amber 400 */
+  --bg-warning: #78350f;
+  /* Amber 900 */
+
+  --color-info: #38bdf8;
+  /* Sky 400 */
+  --bg-info: #0c4a6e;
+  /* Sky 900 */
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Roboto", "Oxygen", "Ubuntu", "Cantarell",
+    "Fira Sans", "Droid Sans", "Helvetica Neue",
+    sans-serif;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco,
+    Consolas, "Courier New", monospace;
+}
+
+.input {
+  @apply w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500;
+}
+
+.error {
+  @apply text-sm text-red-600;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.4s ease-out;
+}
