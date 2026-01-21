@@ -40,7 +40,14 @@ export default function DriverTopBar() {
       <header className="driver-topbar">
         <div className="driver-left">
           <h3>Driver Dashboard</h3>
-          <span>Online • {profile?.name}</span>
+          <div className="flex items-center gap-2 text-sm text-slate-600">
+            <span>Online • {profile?.name}</span>
+            {profile?.averageRating && (
+              <span className="flex items-center gap-1 font-semibold text-amber-500">
+                ⭐ {profile.averageRating.toFixed(1)}
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="driver-right">

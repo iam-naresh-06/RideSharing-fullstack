@@ -1,0 +1,41 @@
+.skeleton-loader {
+    background-color: #e2e8f0;
+    /* slate-200 */
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.dark .skeleton-loader {
+    background-color: #334155;
+    /* slate-700 */
+}
+
+/* Shimmer Animation */
+.skeleton-loader::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.4) 50%,
+            transparent 100%);
+    transform: translateX(-100%);
+    animation: shimmer 1.5s infinite;
+}
+
+.dark .skeleton-loader::after {
+    background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.05) 50%,
+            transparent 100%);
+}
+
+@keyframes shimmer {
+    100% {
+        transform: translateX(100%);
+    }
+}

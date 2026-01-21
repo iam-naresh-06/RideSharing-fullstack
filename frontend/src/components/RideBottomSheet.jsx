@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect } from "react";
 import { calculateFare } from "../utils/fareUtils";
 import { FiCreditCard } from "react-icons/fi";
+import "./css/rideBottomSheet.css";
 
 export default function RideBottomSheet({
   pickupAddress,
@@ -10,58 +11,103 @@ export default function RideBottomSheet({
   submitting,
   onRequestRide,
   vehicleType,
-  setVehicleType
+  setVehicleType,
+  onOpen,
+  onClose,
+  onDragStart,
+  onDragEnd
 }) {
   const [sheetY, setSheetY] = useState(0); // Y translation
   const [isDragging, setIsDragging] = useState(false);
   const startY = useRef(0);
   const currentY = useRef(0);
   const sheetRef = useRef(null);
+  const [sheetHeight, setSheetHeight] = useState(window.innerHeight * 0.5); // Default estimate
+
+  // Measure sheet height on mount/update
+  useEffect(() => {
+    if (sheetRef.current) {
+      setSheetHeight(sheetRef.current.offsetHeight);
+    }
+  }, [routeInfo, vehicleType]); // Re-measure when content changes
+
   const [priority, setPriority] = useState(false);
   const [promoCode, setPromoCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("WALLET");
-  const [currentState, setCurrentState] = useState("collapsed"); // collapsed, expanded
+  const [currentState, setCurrentState] = useState("expanded"); // collapsed, expanded
 
   // Drag Logic
   const onTouchStart = (e) => {
     startY.current = e.touches[0].clientY;
     currentY.current = sheetY; // Start from current transform
     setIsDragging(true);
+    if (onDragStart) onDragStart();
   };
 
   const onTouchMove = (e) => {
     if (!isDragging) return;
     const delta = e.touches[0].clientY - startY.current;
-    const newY = Math.max(0, currentY.current + delta); // Prevent dragging too far up
+
+    // Calculate potential new Y
+    // 0 is fully expanded (top)
+    // Positive value moves down
+    const newY = Math.max(0, currentY.current + delta);
     setSheetY(newY);
   };
 
   const onTouchEnd = (e) => {
     setIsDragging(false);
-    const delta = e.changedTouches[0].clientY - startY.current;
+    if (onDragEnd) onDragEnd(); // Notify parent
 
-    if (delta < -50) {
-      // Dragged Up -> Expand
-      setSheetY(0);
+    const delta = e.changedTouches[0].clientY - startY.current;
+    const threshold = 50;
+
+    // Defined Snap Points
+    const EXPANDED_Y = 0;
+    const COLLAPSED_Y = sheetHeight - 120; // Keep ~120px visible (Header + Route Preview)
+
+    if (Math.abs(delta) < 5) return; // Ignore taps
+
+    // Helper to set state and notify parent
+    const expand = () => {
+      setSheetY(EXPANDED_Y);
       setCurrentState("expanded");
-    } else if (delta > 50) {
-      // Dragged Down -> Collapse
-      setSheetY(400); // Collapse down
+      if (onOpen) onOpen();
+    };
+
+    const collapse = () => {
+      setSheetY(COLLAPSED_Y);
       setCurrentState("collapsed");
+      if (onClose) onClose();
+    };
+
+    if (delta < -threshold) {
+      expand();
+    } else if (delta > threshold) {
+      collapse();
     } else {
-      // Snap back to nearest
-      if (currentState === "expanded") setSheetY(0);
-      else setSheetY(400);
+      // Snap to nearest
+      const distToExpanded = Math.abs(sheetY - EXPANDED_Y);
+      const distToCollapsed = Math.abs(sheetY - COLLAPSED_Y);
+
+      if (distToExpanded < distToCollapsed) {
+        expand();
+      } else {
+        collapse();
+      }
     }
   };
 
-  // Reset on route load to "peeking"
+  // Reset on route load to "expanded"
   useEffect(() => {
     if (routeInfo) {
       setSheetY(0); // Show full
       setCurrentState("expanded");
+      if (onOpen) onOpen();
     } else {
-      setSheetY(400); // Hide/Peek
+      // Initial state without route (e.g. just waiting)
+      // Maybe collapsed?
+      setSheetY(0);
     }
   }, [routeInfo]);
 
@@ -75,117 +121,123 @@ export default function RideBottomSheet({
   return (
     <div
       ref={sheetRef}
-      className={`fixed bottom-0 left-0 w-full h-[90vh] bg-white rounded-t-3xl shadow-[0_-8px_32px_rgba(0,0,0,0.15)] z-[1001] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] sm:bottom-6 sm:left-6 sm:w-[400px] sm:h-auto sm:max-h-[85vh] sm:rounded-3xl sm:transform-none sm:opacity-100`}
+      className="ride-bottom-sheet"
       style={{
         transform: window.innerWidth < 640 ? `translateY(${sheetY}px)` : 'none',
         transition: isDragging ? 'none' : undefined
       }}
     >
+      {/* HANDLE BAR */}
       <div
-        className="w-full py-3 flex justify-center items-center cursor-grab shrink-0"
+        className="sheet-handle-bar"
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
       >
-        <div className="w-12 h-1.5 bg-slate-200 rounded-full" />
+        <div className="sheet-handle" />
       </div>
 
-      <div className="px-6 pb-8 overflow-y-auto flex-1 flex flex-col gap-5">
-        <h3 className="m-0 text-xl text-slate-800 font-bold">Ride Details</h3>
+      <div className="sheet-content">
+        <h3 className="sheet-title">Ride Details</h3>
 
-        <div className="bg-slate-50 p-4 rounded-2xl flex flex-col gap-3">
-          <div className="flex items-start gap-3">
-            <div className="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 bg-blue-500" />
-            <div className="flex flex-col">
-              <span className="text-xs text-slate-500 font-semibold uppercase">Pickup</span>
-              <span className="text-[0.95rem] text-slate-800 font-medium">{pickupAddress || "Select Pickup..."}</span>
+        {/* ROUTE VISUALIZATION */}
+        <div className="route-card">
+          {/* Dashed line connecting dots */}
+          <div className="route-line" />
+
+          {/* PICKUP */}
+          <div className="route-point">
+            <div className="dot-pickup" />
+            <div className="address-info">
+              <span className="label-xs">Pickup</span>
+              <span className="address-text">{pickupAddress || "Select Pickup..."}</span>
             </div>
           </div>
-          <div className="flex items-start gap-3">
-            <div className="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 bg-red-500" />
-            <div className="flex flex-col">
-              <span className="text-xs text-slate-500 font-semibold uppercase">Drop-off</span>
-              <span className="text-[0.95rem] text-slate-800 font-medium">{dropAddress || "Select Destination..."}</span>
+
+          {/* DROP */}
+          <div className="route-point">
+            <div className="dot-drop" />
+            <div className="address-info">
+              <span className="label-xs">Drop-off</span>
+              <span className="address-text">{dropAddress || "Select Destination..."}</span>
             </div>
           </div>
         </div>
 
         {routeInfo && (
           <>
-            <span className="text-sm font-semibold text-slate-600 mb-2 block">Choose Vehicle</span>
-            <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide">
-              {["BIKE", "AUTO", "CAR"].map((type) => (
-                <div
-                  key={type}
-                  className={`flex-none w-[110px] min-w-[110px] border-2 rounded-2xl p-3 flex flex-col items-center justify-center cursor-pointer transition-all duration-200 bg-white text-slate-900 ${vehicleType === type
-                      ? 'border-blue-500 bg-blue-50 shadow-[0_4px_12px_rgba(59,130,246,0.15)]'
-                      : 'border-slate-100 hover:border-slate-300 hover:bg-slate-50'
-                    }`}
-                  onClick={() => setVehicleType(type)}
-                >
-                  <div className="text-3xl mb-1 block leading-none">
-                    {type === "BIKE" && "🛵"}
-                    {type === "AUTO" && "🛺"}
-                    {type === "CAR" && "🚗"}
+            {/* VEHICLE SELECTION */}
+            <div>
+              <span className="section-label">Choose Vehicle</span>
+              <div className="vehicle-list">
+                {["BIKE", "AUTO", "CAR"].map((type) => (
+                  <div
+                    key={type}
+                    className={`vehicle-card ${vehicleType === type ? 'selected' : ''}`}
+                    onClick={() => setVehicleType(type)}
+                  >
+                    <div className="vehicle-icon">
+                      {type === "BIKE" && "🛵"}
+                      {type === "AUTO" && "🛺"}
+                      {type === "CAR" && "🚗"}
+                    </div>
+                    <span className="vehicle-name">{type}</span>
+                    <span className="vehicle-price">
+                      ₹{calculateFare(routeInfo.distanceKm, type)}
+                    </span>
                   </div>
-                  <span className={`text-[0.85rem] font-semibold ${vehicleType === type ? 'text-blue-500' : 'text-slate-500'}`}>
-                    {type}
-                  </span>
-                  <span className="text-[1.1rem] font-bold text-slate-900">
-                    ₹{calculateFare(routeInfo.distanceKm, type)}
-                  </span>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
 
-            <span className="text-sm font-semibold text-slate-600 mb-2 block">Ride Options</span>
-            <div className="flex gap-3">
-              <button
-                className={`flex-1 p-3 border rounded-xl font-medium cursor-pointer transition-all duration-200 text-sm ${!priority
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'
-                  }`}
-                onClick={() => setPriority(false)}
-              >
-                Standard
-              </button>
-              <button
-                className={`flex-1 p-3 border rounded-xl font-medium cursor-pointer transition-all duration-200 text-sm ${priority
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'
-                  }`}
-                onClick={() => setPriority(true)}
-              >
-                ⚡ Priority (+20%)
-              </button>
+            {/* RIDE OPTIONS */}
+            <div>
+              <span className="section-label">Ride Options</span>
+              <div className="options-row">
+                <button
+                  className={`option-btn ${!priority ? 'active' : ''}`}
+                  onClick={() => setPriority(false)}
+                >
+                  Standard
+                </button>
+                <button
+                  className={`option-btn ${priority ? 'active' : ''}`}
+                  onClick={() => setPriority(true)}
+                >
+                  ⚡ Priority (+20%)
+                </button>
+              </div>
             </div>
 
-            <div className="flex gap-2">
+            {/* PROMO CODE */}
+            <div className="input-row">
               <input
                 type="text"
-                className="flex-1 p-3 border border-slate-200 rounded-xl text-[0.95rem] outline-none focus:border-blue-500 transition-colors"
+                className="sheet-input"
                 placeholder="Promo Code"
                 value={promoCode}
                 onChange={(e) => setPromoCode(e.target.value)}
               />
-              <button className="px-4 bg-slate-100 border-none rounded-xl font-semibold text-slate-600 cursor-pointer hover:bg-slate-200 transition-colors">
+              <button className="apply-btn">
                 Apply
               </button>
             </div>
 
+            {/* PAYMENT METHOD */}
             <div
-              className="flex items-center justify-between p-3 px-4 bg-slate-50 rounded-xl cursor-pointer hover:bg-slate-100 transition-colors"
+              className="payment-toggle"
               onClick={() => setPaymentMethod(p => p === 'WALLET' ? 'CASH' : 'WALLET')}
             >
-              <div className="flex items-center gap-2.5 text-slate-800 font-semibold">
-                <FiCreditCard size={20} className="text-slate-500" />
+              <div className="payment-info">
+                <FiCreditCard size={20} style={{ color: "var(--text-secondary)" }} />
                 <span>{paymentMethod === 'WALLET' ? 'Wallet' : 'Cash Payment'}</span>
               </div>
-              <span className="text-xs font-bold text-blue-500 uppercase tracking-wide">Change</span>
+              <span className="change-link">Change</span>
             </div>
 
+            {/* CONFIRM BUTTON */}
             <button
-              className="w-full p-4 border-none bg-slate-900 text-white text-[1.1rem] font-semibold rounded-2xl cursor-pointer shadow-[0_4px_12px_rgba(15,23,42,0.2)] transition-transform active:scale-[0.98] disabled:bg-slate-300 disabled:cursor-not-allowed disabled:shadow-none"
+              className="confirm-btn"
               disabled={submitting}
               onClick={() => onRequestRide({ ...routeInfo, fare: getFinalFare(), vehicleType })}
             >

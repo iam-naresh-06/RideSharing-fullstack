@@ -35,6 +35,21 @@ public class Driver {
     @Field
     private DriverAvailability availability = DriverAvailability.UNAVAILABLE;
 
+    @Field
+    private double latitude;
+    @Field
+    private double longitude;
+
+    // Rating fields
+    @Field
+    private Double averageRating = 0.0;
+
+    @Field
+    private Integer totalRatings = 0;
+
+    @Field
+    private Double totalRatingScore = 0.0;
+
     public Driver() {}
 
     // Getters and Setters
@@ -59,11 +74,6 @@ public class Driver {
     public DriverAvailability getAvailability() { return availability; }
     public void setAvailability(DriverAvailability availability) { this.availability = availability; }
 
-    @Field
-    private double latitude;
-    @Field
-    private double longitude;
-
     public boolean isEnabled() {return enabled;}
     public void setEnabled(boolean enabled) {this.enabled = enabled;}
 
@@ -71,4 +81,13 @@ public class Driver {
     public void setLatitude(double latitude) { this.latitude = latitude; }
     public double getLongitude() { return longitude; }
     public void setLongitude(double longitude) { this.longitude = longitude; }
+
+    public Double getAverageRating() { return averageRating; }
+    public void setAverageRating(Double averageRating) { this.averageRating = averageRating; }
+
+    public Integer getTotalRatings() { return totalRatings; }
+    public void setTotalRatings(Integer totalRatings) { this.totalRatings = totalRatings; }
+
+    public Double getTotalRatingScore() { return totalRatingScore; }
+    public void setTotalRatingScore(Double totalRatingScore) { this.totalRatingScore = totalRatingScore; }
 }

@@ -1,0 +1,48 @@
+package com.example.springapp.service.impl;
+
+import com.example.springapp.entity.SavedPlace;
+import com.example.springapp.entity.User;
+import com.example.springapp.repository.SavedPlaceRepository;
+import com.example.springapp.repository.UserRepository;
+import com.example.springapp.service.SavedPlaceService;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class SavedPlaceServiceImpl implements SavedPlaceService {
+
+    private final SavedPlaceRepository savedPlaceRepository;
+    private final UserRepository userRepository;
+
+    public SavedPlaceServiceImpl(SavedPlaceRepository savedPlaceRepository, UserRepository userRepository) {
+        this.savedPlaceRepository = savedPlaceRepository;
+        this.userRepository = userRepository;
+    }
+
+    @Override
+    public List<SavedPlace> getMyPlaces(String email) {
+        Optional<User> user = userRepository.findByEmail(email);
+        if (user.isEmpty()) {
+            throw new RuntimeException("User not found");
+        }
+        return savedPlaceRepository.findByUserId(user.get().getId());
+    }
+
+    @Override
+    public SavedPlace addPlace(String email, SavedPlace place) {
+        Optional<User> user = userRepository.findByEmail(email);
+        if (user.isEmpty()) {
+            throw new RuntimeException("User not found");
+        }
+        // Force set userId from authenticated user
+        place.setUserId(user.get().getId());
+        return savedPlaceRepository.save(place);
+    }
+
+    @Override
+    public void deletePlace(String id) {
+        savedPlaceRepository.deleteById(id);
+    }
+}

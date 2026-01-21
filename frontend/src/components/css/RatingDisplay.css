@@ -1,0 +1,61 @@
+.rating-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rating-display.small {
+    gap: 6px;
+}
+
+.rating-display.large {
+    gap: 10px;
+}
+
+.rating-text {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    font-size: 14px;
+    color: #374151;
+}
+
+.dark .rating-text {
+    color: #d1d5db;
+}
+
+.rating-display.small .rating-text {
+    font-size: 12px;
+}
+
+.rating-display.large .rating-text {
+    font-size: 16px;
+}
+
+.rating-value {
+    font-weight: 600;
+    color: #111827;
+}
+
+.dark .rating-value {
+    color: #f3f4f6;
+}
+
+.rating-count {
+    font-size: 0.9em;
+    color: #6b7280;
+}
+
+.dark .rating-count {
+    color: #9ca3af;
+}
+
+.no-rating {
+    font-size: 0.9em;
+    color: #9ca3af;
+    font-style: italic;
+}
+
+.dark .no-rating {
+    color: #6b7280;
+}

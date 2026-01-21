@@ -6,8 +6,16 @@ public class RideResponseDto {
 
     private String id;
 
+    private String userName;
+    private String userPhone;
+    private Double userRating;
+
     private String userEmail;
     private String driverEmail;
+
+    private String driverName;
+    private String driverPhone;
+    private String vehicleNumber;
 
     private Double pickupLat;
     private Double pickupLng;
@@ -36,6 +44,15 @@ public class RideResponseDto {
     public void setId(String id) {
         this.id = id;
     }
+
+    public String getUserName() { return userName; }
+    public void setUserName(String userName) { this.userName = userName; }
+
+    public String getUserPhone() { return userPhone; }
+    public void setUserPhone(String userPhone) { this.userPhone = userPhone; }
+
+    public Double getUserRating() { return userRating; }
+    public void setUserRating(Double userRating) { this.userRating = userRating; }
 
     public String getUserEmail() {
         return userEmail;
@@ -155,4 +172,13 @@ public class RideResponseDto {
     public void setCompletedAt(Long completedAt) {
         this.completedAt = completedAt;
     }
+
+    public String getDriverName() { return driverName; }
+    public void setDriverName(String driverName) { this.driverName = driverName; }
+
+    public String getDriverPhone() { return driverPhone; }
+    public void setDriverPhone(String driverPhone) { this.driverPhone = driverPhone; }
+
+    public String getVehicleNumber() { return vehicleNumber; }
+    public void setVehicleNumber(String vehicleNumber) { this.vehicleNumber = vehicleNumber; }
 }

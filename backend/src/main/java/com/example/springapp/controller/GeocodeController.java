@@ -6,7 +6,6 @@ import org.springframework.web.client.RestTemplate;
 
 @RestController
 @RequestMapping("/api/geocode")
-@CrossOrigin(origins = "http://localhost:3000")
 public class GeocodeController {
 
     private final RestTemplate restTemplate = new RestTemplate();

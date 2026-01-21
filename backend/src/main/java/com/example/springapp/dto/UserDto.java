@@ -10,17 +10,20 @@ public class UserDto {
     private String phone;
     private UserRole role;
     private boolean enabled;
+    private Double averageRating;
+    private Integer totalRatings;
 
     public UserDto() {}
 
-    public UserDto(String id, String name, String email, String phone, UserRole role, boolean enabled) {
+    public UserDto(String id, String name, String email, String phone, UserRole role, boolean enabled, Double averageRating, Integer totalRatings) {
         this.id = id;
         this.name = name;
         this.email = email;
         this.phone = phone;
         this.role = role;
         this.enabled = enabled;
-
+        this.averageRating = averageRating;
+        this.totalRatings = totalRatings;
     }
 
     public String getId() { return id; }
@@ -40,4 +43,10 @@ public class UserDto {
 
     public boolean isEnabled() {return enabled;}
     public void setEnabled(boolean enabled) {this.enabled = enabled;}
+
+    public Double getAverageRating() { return averageRating; }
+    public void setAverageRating(Double averageRating) { this.averageRating = averageRating; }
+
+    public Integer getTotalRatings() { return totalRatings; }
+    public void setTotalRatings(Integer totalRatings) { this.totalRatings = totalRatings; }
 }

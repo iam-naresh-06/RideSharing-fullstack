@@ -1,0 +1,60 @@
+import SockJS from "sockjs-client";
+import { Stomp } from "@stomp/stompjs";
+
+class SocketService {
+    constructor() {
+        this.stompClient = null;
+        this.connected = false;
+    }
+
+    connect(onConnected, onError) {
+        if (this.stompClient && this.connected) {
+            if (onConnected) onConnected();
+            return;
+        }
+
+        this.stompClient = Stomp.over(() => new SockJS("http://localhost:8080/ws"));
+
+        // Disable debug logs for cleaner console
+        this.stompClient.debug = () => { };
+
+        this.stompClient.connect(
+            {},
+            () => {
+                this.connected = true;
+                console.log("✅ WebSocket Connected");
+                if (onConnected) onConnected();
+            },
+            (err) => {
+                console.error("❌ WebSocket Error", err);
+                this.connected = false;
+                if (onError) onError(err);
+            }
+        );
+    }
+
+    subscribe(topic, callback) {
+        if (!this.stompClient || !this.connected) return null;
+        return this.stompClient.subscribe(topic, (message) => {
+            if (message.body) {
+                callback(JSON.parse(message.body));
+            }
+        });
+    }
+
+    send(destination, body) {
+        if (this.stompClient && this.connected) {
+            this.stompClient.send(destination, {}, JSON.stringify(body));
+        }
+    }
+
+    disconnect() {
+        if (this.stompClient) {
+            this.stompClient.disconnect();
+        }
+        this.connected = false;
+    }
+}
+
+const socketService = new SocketService();
+export default socketService;

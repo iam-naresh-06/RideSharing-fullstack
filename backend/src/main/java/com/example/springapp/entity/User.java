@@ -32,6 +32,16 @@ public class User {
     @Field
     private boolean enabled = true;
 
+    // Rating fields
+    @Field
+    private Double averageRating = 0.0;
+
+    @Field
+    private Integer totalRatings = 0;
+
+    @Field
+    private Double totalRatingScore = 0.0;
+
     public User() {}
 
     public User(String name, String email, String password, String phone, UserRole role) {
@@ -64,4 +74,13 @@ public class User {
 
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
+
+    public Double getAverageRating() { return averageRating; }
+    public void setAverageRating(Double averageRating) { this.averageRating = averageRating; }
+
+    public Integer getTotalRatings() { return totalRatings; }
+    public void setTotalRatings(Integer totalRatings) { this.totalRatings = totalRatings; }
+
+    public Double getTotalRatingScore() { return totalRatingScore; }
+    public void setTotalRatingScore(Double totalRatingScore) { this.totalRatingScore = totalRatingScore; }
 }

@@ -9,3 +9,8 @@ export const getUserRides = async () => {
   const response = await api.get("/api/rides/user");
   return response.data;
 };
+
+export const cancelRide = async (rideId) => {
+  const response = await api.post(`/api/rides/${rideId}/cancel`);
+  return response.data;
+};

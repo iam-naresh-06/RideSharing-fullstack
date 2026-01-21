@@ -1,0 +1,62 @@
+.star-rating {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.star-rating.small {
+    gap: 2px;
+}
+
+.star-rating.small .star {
+    font-size: 14px;
+}
+
+.star-rating.medium .star {
+    font-size: 20px;
+}
+
+.star-rating.large .star {
+    font-size: 28px;
+}
+
+.star-wrapper {
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.star-rating.readonly .star-wrapper {
+    cursor: default;
+}
+
+.star-rating.interactive .star-wrapper:hover {
+    transform: scale(1.15);
+}
+
+.star {
+    transition: color 0.2s ease;
+}
+
+.star.filled {
+    color: #fbbf24;
+    /* Amber/gold color */
+}
+
+.star.half-filled {
+    color: #fbbf24;
+}
+
+.star.empty {
+    color: #d1d5db;
+    /* Light gray */
+}
+
+.star-rating.interactive .star-wrapper:hover .star.empty {
+    color: #fcd34d;
+    /* Lighter gold on hover */
+}
+
+/* Dark mode support */
+.dark .star.empty {
+    color: #4b5563;
+}

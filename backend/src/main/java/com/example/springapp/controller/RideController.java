@@ -36,6 +36,14 @@ public class RideController {
         return rideService.getUserRidesByEmail(authentication.getName());
     }
 
+    @PostMapping("/{rideId}/cancel")
+    public RideResponseDto cancelRide(
+            @PathVariable String rideId,
+            Authentication authentication
+    ) {
+        return rideService.cancelRide(rideId, authentication.getName());
+    }
+
     // ===== DRIVER =====
 
     @GetMapping("/driver")

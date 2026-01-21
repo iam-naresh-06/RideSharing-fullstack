@@ -37,32 +37,111 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public AdminAnalyticsDto getAnalytics() {
+        AdminAnalyticsDto dto = new AdminAnalyticsDto();
 
-        long totalUsers = userRepository.count();
-        long totalDrivers = driverRepository.count();
-        long totalRides = rideRepository.count();
+        // Basic counts
+        dto.setTotalUsers(userRepository.count());
+        dto.setTotalDrivers(driverRepository.count());
+        dto.setTotalRides(rideRepository.count());
+        dto.setCompletedRides(rideRepository.countByStatus(RideStatus.COMPLETED));
+        dto.setOngoingRides(rideRepository.countByStatus(RideStatus.STARTED));
+        dto.setCancelledRides(rideRepository.countByStatus(RideStatus.CANCELLED));
+        dto.setAvailableDrivers(driverRepository.countByAvailability(DriverAvailability.AVAILABLE));
+        dto.setBusyDrivers(driverRepository.countByAvailability(DriverAvailability.UNAVAILABLE));
 
-        long completedRides =
-                rideRepository.countByStatus(RideStatus.COMPLETED);
+        // Revenue metrics
+        List<Ride> completedRides = rideRepository.findByStatus(RideStatus.COMPLETED);
+        double totalRevenue = completedRides.stream()
+                .mapToDouble(r -> r.getFare() != null ? r.getFare() : 0.0)
+                .sum();
+        dto.setTotalRevenue(totalRevenue);
 
-        long ongoingRides =
-                rideRepository.countByStatus(RideStatus.STARTED);
+        // Today's revenue
+        java.time.LocalDateTime startOfDay = java.time.LocalDateTime.now().toLocalDate().atStartOfDay();
+        double todayRevenue = completedRides.stream()
+                .filter(r -> r.getCompletedAt() != null && r.getCompletedAt().isAfter(startOfDay))
+                .mapToDouble(r -> r.getFare() != null ? r.getFare() : 0.0)
+                .sum();
+        dto.setTodayRevenue(todayRevenue);
 
-        long availableDrivers =
-                driverRepository.countByAvailability(DriverAvailability.AVAILABLE);
+        // Month's revenue
+        java.time.LocalDateTime startOfMonth = java.time.LocalDateTime.now().withDayOfMonth(1).toLocalDate().atStartOfDay();
+        double monthRevenue = completedRides.stream()
+                .filter(r -> r.getCompletedAt() != null && r.getCompletedAt().isAfter(startOfMonth))
+                .mapToDouble(r -> r.getFare() != null ? r.getFare() : 0.0)
+                .sum();
+        dto.setMonthRevenue(monthRevenue);
 
-        long busyDrivers =
-                driverRepository.countByAvailability(DriverAvailability.UNAVAILABLE);
+        // Rating analytics
+        List<com.example.springapp.entity.User> allUsers = userRepository.findAll();
+        List<Driver> allDrivers = driverRepository.findAll();
 
-        return new AdminAnalyticsDto(
-                totalUsers,
-                totalDrivers,
-                totalRides,
-                completedRides,
-                ongoingRides,
-                availableDrivers,
-                busyDrivers
-        );
+        double avgUserRating = allUsers.stream()
+                .filter(u -> u.getTotalRatings() != null && u.getTotalRatings() > 0)
+                .mapToDouble(u -> u.getAverageRating() != null ? u.getAverageRating() : 0.0)
+                .average()
+                .orElse(0.0);
+        dto.setAverageUserRating(avgUserRating);
+
+        double avgDriverRating = allDrivers.stream()
+                .filter(d -> d.getTotalRatings() != null && d.getTotalRatings() > 0)
+                .mapToDouble(d -> d.getAverageRating() != null ? d.getAverageRating() : 0.0)
+                .average()
+                .orElse(0.0);
+        dto.setAverageDriverRating(avgDriverRating);
+
+        long totalRatings = allUsers.stream()
+                .mapToLong(u -> u.getTotalRatings() != null ? u.getTotalRatings() : 0)
+                .sum() +
+                allDrivers.stream()
+                        .mapToLong(d -> d.getTotalRatings() != null ? d.getTotalRatings() : 0)
+                        .sum();
+        dto.setTotalRatings(totalRatings);
+
+        long lowRatedDrivers = allDrivers.stream()
+                .filter(d -> d.getTotalRatings() != null && d.getTotalRatings() > 0)
+                .filter(d -> d.getAverageRating() != null && d.getAverageRating() < 3.0)
+                .count();
+        dto.setLowRatedDriversCount(lowRatedDrivers);
+
+        // Ride statistics
+        if (!completedRides.isEmpty()) {
+            double avgDistance = completedRides.stream()
+                    .mapToDouble(r -> r.getDistance() != null ? r.getDistance() : 0.0)
+                    .average()
+                    .orElse(0.0);
+            dto.setAverageRideDistance(avgDistance);
+
+            double avgFare = completedRides.stream()
+                    .mapToDouble(r -> r.getFare() != null ? r.getFare() : 0.0)
+                    .average()
+                    .orElse(0.0);
+            dto.setAverageFare(avgFare);
+        }
+
+        long totalRides = dto.getTotalRides();
+        double completionRate = totalRides > 0 
+                ? (dto.getCompletedRides() * 100.0) / totalRides 
+                : 0.0;
+        dto.setCompletionRate(completionRate);
+
+        // User/Driver metrics
+        long activeUsers = allUsers.stream()
+                .filter(com.example.springapp.entity.User::isEnabled)
+                .count();
+        dto.setActiveUsers(activeUsers);
+
+        long activeDrivers = allDrivers.stream()
+                .filter(Driver::isEnabled)
+                .count();
+        dto.setActiveDrivers(activeDrivers);
+
+        // New users/drivers this month (simplified - would need createdAt field in entities)
+        // For now, set to 0 as entities don't have registration date
+        dto.setNewUsersThisMonth(0);
+        dto.setNewDriversThisMonth(0);
+
+        return dto;
     }
 
     // ================= RIDES =================
@@ -143,7 +222,9 @@ public class AdminServiceImpl implements AdminService {
                 d.getPhone(),
                 d.getVehicleNumber(),
                 d.getAvailability(),
-                d.isEnabled()
+                d.isEnabled(),
+                d.getAverageRating(),
+                d.getTotalRatings()
         );
     }
 }

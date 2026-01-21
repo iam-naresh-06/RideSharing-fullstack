@@ -5,6 +5,7 @@ import "./css/AdminRides.css";
 export default function AdminRidesTable() {
   const [rides, setRides] = useState([]);
   const [filter, setFilter] = useState("ALL");
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -22,10 +23,19 @@ export default function AdminRidesTable() {
     }
   };
 
-  const filteredRides =
-    filter === "ALL"
-      ? rides
-      : rides.filter((r) => r.status === filter);
+  const filteredRides = rides.filter((r) => {
+    const matchesFilter = filter === "ALL" || r.status === filter;
+    const q = search.toLowerCase();
+    const matchesSearch = !search.trim() ||
+      (r.userEmail || "").toLowerCase().includes(q) ||
+      (r.driverEmail || "").toLowerCase().includes(q) ||
+      (r.userId || "").toString().includes(q) ||
+      (r.driverId || "").toString().includes(q) ||
+      (r.pickupLocation || "").toLowerCase().includes(q) ||
+      (r.dropLocation || "").toLowerCase().includes(q);
+
+    return matchesFilter && matchesSearch;
+  });
 
   const formatDate = (timestamp) => {
     if (!timestamp) return "-";
@@ -44,7 +54,7 @@ export default function AdminRidesTable() {
 
   if (loading) return (
     <div className="flex justify-center items-center py-12">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-slate-800"></div>
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-slate-800 dark:border-slate-200"></div>
     </div>
   );
 
@@ -52,20 +62,29 @@ export default function AdminRidesTable() {
     <div className="admin-rides-table-container">
 
       {/* FILTER CONTROLS */}
-      <div className="flex justify-between items-center mb-6">
-        <h3 className="text-lg font-bold text-slate-700">All Rides</h3>
-        <select
-          className="px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          <option value="ALL">All Status</option>
-          <option value="REQUESTED">Requested</option>
-          <option value="ACCEPTED">Accepted</option>
-          <option value="ONGOING">Ongoing</option>
-          <option value="COMPLETED">Completed</option>
-          <option value="CANCELLED">Cancelled</option>
-        </select>
+      <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+        <h3 className="text-lg font-bold text-slate-700 dark:text-slate-200">All Rides</h3>
+
+        <div className="flex gap-2 w-full sm:w-auto">
+          <input
+            placeholder="Search rides..."
+            className="input max-w-xs"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <select
+            className="px-4 py-2 border border-slate-200 dark:border-slate-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 dark:text-white"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            <option value="ALL">All Status</option>
+            <option value="REQUESTED">Requested</option>
+            <option value="ACCEPTED">Accepted</option>
+            <option value="ONGOING">Ongoing</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+        </div>
       </div>
 
       <div className="overflow-x-auto">

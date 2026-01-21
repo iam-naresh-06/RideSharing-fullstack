@@ -13,11 +13,11 @@ export const ThemeProvider = ({ children }) => {
     });
 
     useEffect(() => {
-        const root = window.document.body;
+        const root = window.document.documentElement;
         if (theme === "dark") {
-            root.classList.add("dark-mode");
+            root.classList.add("dark");
         } else {
-            root.classList.remove("dark-mode");
+            root.classList.remove("dark");
         }
         localStorage.setItem("app-theme", theme);
     }, [theme]);

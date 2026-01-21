@@ -71,7 +71,9 @@ public class UserServiceImpl implements UserService {
                 user.getEmail(),
                 user.getPhone(),
                 user.getRole(),
-                user.isEnabled()
+                user.isEnabled(),
+                user.getAverageRating(),
+                user.getTotalRatings()
         );
     }
 

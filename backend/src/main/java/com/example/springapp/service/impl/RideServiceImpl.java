@@ -134,14 +134,39 @@ public class RideServiceImpl implements RideService {
             ride.setStatus(RideStatus.ACCEPTED);
         } else if (ride.getStatus() == RideStatus.ASSIGNED) {
             // Only assigned driver can accept
-            if (!ride.getDriver().getEmail().equals(driverEmail)) {
+            if (ride.getDriver() != null && !ride.getDriver().getEmail().equals(driverEmail)) {
                 throw new RuntimeException("Unauthorized driver");
             }
+            ride.setDriver(driver); // Ensure driver is set
             ride.setStatus(RideStatus.ACCEPTED);
         } else {
             throw new RuntimeException("Ride not available");
         }
 
+        return toDto(rideRepository.save(ride));
+    }
+
+    @Override
+    public RideResponseDto cancelRide(String rideId, String userEmail) {
+        Ride ride = getRide(rideId);
+
+        // Verify Owner
+        String rideUserEmail = ride.getUser() != null ? ride.getUser().getEmail() : ride.getUserEmail();
+        if (!rideUserEmail.equals(userEmail)) {
+            throw new RuntimeException("Unauthorized: You do not own this ride");
+        }
+
+        // Verify Status
+        if (ride.getStatus() != RideStatus.REQUESTED && 
+            ride.getStatus() != RideStatus.ASSIGNED && 
+            ride.getStatus() != RideStatus.ACCEPTED) {
+            throw new RuntimeException("Cannot cancel ride in current state: " + ride.getStatus());
+        }
+
+        ride.setStatus(RideStatus.CANCELLED);
+        // We usually don't delete the ride, just mark cancelled.
+        // If refund needed, handle wallet here.
+        
         return toDto(rideRepository.save(ride));
     }
 
@@ -240,10 +265,22 @@ public class RideServiceImpl implements RideService {
 
         dto.setId(ride.getId());
 
+        if (ride.getUser() != null) {
+            dto.setUserName(ride.getUser().getName());
+            dto.setUserPhone(ride.getUser().getPhone());
+            dto.setUserRating(ride.getUser().getAverageRating());
+        }
+
         dto.setUserEmail(ride.getUser() != null ? ride.getUser().getEmail() : ride.getUserEmail());
         dto.setDriverEmail(
                 ride.getDriver() != null ? ride.getDriver().getEmail() : ride.getDriverEmail()
         );
+
+        if (ride.getDriver() != null) {
+            dto.setDriverName(ride.getDriver().getName());
+            dto.setDriverPhone(ride.getDriver().getPhone());
+            dto.setVehicleNumber(ride.getDriver().getVehicleNumber());
+        }
 
         dto.setPickupLat(ride.getPickupLat());
         dto.setPickupLng(ride.getPickupLng());

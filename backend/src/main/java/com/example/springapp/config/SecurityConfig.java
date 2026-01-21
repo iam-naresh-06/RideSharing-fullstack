@@ -43,7 +43,9 @@ public class SecurityConfig {
 
                 // ===== USER =====
                 .requestMatchers(HttpMethod.POST, "/api/rides").hasRole("USER")
+                .requestMatchers(HttpMethod.POST, "/api/rides").hasRole("USER")
                 .requestMatchers("/api/rides/user/**").hasRole("USER")
+                .requestMatchers("/api/rides/*/cancel").hasRole("USER")
 
                 // ===== DRIVER =====
                 .requestMatchers("/api/rides/available").hasRole("DRIVER")
@@ -53,6 +55,12 @@ public class SecurityConfig {
                 .requestMatchers("/api/rides/*/decline").hasRole("DRIVER")
                 .requestMatchers("/api/rides/*/start").hasRole("DRIVER")
                 .requestMatchers("/api/rides/*/complete").hasRole("DRIVER")
+                
+                // ===== WEBSOCKET =====
+                .requestMatchers("/ws/**").permitAll()
+
+                // ===== SAVED PLACES =====
+                .requestMatchers("/api/saved-places/**").authenticated()
 
                 .anyRequest().authenticated()
             )

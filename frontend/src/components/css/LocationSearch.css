@@ -1,0 +1,268 @@
+.location-search-container {
+    position: absolute;
+    top: 80px;
+    /* Below top bar */
+    left: 20px;
+    right: 20px;
+    max-width: 400px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    /* Above map */
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Dark mode support */
+.dark .location-search-container {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: white;
+}
+
+@media (min-width: 640px) {
+    .location-search-container {
+        top: 90px;
+        left: 24px;
+        right: auto;
+        width: 360px;
+    }
+}
+
+.search-inputs {
+    display: flex;
+    gap: 12px;
+}
+
+.connector-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 14px;
+    width: 20px;
+}
+
+.dot-green {
+    width: 10px;
+    height: 10px;
+    background: #10b981;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.line-vertical {
+    width: 2px;
+    height: 36px;
+    background: #e2e8f0;
+    /* slate-200 */
+    margin: 4px 0;
+    border-radius: 1px;
+}
+
+.dark .line-vertical {
+    background: #475569;
+}
+
+.dot-red {
+    width: 10px;
+    height: 10px;
+    background: #ef4444;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.inputs-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    background: #f1f5f9;
+    /* slate-100 */
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #0f172a;
+    outline: none;
+    transition: all 0.2s;
+}
+
+.dark .search-input {
+    background: #0f172a;
+    /* slate-900 */
+    color: #f8fafc;
+}
+
+.search-input:focus {
+    background: #fff;
+    box-shadow: 0 0 0 2px #3b82f6;
+}
+
+.dark .search-input:focus {
+    background: #1e293b;
+}
+
+.search-input::placeholder {
+    color: #94a3b8;
+}
+
+.clear-btn {
+    position: absolute;
+    right: 8px;
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.clear-btn:hover {
+    color: #ef4444;
+}
+
+/* SUGGESTIONS LIST */
+.suggestions-list {
+    margin-top: 12px;
+    max-height: 250px;
+    overflow-y: auto;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 8px;
+}
+
+.dark .suggestions-list {
+    border-color: #334155;
+}
+
+.suggestion-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 8px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.1s;
+}
+
+.suggestion-item:hover {
+    background: #f1f5f9;
+}
+
+.dark .suggestion-item:hover {
+    background: #334155;
+}
+
+.suggestion-icon {
+    color: #64748b;
+    margin-top: 3px;
+}
+
+.suggestion-details {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.suggestion-main {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #334155;
+}
+
+.dark .suggestion-main {
+    color: #f1f5f9;
+}
+
+.suggestion-sub {
+    font-size: 0.8rem;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.loading {
+    justify-content: center;
+    color: #64748b;
+    padding: 16px;
+    align-items: center;
+    font-style: italic;
+}
+
+.spinner-small {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #e2e8f0;
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: inline-block;
+    margin-right: 8px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.animate-slide-down {
+    animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* SAVED PLACES */
+.list-header {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 8px 12px 4px 12px;
+    margin-bottom: 4px;
+}
+
+.suggestion-icon.saved {
+    color: #3b82f6;
+    /* Blue for saved */
+    background: #eff6ff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0;
+}
+
+.empty-state {
+    padding: 20px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.9rem;
+    font-style: italic;
+}

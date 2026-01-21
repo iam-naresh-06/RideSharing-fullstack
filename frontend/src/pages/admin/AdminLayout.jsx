@@ -2,6 +2,7 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../../auth/AuthContext";
 import ConfirmLogoutModal from "../../components/ConfirmLogoutModal";
+import ThemeToggle from "../../components/ThemeToggle";
 import {
   MdDashboard,
   MdPeople,
@@ -44,10 +45,13 @@ export default function AdminLayout() {
 
       <div className="admin-main">
         <header className="admin-header">
-          <span>{auth?.email}</span>
-          <button onClick={() => setLogoutModalOpen(true)} className="logout-btn">
-            <MdLogout /> Logout
-          </button>
+          <div className="flex items-center gap-4">
+            <ThemeToggle />
+            <span>{auth?.email}</span>
+            <button onClick={() => setLogoutModalOpen(true)} className="logout-btn">
+              <MdLogout /> Logout
+            </button>
+          </div>
         </header>
 
         <main className="admin-content">

@@ -140,8 +140,9 @@ public class DriverServiceImpl implements DriverService {
                 driver.getPhone(),
                 driver.getVehicleNumber(),
                 driver.getAvailability(),
-                driver.isEnabled()
-
+                driver.isEnabled(),
+                driver.getAverageRating(),
+                driver.getTotalRatings()
         );
     }
     @Override

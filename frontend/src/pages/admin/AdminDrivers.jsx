@@ -3,6 +3,7 @@ import { getAllDrivers, toggleDriverStatus } from "../../api/adminApi";
 import { FiUserCheck, FiUserX } from "react-icons/fi";
 import ConfirmActionModal from "../../components/ConfirmActionModal";
 import Toast from "../../components/Toast";
+import RatingDisplay from "../../components/RatingDisplay";
 import "./css/AdminDrivers.css";
 
 export default function AdminDrivers() {
@@ -17,7 +18,7 @@ export default function AdminDrivers() {
   const [loading, setLoading] = useState(false);
 
   const [page, setPage] = useState(1);
-  const pageSize = 5;
+  const pageSize = 20;
 
   // ================= LOAD =================
   const loadDrivers = async () => {
@@ -93,21 +94,25 @@ export default function AdminDrivers() {
       <h2>Admin – Drivers</h2>
 
       {/* SEARCH & FILTER */}
-      <div className="controls">
-        <input
-          placeholder="Search drivers..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-        />
+      <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+        <div className="flex gap-2 w-full sm:w-auto">
+          <input
+            placeholder="Search drivers..."
+            className="input max-w-xs"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
 
-        <select
-          value={status}
-          onChange={e => setStatus(e.target.value)}
-        >
-          <option value="ALL">All</option>
-          <option value="ACTIVE">Active</option>
-          <option value="DISABLED">Disabled</option>
-        </select>
+          <select
+            value={status}
+            onChange={e => setStatus(e.target.value)}
+            className="px-4 py-2 border border-slate-200 dark:border-slate-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 dark:text-white"
+          >
+            <option value="ALL">All</option>
+            <option value="ACTIVE">Active</option>
+            <option value="DISABLED">Disabled</option>
+          </select>
+        </div>
       </div>
 
       {/* TABLE */}
@@ -117,6 +122,7 @@ export default function AdminDrivers() {
             <th>Name</th>
             <th>Email</th>
             <th>Vehicle</th>
+            <th>Rating</th>
             <th>Status</th>
             <th>Action</th>
           </tr>
@@ -125,7 +131,7 @@ export default function AdminDrivers() {
         <tbody>
           {paginated.length === 0 && (
             <tr>
-              <td colSpan="5" className="empty">No drivers found</td>
+              <td colSpan="6" className="empty">No drivers found</td>
             </tr>
           )}
 
@@ -134,6 +140,13 @@ export default function AdminDrivers() {
               <td>{d.name}</td>
               <td>{d.email}</td>
               <td>{d.vehicleNumber}</td>
+              <td>
+                <RatingDisplay
+                  rating={d.averageRating}
+                  totalRatings={d.totalRatings}
+                  size="small"
+                />
+              </td>
               <td>
                 <span className={d.enabled ? "active" : "disabled"}>
                   {d.enabled ? "ACTIVE" : "DISABLED"}

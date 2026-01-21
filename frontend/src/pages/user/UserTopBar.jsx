@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
-import { FiLogOut, FiChevronDown, FiUser, FiSettings } from "react-icons/fi";
+import { FiLogOut, FiChevronDown, FiUser, FiSettings, FiClock } from "react-icons/fi";
 import { useAuth } from "../../auth/AuthContext";
 import { getMyProfile, updateUserProfile } from "../../api/userApi";
 import ProfileModal from "../../components/ProfileModal";
+import RideHistoryModal from "../../components/RideHistoryModal";
 import ConfirmLogoutModal from "../../components/ConfirmLogoutModal";
 import ThemeToggle from "../../components/ThemeToggle";
+import Skeleton from "../../components/Skeleton";
 import "./css/userTopBar.css";
 
 export default function UserTopBar() {
@@ -12,8 +14,10 @@ export default function UserTopBar() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     loadProfile();
@@ -25,6 +29,8 @@ export default function UserTopBar() {
       setProfile(data);
     } catch (error) {
       console.error("Failed to load profile", error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -40,7 +46,9 @@ export default function UserTopBar() {
       <div className="user-topbar">
         <div className="left">
           <h3>User Dashboard</h3>
-          <span>Welcome back, {profile?.name || "User"}</span>
+          <span>
+            {loading ? <Skeleton width="150px" height="18px" borderRadius="4px" /> : `Welcome back, ${profile?.name || "User"}`}
+          </span>
         </div>
 
         <div className="right">
@@ -55,7 +63,7 @@ export default function UserTopBar() {
             onClick={() => setMenuOpen((p) => !p)}
           >
             <FiUser />
-            <span>{profile?.name || auth.email}</span>
+            {loading ? <Skeleton width="80px" height="18px" borderRadius="10px" /> : <span>{profile?.name || auth.email}</span>}
             <FiChevronDown />
           </div>
 
@@ -69,6 +77,12 @@ export default function UserTopBar() {
               </button>
               <button onClick={() => {
                 setMenuOpen(false);
+                setHistoryOpen(true);
+              }}>
+                <FiClock /> My Rides
+              </button>
+              <button onClick={() => {
+                setMenuOpen(false);
                 setLogoutModalOpen(true);
               }}>
                 <FiLogOut /> Logout
@@ -78,12 +92,18 @@ export default function UserTopBar() {
         </div>
       </div>
 
+      {/* MODALS */}
       <ProfileModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         user={profile}
         onSave={handleUpdateProfile}
         role="PASSENGER"
+      />
+
+      <RideHistoryModal
+        isOpen={historyOpen}
+        onClose={() => setHistoryOpen(false)}
       />
 
       <ConfirmLogoutModal

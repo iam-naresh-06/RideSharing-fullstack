@@ -3,6 +3,7 @@ import { getAllUsers, toggleUserStatus } from "../../api/adminApi";
 import { FiUserCheck, FiUserX } from "react-icons/fi";
 import ConfirmActionModal from "../../components/ConfirmActionModal";
 import Toast from "../../components/Toast";
+import RatingDisplay from "../../components/RatingDisplay";
 import "./css/AdminUsers.css";
 
 export default function AdminUsers() {
@@ -17,7 +18,7 @@ export default function AdminUsers() {
   const [loading, setLoading] = useState(false);
 
   const [page, setPage] = useState(1);
-  const pageSize = 5;
+  const pageSize = 20;
 
   // ================= LOAD USERS =================
   const loadUsers = async () => {
@@ -93,18 +94,25 @@ export default function AdminUsers() {
       <h2>Admin – Users</h2>
 
       {/* CONTROLS */}
-      <div className="controls">
-        <input
-          placeholder="Search users..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-        />
+      <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+        <div className="flex gap-2 w-full sm:w-auto">
+          <input
+            placeholder="Search users..."
+            className="input max-w-xs"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
 
-        <select value={status} onChange={e => setStatus(e.target.value)}>
-          <option value="ALL">All</option>
-          <option value="ACTIVE">Active</option>
-          <option value="DISABLED">Disabled</option>
-        </select>
+          <select
+            value={status}
+            onChange={e => setStatus(e.target.value)}
+            className="px-4 py-2 border border-slate-200 dark:border-slate-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 dark:text-white"
+          >
+            <option value="ALL">All</option>
+            <option value="ACTIVE">Active</option>
+            <option value="DISABLED">Disabled</option>
+          </select>
+        </div>
       </div>
 
       {/* TABLE */}
@@ -114,6 +122,7 @@ export default function AdminUsers() {
             <th>Name</th>
             <th>Email</th>
             <th>Phone</th>
+            <th>Rating</th>
             <th>Status</th>
             <th>Action</th>
           </tr>
@@ -122,7 +131,7 @@ export default function AdminUsers() {
         <tbody>
           {paginated.length === 0 && (
             <tr>
-              <td colSpan="5" className="empty">
+              <td colSpan="6" className="empty">
                 No users found
               </td>
             </tr>
@@ -133,6 +142,13 @@ export default function AdminUsers() {
               <td>{u.name}</td>
               <td>{u.email}</td>
               <td>{u.phone || "-"}</td>
+              <td>
+                <RatingDisplay
+                  rating={u.averageRating}
+                  totalRatings={u.totalRatings}
+                  size="small"
+                />
+              </td>
               <td>
                 <span className={u.enabled ? "active" : "disabled"}>
                   {u.enabled ? "ACTIVE" : "DISABLED"}

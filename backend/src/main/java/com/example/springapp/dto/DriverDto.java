@@ -11,11 +11,14 @@ public class DriverDto {
     private String vehicleNumber;
     private DriverAvailability availability;
     private boolean enabled;
+    private Double averageRating;
+    private Integer totalRatings;
 
     public DriverDto() {}
 
     public DriverDto(String id, String name, String email, String phone,
-                     String vehicleNumber, DriverAvailability availability, boolean enabled) {
+                     String vehicleNumber, DriverAvailability availability, boolean enabled,
+                     Double averageRating, Integer totalRatings) {
         this.id = id;
         this.name = name;
         this.email = email;
@@ -23,6 +26,8 @@ public class DriverDto {
         this.vehicleNumber = vehicleNumber;
         this.availability = availability;
         this.enabled = enabled;
+        this.averageRating = averageRating;
+        this.totalRatings = totalRatings;
     }
 
     public String getId() { return id; }
@@ -49,4 +54,10 @@ public class DriverDto {
 
     public boolean isEnabled() {return enabled;}
     public void setEnabled(boolean enabled) {this.enabled = enabled;}
+
+    public Double getAverageRating() { return averageRating; }
+    public void setAverageRating(Double averageRating) { this.averageRating = averageRating; }
+
+    public Integer getTotalRatings() { return totalRatings; }
+    public void setTotalRatings(Integer totalRatings) { this.totalRatings = totalRatings; }
 }

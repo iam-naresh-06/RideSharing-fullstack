@@ -2,8 +2,10 @@ import React, { useState, useEffect, useCallback } from "react";
 import { getUserRides } from "../api/userApi";
 import { getDriverRides } from "../api/driverApi";
 import { getWalletBalance, addMoney } from "../api/walletApi";
+import { useToast } from "../context/ToastContext";
 
 export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PASSENGER" }) {
+    const toast = useToast();
     const [activeTab, setActiveTab] = useState("profile"); // profile, history, wallet
     const [formData, setFormData] = useState({ name: "", phone: "", email: "" });
     const [rides, setRides] = useState([]);
@@ -29,8 +31,9 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
             setRides(data.reverse());
         } catch (error) {
             console.error("Failed to load history", error);
+            toast.error("Failed to load ride history.");
         }
-    }, [role]);
+    }, [role, toast]);
 
     const loadWallet = useCallback(async () => {
         try {
@@ -38,8 +41,9 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
             setWallet(data);
         } catch (error) {
             console.error("Failed to load wallet", error);
+            toast.error("Failed to load wallet balance.");
         }
-    }, []);
+    }, [toast]);
 
     // Load Tab Data
     useEffect(() => {
@@ -65,16 +69,18 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (formData.phone.length < 10) {
-            alert("Please enter a valid phone number");
+        if (!formData.phone || formData.phone.length < 10) {
+            toast.warning("Please enter a valid phone number");
             return;
         }
         setLoading(true);
         try {
             await onSave({ name: formData.name, phone: formData.phone });
+            toast.success("Profile updated!");
             onClose();
-        } catch (error) {
-            alert("Failed to update profile");
+        } catch (e) {
+            console.error("Failed to update profile", e);
+            toast.error("Failed to update profile");
         } finally {
             setLoading(false);
         }

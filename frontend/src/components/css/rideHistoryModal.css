@@ -1,0 +1,210 @@
+.history-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    backdrop-filter: blur(4px);
+}
+
+.history-modal-content {
+    background: white;
+    width: 90%;
+    max-width: 450px;
+    max-height: 80vh;
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.dark .history-modal-content {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: white;
+}
+
+.history-modal-content h3 {
+    margin: 0 0 16px 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.close-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: #64748b;
+}
+
+.rides-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.history-card {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.dark .history-card {
+    background: #0f172a;
+    border-color: #334155;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+}
+
+.ride-date {
+    display: flex;
+    align-items: center;
+    color: #64748b;
+}
+
+.status-badge {
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-badge.completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-badge.cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.status-badge.started {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.route-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.point {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.dot.green {
+    background: #10b981;
+}
+
+.dot.red {
+    background: #ef4444;
+}
+
+.line {
+    width: 2px;
+    height: 10px;
+    background: #cbd5e1;
+    margin-left: 3px;
+}
+
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.dark .card-footer {
+    border-color: #334155;
+}
+
+.fare {
+    color: #0f172a;
+}
+
+.dark .fare {
+    color: white;
+}
+
+.vehicle {
+    color: #64748b;
+    font-weight: normal;
+}
+
+.loading-state,
+.empty-state {
+    text-align: center;
+    color: #94a3b8;
+    padding: 20px;
+}
+
+.rate-btn {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+}
+
+.rate-btn:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+}
+
+.rated-badge {
+    background: #fef3c7;
+    color: #92400e;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.dark .rated-badge {
+    background: #78350f;
+    color: #fef3c7;
+}

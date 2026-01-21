@@ -27,4 +27,6 @@ public interface RideService {
 
     RideResponseDto completeRide(String rideId);
 
+    RideResponseDto cancelRide(String rideId, String userEmail);
+
 }

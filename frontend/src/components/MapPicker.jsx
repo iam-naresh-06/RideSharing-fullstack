@@ -51,9 +51,17 @@ function ClickHandler({
 /* =========================
    MAP PICKER
 ========================= */
+const carIcon = new L.DivIcon({
+  html: `<div style="background-color: #2563eb; width: 24px; height: 24px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center;"><span style="font-size: 14px;">🚗</span></div>`,
+  className: "",
+  iconSize: [24, 24],
+  iconAnchor: [12, 12],
+});
+
 export default function MapPicker({
   pickup,
   drop,
+  driverLocation, // <--- New Prop
   setPickup,
   setDrop,
   setPickupAddress,
@@ -142,6 +150,15 @@ export default function MapPicker({
               setDropAddress(address);
             },
           }}
+        />
+      )}
+
+      {/* 🚗 LIVE DRIVER MARKER */}
+      {driverLocation && (
+        <Marker
+          position={driverLocation}
+          icon={carIcon}
+          zIndexOffset={100} // Ensure on top
         />
       )}
 

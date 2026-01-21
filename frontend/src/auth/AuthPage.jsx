@@ -6,6 +6,7 @@ import { registerDriver } from "../api/driverApi";
 import { useAuth } from "./AuthContext";
 import { FcGoogle } from "react-icons/fc";
 import { Eye, EyeOff } from "lucide-react";
+import ThemeToggle from "../components/ThemeToggle";
 
 export default function AuthPage() {
   const navigate = useNavigate();
@@ -109,14 +110,17 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 px-4 relative">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
+      <div className="w-full max-w-md bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-8">
 
-        <h2 className="text-2xl font-bold text-center">
+        <h2 className="text-2xl font-bold text-center dark:text-white">
           {mode === "login" ? "Welcome Back" : "Create Account"}
         </h2>
 
-        <p className="text-center text-slate-500 text-sm mt-1">
+        <p className="text-center text-slate-500 dark:text-slate-400 text-sm mt-1">
           Ride Sharing Platform
         </p>
 
@@ -127,17 +131,16 @@ export default function AuthPage() {
         )}
 
         {/* LOGIN / SIGNUP TOGGLE */}
-        <div className="mt-6 flex bg-slate-100 rounded-lg p-1">
+        <div className="mt-6 flex bg-slate-100 dark:bg-slate-700 rounded-lg p-1">
           {["login", "signup"].map((m) => (
             <button
               key={m}
               type="button"
               onClick={() => setMode(m)}
-              className={`flex-1 py-2 rounded-md transition-all ${
-                mode === m
-                  ? "bg-white shadow text-blue-600"
-                  : "text-slate-500"
-              }`}
+              className={`flex-1 py-2 rounded-md transition-all ${mode === m
+                  ? "bg-white dark:bg-slate-600 shadow text-blue-600 dark:text-blue-400"
+                  : "text-slate-500 dark:text-slate-400"
+                }`}
             >
               {m === "login" ? "Login" : "Sign Up"}
             </button>
@@ -152,11 +155,10 @@ export default function AuthPage() {
                 key={r}
                 type="button"
                 onClick={() => setRole(r)}
-                className={`flex-1 py-2 rounded-lg border ${
-                  role === r
+                className={`flex-1 py-2 rounded-lg border ${role === r
                     ? "bg-blue-600 text-white"
                     : "bg-white text-slate-600"
-                }`}
+                  }`}
               >
                 {r}
               </button>
@@ -239,18 +241,18 @@ export default function AuthPage() {
             {loading
               ? "Please wait..."
               : mode === "login"
-              ? "Login"
-              : "Register"}
+                ? "Login"
+                : "Register"}
           </button>
         </form>
 
         <div className="my-6 flex items-center gap-3">
-          <div className="flex-1 h-px bg-slate-200" />
+          <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
           <span className="text-xs text-slate-400">OR</span>
-          <div className="flex-1 h-px bg-slate-200" />
+          <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
         </div>
 
-        <button className="w-full flex items-center justify-center gap-3 border rounded-lg py-3 hover:bg-slate-50">
+        <button className="w-full flex items-center justify-center gap-3 border dark:border-slate-600 rounded-lg py-3 hover:bg-slate-50 dark:hover:bg-slate-700 dark:text-white transition-colors">
           <FcGoogle size={20} />
           Continue with Google
         </button>

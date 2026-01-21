@@ -5,19 +5,34 @@ import {
   PieChart, Pie, Cell, CartesianGrid, Legend
 } from "recharts";
 import AdminRidesTable from "./AdminRidesTable";
-import { 
-  MdPeople, 
-  MdDirectionsCar, 
-  MdLocalTaxi, 
-  MdCheckCircle, 
-  MdTrendingUp 
+import {
+  MdPeople,
+  MdDirectionsCar,
+  MdLocalTaxi,
+  MdCheckCircle,
+  MdTrendingUp
 } from "react-icons/md";
+import { useTheme } from "../../context/ThemeContext";
 import "./css/AdminDashboard.css";
 
 const COLORS = ["#10b981", "#f59e0b", "#3b82f6", "#ef4444"];
 
 export default function AdminDashboard() {
+  const { theme } = useTheme();
   const [data, setData] = useState(null);
+
+  const isDark = theme === 'dark';
+  const axisColor = isDark ? '#94a3b8' : '#64748b';
+  const gridColor = isDark ? '#334155' : '#e2e8f0';
+  const tooltipCursor = isDark ? '#1e293b' : '#f1f5f9';
+  const tooltipStyle = {
+    backgroundColor: isDark ? '#1e293b' : '#ffffff',
+    borderColor: isDark ? '#334155' : '#e2e8f0',
+    color: isDark ? '#f1f5f9' : '#0f172a',
+    borderRadius: '8px',
+    border: '1px solid',
+    boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
+  };
 
   useEffect(() => {
     getAdminAnalytics()
@@ -27,7 +42,7 @@ export default function AdminDashboard() {
 
   if (!data) return (
     <div className="dashboard-container">
-       <div className="loading-spinner">Loading dashboard...</div>
+      <div className="loading-spinner">Loading dashboard...</div>
     </div>
   );
 
@@ -51,32 +66,32 @@ export default function AdminDashboard() {
 
       {/* KPI CARDS */}
       <div className="kpi-grid">
-        <KpiCard 
-          title="Total Users" 
-          value={data.totalUsers} 
-          icon={<MdPeople />} 
-          trend="+12%" 
+        <KpiCard
+          title="Total Users"
+          value={data.totalUsers}
+          icon={<MdPeople />}
+          trend="+12%"
           color="blue"
         />
-        <KpiCard 
-          title="Total Drivers" 
-          value={data.totalDrivers} 
-          icon={<MdDirectionsCar />} 
-          trend="+5%" 
+        <KpiCard
+          title="Total Drivers"
+          value={data.totalDrivers}
+          icon={<MdDirectionsCar />}
+          trend="+5%"
           color="orange"
         />
-        <KpiCard 
-          title="Total Rides" 
-          value={data.totalRides} 
-          icon={<MdLocalTaxi />} 
-          trend="+8%" 
+        <KpiCard
+          title="Total Rides"
+          value={data.totalRides}
+          icon={<MdLocalTaxi />}
+          trend="+8%"
           color="indigo"
         />
-        <KpiCard 
-          title="Completed Rides" 
-          value={data.completedRides} 
-          icon={<MdCheckCircle />} 
-          trend="+94%" 
+        <KpiCard
+          title="Completed Rides"
+          value={data.completedRides}
+          icon={<MdCheckCircle />}
+          trend="+94%"
           color="green"
         />
       </div>
@@ -89,12 +104,13 @@ export default function AdminDashboard() {
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={rideChart} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-              <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
-              <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
-              <Tooltip 
-                cursor={{fill: '#f1f5f9'}}
-                contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}}
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
+              <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: axisColor }} />
+              <YAxis axisLine={false} tickLine={false} tick={{ fill: axisColor }} />
+              <Tooltip
+                cursor={{ fill: tooltipCursor }}
+                contentStyle={tooltipStyle}
+                itemStyle={{ color: isDark ? '#f1f5f9' : '#0f172a' }}
               />
               <Bar dataKey="value" radius={[4, 4, 0, 0]}>
                 {rideChart.map((entry, index) => (
@@ -121,11 +137,11 @@ export default function AdminDashboard() {
                 dataKey="value"
               >
                 {driverChart.map((_, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} stroke={isDark ? '#1e293b' : '#fff'} />
                 ))}
               </Pie>
-              <Tooltip contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}} />
-              <Legend verticalAlign="bottom" height={36} iconType="circle" />
+              <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: isDark ? '#f1f5f9' : '#0f172a' }} />
+              <Legend verticalAlign="bottom" height={36} iconType="circle" formatter={(value) => <span style={{ color: axisColor }}>{value}</span>} />
             </PieChart>
           </ResponsiveContainer>
         </div>
@@ -134,7 +150,7 @@ export default function AdminDashboard() {
       {/* RIDES TABLE */}
       <div className="table-section">
         <div className="chart-header">
-             <h4 className="chart-title">Recent Rides</h4>
+          <h4 className="chart-title">Recent Rides</h4>
         </div>
         <AdminRidesTable />
       </div>
@@ -152,7 +168,7 @@ const KpiCard = ({ title, value, icon, trend, color }) => (
     </div>
     <div className="kpi-value">{value}</div>
     <div className="kpi-trend up">
-      <MdTrendingUp /> 
+      <MdTrendingUp />
       <span>{trend} vs last month</span>
     </div>
   </div>
