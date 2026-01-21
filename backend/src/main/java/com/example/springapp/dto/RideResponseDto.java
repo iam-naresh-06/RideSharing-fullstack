@@ -30,6 +30,7 @@ public class RideResponseDto {
 
     private RideStatus status;
     private com.example.springapp.enums.VehicleType vehicleType;
+    private String otp;
 
     private Long createdAt;
     private Long startedAt;
@@ -160,6 +161,9 @@ public class RideResponseDto {
 
     public com.example.springapp.enums.VehicleType getVehicleType() { return vehicleType; }
     public void setVehicleType(com.example.springapp.enums.VehicleType vehicleType) { this.vehicleType = vehicleType; }
+
+    public String getOtp() { return otp; }
+    public void setOtp(String otp) { this.otp = otp; }
 
     public void setCreatedAt(Long createdAt) {
         this.createdAt = createdAt;

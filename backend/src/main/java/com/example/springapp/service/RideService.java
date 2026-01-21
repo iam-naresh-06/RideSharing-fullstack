@@ -23,7 +23,7 @@ public interface RideService {
 
     RideResponseDto declineRide(String rideId, String driverEmail);
 
-    RideResponseDto startRide(String rideId, String driverEmail);
+    RideResponseDto startRide(String rideId, String driverEmail, String otp);
 
     RideResponseDto completeRide(String rideId);
 

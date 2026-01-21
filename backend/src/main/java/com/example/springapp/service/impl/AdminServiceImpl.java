@@ -3,7 +3,9 @@ package com.example.springapp.service.impl;
 import com.example.springapp.dto.AdminAnalyticsDto;
 import com.example.springapp.dto.DriverDto;
 import com.example.springapp.dto.RideResponseDto;
+import com.example.springapp.dto.UserDto;
 import com.example.springapp.entity.Driver;
+import com.example.springapp.entity.User;
 import com.example.springapp.entity.Ride;
 import com.example.springapp.enums.DriverAvailability;
 import com.example.springapp.enums.RideStatus;
@@ -164,6 +166,16 @@ public class AdminServiceImpl implements AdminService {
                 .collect(Collectors.toList());
     }
 
+    // ================= USERS =================
+
+    @Override
+    public List<UserDto> getAllUsers() {
+        return userRepository.findAll()
+                .stream()
+                .map(this::toUserDto)
+                .collect(Collectors.toList());
+    }
+
     // ================= MAPPERS =================
 
         private RideResponseDto toRideDto(Ride ride) {
@@ -225,6 +237,19 @@ public class AdminServiceImpl implements AdminService {
                 d.isEnabled(),
                 d.getAverageRating(),
                 d.getTotalRatings()
+        );
+    }
+
+    private UserDto toUserDto(User u) {
+        return new UserDto(
+                u.getId(),
+                u.getName(),
+                u.getEmail(),
+                u.getPhone(),
+                u.getRole(),
+                u.isEnabled(),
+                u.getAverageRating(),
+                u.getTotalRatings()
         );
     }
 }

@@ -18,8 +18,8 @@ export const useDriverRides = () => {
     }
   };
 
-  const start = async (rideId) => {
-    await startRide(rideId);
+  const start = async (rideId, otp) => {
+    await startRide(rideId, otp);
     await loadDriverRides();
   };
 

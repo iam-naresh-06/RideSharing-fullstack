@@ -25,8 +25,10 @@ export const declineRide = async (rideId) => {
 };
 
 // 🚗 Start ride
-export const startRide = async (rideId) => {
-  const response = await api.post(`/api/rides/${rideId}/start`);
+export const startRide = async (rideId, otp) => {
+  const response = await api.post(`/api/rides/${rideId}/start`, null, {
+    params: { otp }
+  });
   return response.data;
 };
 

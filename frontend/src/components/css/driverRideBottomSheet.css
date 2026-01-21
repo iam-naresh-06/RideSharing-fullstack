@@ -3,7 +3,7 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  background: white;
+  background: var(--bg-secondary);
   border-top-left-radius: 20px;
   border-top-right-radius: 20px;
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
@@ -63,23 +63,23 @@
   margin: 0;
   font-size: 1.1rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--text-primary);
 }
 
 .text-info span {
   font-size: 0.9rem;
-  color: #64748b;
+  color: var(--text-secondary);
   font-weight: 600;
 }
 
 .ride-cost {
   font-size: 1.25rem;
   font-weight: 800;
-  color: #1e293b;
-  background: #f8fafc;
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
   padding: 6px 12px;
   border-radius: 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-color);
 }
 
 /* Actions Row (Phone / Nav) */
@@ -180,6 +180,25 @@
   transform: translateY(0);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
+  padding: 0 24px;
+  /* Removed bottom padding */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Footer - Sticky Bottom */
+.sheet-footer {
+  padding: 20px 24px 30px 24px;
+  background: var(--bg-secondary);
+  /* Use variable */
+  border-top: 1px solid var(--border-color);
+  /* Use variable */
+  flex-shrink: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 /* Minimized State */
@@ -190,10 +209,10 @@
   transform: translateY(20px);
 }
 
-/* Main slide button */
+/* Legacy - can remove if fully refactored, but keeping for safety if used elsewhere */
 .main-action-area {
-  margin-top: 20px;
-  padding-bottom: 10px;
+  display: none;
+  /* Hide internal one */
 }
 
 .slide-btn {

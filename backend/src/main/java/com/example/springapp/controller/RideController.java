@@ -83,9 +83,10 @@ public class RideController {
     @PostMapping("/{rideId}/start")
     public RideResponseDto startRide(
             @PathVariable String rideId,
+            @RequestParam String otp,
             Authentication authentication
     ) {
-        return rideService.startRide(rideId, authentication.getName());
+        return rideService.startRide(rideId, authentication.getName(), otp);
     }
 
     @PostMapping("/{rideId}/complete")

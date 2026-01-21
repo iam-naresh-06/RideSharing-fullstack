@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import "./css/driverRideBottomSheet.css";
-import { FiNavigation, FiPhone, FiUser, FiChevronUp, FiChevronDown } from "react-icons/fi";
+import { FiNavigation, FiPhone, FiUser } from "react-icons/fi";
 
 export default function DriverRideBottomSheet({
   activeRide,
@@ -15,6 +15,8 @@ export default function DriverRideBottomSheet({
   const [startY, setStartY] = useState(0);
   const [currentY, setCurrentY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const [showOtpInput, setShowOtpInput] = useState(false);
+  const [otp, setOtp] = useState("");
 
   // Reset minimized state when ride changes
   useEffect(() => {
@@ -129,12 +131,42 @@ export default function DriverRideBottomSheet({
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="main-action-area">
+      {/* FOOTER - STICKY BOTTOM */}
+      {!isMinimized && (
+        <div className="sheet-footer">
           {activeRide.status === "ACCEPTED" && (
-            <button className="slide-btn start" onClick={(e) => { e.stopPropagation(); onStartRide(); }}>
-              Start Ride
-            </button>
+            !showOtpInput ? (
+              <button className="slide-btn start" onClick={(e) => { e.stopPropagation(); setShowOtpInput(true); }}>
+                Start Ride
+              </button>
+            ) : (
+              <div className="flex gap-2 w-full" onClick={(e) => e.stopPropagation()}>
+                <input
+                  type="text"
+                  placeholder="Enter OTP"
+                  className="flex-1 p-3 rounded-xl border border-slate-300 text-center font-bold text-lg tracking-widest text-slate-900"
+                  maxLength={4}
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  autoFocus
+                />
+                <button
+                  className="bg-green-600 text-white px-6 rounded-xl font-bold disabled:opacity-50"
+                  disabled={otp.length !== 4}
+                  onClick={() => onStartRide(otp)}
+                >
+                  GO
+                </button>
+                <button
+                  className="bg-slate-200 text-slate-700 px-4 rounded-xl font-bold hover:bg-slate-300"
+                  onClick={() => setShowOtpInput(false)}
+                >
+                  ✕
+                </button>
+              </div>
+            )
           )}
 
           {activeRide.status === "STARTED" && (
@@ -143,7 +175,7 @@ export default function DriverRideBottomSheet({
             </button>
           )}
         </div>
-      </div>
+      )}
     </div>
   );
 }

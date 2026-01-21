@@ -4,7 +4,6 @@ import { getUserRides } from "../api/userRideApi";
 import { checkRideRatingStatus } from "../api/ratingApi";
 import Skeleton from "./Skeleton";
 import RatingModal from "./RatingModal";
-import RatingDisplay from "./RatingDisplay";
 import "./css/rideHistoryModal.css";
 
 export default function RideHistoryModal({ isOpen, onClose }) {

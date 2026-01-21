@@ -43,7 +43,7 @@ export default function ActiveRideSheet({ ride, onCancel }) {
                         <span className="text-sm text-slate-500 font-medium">Arriving in 5 mins</span>
                     </div>
                     <div className="bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300">
-                        OTP: <span className="text-black dark:text-white text-sm">4567</span> {/* Mock OTP for now */}
+                        OTP: <span className="text-black dark:text-white text-sm">{ride.otp}</span>
                     </div>
                 </div>
 

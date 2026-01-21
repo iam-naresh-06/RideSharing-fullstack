@@ -75,6 +75,10 @@ public class RideServiceImpl implements RideService {
         ride.setUser(user);
         ride.setUserEmail(user.getEmail());
 
+        // ===== OTP GENERATION =====
+        String otp = String.format("%04d", new java.util.Random().nextInt(10000));
+        ride.setOtp(otp);
+
         ride.setStatus(RideStatus.REQUESTED);
         ride.setCreatedAt(LocalDateTime.now());
 
@@ -182,9 +186,14 @@ public class RideServiceImpl implements RideService {
     }
 
     @Override
-    public RideResponseDto startRide(String rideId, String driverEmail) {
+    public RideResponseDto startRide(String rideId, String driverEmail, String otp) {
 
         Ride ride = validateDriverRide(rideId, driverEmail, RideStatus.ACCEPTED);
+
+        // Verify OTP
+        if (ride.getOtp() == null || !ride.getOtp().equals(otp)) {
+            throw new RuntimeException("Invalid OTP. Please ask the user for the correct code.");
+        }
 
         ride.setStatus(RideStatus.STARTED);
         ride.setStartedAt(LocalDateTime.now());
@@ -295,6 +304,7 @@ public class RideServiceImpl implements RideService {
 
         dto.setStatus(ride.getStatus());
         dto.setVehicleType(ride.getVehicleType());
+        dto.setOtp(ride.getOtp());
 
         dto.setCreatedAt(
                 ride.getCreatedAt() != null ? ride.getCreatedAt().toEpochSecond(java.time.ZoneOffset.UTC) : null

@@ -64,6 +64,9 @@ public class Ride {
     @Field
     private com.example.springapp.enums.VehicleType vehicleType;
 
+    @Field
+    private String otp;
+
     /* ================= DENORMALIZED EMAILS ================= */
 
     @Field("user_email")
@@ -204,6 +207,9 @@ public class Ride {
     public void setVehicleType(com.example.springapp.enums.VehicleType vehicleType) {
         this.vehicleType = vehicleType;
     }
+
+    public String getOtp() { return otp; }
+    public void setOtp(String otp) { this.otp = otp; }
 
     public String getUserEmail() {
         return userEmail;

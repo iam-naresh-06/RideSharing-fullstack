@@ -34,7 +34,6 @@ export default function RideBottomSheet({
   const [priority, setPriority] = useState(false);
   const [promoCode, setPromoCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("WALLET");
-  const [currentState, setCurrentState] = useState("expanded"); // collapsed, expanded
 
   // Drag Logic
   const onTouchStart = (e) => {
@@ -71,13 +70,11 @@ export default function RideBottomSheet({
     // Helper to set state and notify parent
     const expand = () => {
       setSheetY(EXPANDED_Y);
-      setCurrentState("expanded");
       if (onOpen) onOpen();
     };
 
     const collapse = () => {
       setSheetY(COLLAPSED_Y);
-      setCurrentState("collapsed");
       if (onClose) onClose();
     };
 
@@ -102,13 +99,13 @@ export default function RideBottomSheet({
   useEffect(() => {
     if (routeInfo) {
       setSheetY(0); // Show full
-      setCurrentState("expanded");
       if (onOpen) onOpen();
     } else {
       // Initial state without route (e.g. just waiting)
       // Maybe collapsed?
       setSheetY(0);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeInfo]);
 
   const getFinalFare = () => {
@@ -234,18 +231,22 @@ export default function RideBottomSheet({
               </div>
               <span className="change-link">Change</span>
             </div>
-
-            {/* CONFIRM BUTTON */}
-            <button
-              className="confirm-btn"
-              disabled={submitting}
-              onClick={() => onRequestRide({ ...routeInfo, fare: getFinalFare(), vehicleType })}
-            >
-              {submitting ? "Requesting..." : `Confirm Ride • ₹${getFinalFare()}`}
-            </button>
           </>
         )}
       </div>
+
+      {/* FOOTER - STICKY BOTTOM */}
+      {routeInfo && (
+        <div className="sheet-footer">
+          <button
+            className="confirm-btn"
+            disabled={submitting}
+            onClick={() => onRequestRide({ ...routeInfo, fare: getFinalFare(), vehicleType })}
+          >
+            {submitting ? "Requesting..." : `Confirm Ride • ₹${getFinalFare()}`}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
