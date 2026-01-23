@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import DriverTopBar from "./DriverTopBar";
+import { useEffect, useMemo, useState, useRef } from "react";
+
 import DriverMap from "../../components/DriverMap";
 import { MapContainer, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -15,6 +15,7 @@ import { useDriverRides } from "../../hooks/useDriverRides";
 import DriverRideBottomSheet from "../../components/DriverRideBottomSheet";
 import RatingModal from "../../components/RatingModal"; // Import RatingModal
 import socketService from "../../utils/socketService";
+import "../../components/css/driverRideBottomSheet.css"; // Reuse styling logic
 
 export default function DriverDashboard() {
   const [activeRideId, setActiveRideId] = useState(null);
@@ -132,17 +133,114 @@ export default function DriverDashboard() {
     return () => clearInterval(interval);
   }, [activeRideId]);
 
+
   /* ================= VIEW STATES ================= */
   const [activeTab, setActiveTab] = useState("REQUESTS"); // REQUESTS | MY_RIDES
 
   const todayEarnings = 450;
 
   // Decide Map Height: Full screen if active ride, else 60%
-  const mapHeight = activeRide ? "100%" : "60%";
+  // Actually, if we stretch the bottom sheet, map is always behind.
+  const mapHeight = "100%";
+
+  // --- BOTTOM PANEL DRAG LOGIC ---
+  // --- BOTTOM PANEL DRAG LOGIC ---
+  const SCREEN_HEIGHT = window.innerHeight;
+  const PANEL_MAX_HEIGHT = SCREEN_HEIGHT * 0.7;
+
+  const PANEL_HALF_VISIBLE = SCREEN_HEIGHT * 0.45;
+  const PANEL_COLLAPSED_VISIBLE = SCREEN_HEIGHT * 0.2;
+
+  const PANEL_EXPANDED_Y = 0;
+  const PANEL_HALF_Y = PANEL_MAX_HEIGHT - PANEL_HALF_VISIBLE;
+  const PANEL_COLLAPSED_Y = PANEL_MAX_HEIGHT - PANEL_COLLAPSED_VISIBLE;
+
+  const [panelY, setPanelY] = useState(PANEL_COLLAPSED_Y);
+  const [isPanelDragging, setIsPanelDragging] = useState(false);
+  const panelStartY = useRef(0);
+  const panelCurrentY = useRef(0);
+
+  // Generic Drag Handlers
+  const handlePanelDragStart = (clientY) => {
+    panelStartY.current = clientY;
+    panelCurrentY.current = panelY;
+    setIsPanelDragging(true);
+  };
+
+  const handlePanelDragMove = (clientY) => {
+    if (!isPanelDragging) return;
+    const delta = clientY - panelStartY.current;
+
+    // Allow dragging up to expanded
+    const newY = panelCurrentY.current + delta;
+    const clampedY = Math.max(PANEL_EXPANDED_Y, Math.min(newY, PANEL_COLLAPSED_Y));
+
+    setPanelY(clampedY);
+  };
+
+  const handlePanelDragEnd = (clientY) => {
+    setIsPanelDragging(false);
+    const delta = clientY - panelStartY.current;
+    const velocityThreshold = 50;
+
+    const distToFull = Math.abs(panelY - PANEL_EXPANDED_Y);
+    const distToHalf = Math.abs(panelY - PANEL_HALF_Y);
+    const distToCollapsed = Math.abs(panelY - PANEL_COLLAPSED_Y);
+
+    if (Math.abs(delta) < 5) {
+      // Toggle behavior for tap
+      if (distToCollapsed < 50) setPanelY(PANEL_HALF_Y);
+      else if (distToHalf < 50) setPanelY(PANEL_EXPANDED_Y);
+      else setPanelY(PANEL_HALF_Y);
+      return;
+    }
+
+    if (delta < -velocityThreshold) {
+      // Swipe Up
+      if (Math.abs(panelY - PANEL_COLLAPSED_Y) < 100) setPanelY(PANEL_HALF_Y);
+      else setPanelY(PANEL_EXPANDED_Y);
+    } else if (delta > velocityThreshold) {
+      // Swipe Down
+      if (Math.abs(panelY - PANEL_EXPANDED_Y) < 100) setPanelY(PANEL_HALF_Y);
+      else setPanelY(PANEL_COLLAPSED_Y);
+    } else {
+      // Snap to nearest
+      if (distToFull < distToHalf && distToFull < distToCollapsed) setPanelY(PANEL_EXPANDED_Y);
+      else if (distToHalf < distToFull && distToHalf < distToCollapsed) setPanelY(PANEL_HALF_Y);
+      else setPanelY(PANEL_COLLAPSED_Y);
+    }
+  };
+
+  // Touch Adapters
+  const onPanelTouchStart = (e) => handlePanelDragStart(e.touches[0].clientY);
+  const onPanelTouchMove = (e) => handlePanelDragMove(e.touches[0].clientY);
+  const onPanelTouchEnd = (e) => handlePanelDragEnd(e.changedTouches[0].clientY);
+
+  // Mouse Adapters
+  const onPanelMouseDown = (e) => handlePanelDragStart(e.clientY);
+
+  useEffect(() => {
+    const onMouseMove = (e) => {
+      if (isPanelDragging) handlePanelDragMove(e.clientY);
+    };
+    const onMouseUp = (e) => {
+      if (isPanelDragging) handlePanelDragEnd(e.clientY);
+    };
+
+    if (isPanelDragging) {
+      window.addEventListener('mousemove', onMouseMove);
+      window.addEventListener('mouseup', onMouseUp);
+    }
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPanelDragging, panelY]);
+
 
   return (
-    <div className="h-screen w-screen relative overflow-hidden bg-slate-50 font-sans">
-      <DriverTopBar />
+    <div className="relative h-full w-full overflow-hidden bg-slate-50 font-sans">
 
       {/* 🗺 MAP LAYER */}
       <div
@@ -185,10 +283,27 @@ export default function DriverDashboard() {
         />
       ) : (
         /* STANDARD BOTTOM PANEL (Requests / My Rides) */
-        <div className="absolute bottom-0 left-0 w-full h-[45%] bg-white dark:bg-slate-900 rounded-t-3xl shadow-[0_-8px_32px_rgba(0,0,0,0.12)] z-10 flex flex-col overflow-hidden animate-slide-up transition-colors duration-300">
+        <div
+          className="absolute bottom-0 left-0 w-full bg-white dark:bg-slate-900 rounded-t-3xl shadow-[0_-8px_32px_rgba(0,0,0,0.12)] z-10 flex flex-col overflow-hidden transition-transform duration-200"
+          style={{
+            height: '70vh',
+            transform: `translateY(${panelY}px)`,
+            transition: isPanelDragging ? 'none' : undefined
+          }}
+        >
+          {/* DRAG HANDLE */}
+          <div
+            className="w-full flex justify-center py-3 cursor-grab bg-white dark:bg-slate-900 border-b border-transparent hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            onTouchStart={onPanelTouchStart}
+            onTouchMove={onPanelTouchMove}
+            onTouchEnd={onPanelTouchEnd}
+            onMouseDown={onPanelMouseDown}
+          >
+            <div className="w-12 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full" />
+          </div>
 
           {/* HEADER */}
-          <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
+          <div className="px-6 pb-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
             <div className="bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-3 py-1.5 rounded-full font-semibold text-sm flex items-center gap-1.5 border border-green-100 dark:border-green-800">
               <span>₹ {todayEarnings}</span>
               <small>Today</small>
@@ -221,7 +336,7 @@ export default function DriverDashboard() {
           </div>
 
           {/* CONTENT */}
-          <div className="flex-1 overflow-y-auto p-6 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+          <div className="sheet-content py-6 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
 
             {/* REQUESTS TAB */}
             {activeTab === "REQUESTS" && (
@@ -240,11 +355,20 @@ export default function DriverDashboard() {
                     key={ride.id}
                   >
                     <div className="flex justify-between items-center mb-3 pb-3 border-b border-dashed border-slate-200 dark:border-slate-800">
-                      <span className="flex items-center gap-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-lg text-xs font-semibold">
-                        {ride.vehicleType === 'BIKE' && '🛵 Bike'}
-                        {ride.vehicleType === 'AUTO' && '🛺 Auto'}
-                        {(!ride.vehicleType || ride.vehicleType === 'CAR') && '🚗 Car'}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        {ride.userProfilePicture ? (
+                          <img src={ride.userProfilePicture} alt="User" className="w-8 h-8 rounded-full object-cover border border-slate-200" />
+                        ) : (
+                          <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+                            <span className="text-xs font-bold">U</span>
+                          </div>
+                        )}
+                        <span className="flex items-center gap-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-lg text-xs font-semibold">
+                          {ride.vehicleType === 'BIKE' && '🛵 Bike'}
+                          {ride.vehicleType === 'AUTO' && '🛺 Auto'}
+                          {(!ride.vehicleType || ride.vehicleType === 'CAR') && '🚗 Car'}
+                        </span>
+                      </div>
                       <span className="text-lg font-bold text-slate-900 dark:text-white">₹{ride.fare}</span>
                     </div>
 

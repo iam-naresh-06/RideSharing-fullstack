@@ -73,7 +73,8 @@ public class UserServiceImpl implements UserService {
                 user.getRole(),
                 user.isEnabled(),
                 user.getAverageRating(),
-                user.getTotalRatings()
+                user.getTotalRatings(),
+                user.getProfilePicture()
         );
     }
 
@@ -99,6 +100,9 @@ public class UserServiceImpl implements UserService {
         }
         if (request.getPhone() != null && !request.getPhone().isEmpty()) {
             user.setPhone(request.getPhone());
+        }
+        if (request.getProfilePicture() != null && !request.getProfilePicture().isEmpty()) {
+            user.setProfilePicture(request.getProfilePicture());
         }
 
         return mapToDto(userRepository.save(user));

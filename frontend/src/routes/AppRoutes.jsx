@@ -2,7 +2,11 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import RequireRole from "../auth/RequireRole";
 
 import UserDashboard from "../pages/user/UserDashboard";
+import WalletPage from "../pages/WalletPage";
 import DriverDashboard from "../pages/driver/DriverDashboard";
+import RideHistoryPage from "../pages/RideHistoryPage";
+import ProfilePage from "../pages/ProfilePage";
+import LandingPage from "../pages/LandingPage";
 import Unauthorized from "../pages/Unauthorized";
 
 import AdminLayout from "../pages/admin/AdminLayout";
@@ -37,18 +41,18 @@ export default function AppRoutes() {
               <Navigate to="/user" replace />
             )
           ) : (
-            <Navigate to="/login" replace />
+            <LandingPage />
           )
         }
       />
 
       {/* PUBLIC */}
-      <Route path="/login" 
-      element={
-        <AuthLayout>
-          <AuthPage />
-        </AuthLayout>
-      } />
+      <Route path="/login"
+        element={
+          <AuthLayout>
+            <AuthPage />
+          </AuthLayout>
+        } />
       <Route path="/unauthorized" element={<Unauthorized />} />
 
       {/* USER */}
@@ -62,6 +66,36 @@ export default function AppRoutes() {
           </RequireRole>
         }
       />
+      <Route
+        path="/user/wallet"
+        element={
+          <RequireRole role="USER">
+            <UserLayout>
+              <WalletPage />
+            </UserLayout>
+          </RequireRole>
+        }
+      />
+      <Route
+        path="/user/history"
+        element={
+          <RequireRole role="USER">
+            <UserLayout>
+              <RideHistoryPage role="USER" />
+            </UserLayout>
+          </RequireRole>
+        }
+      />
+      <Route
+        path="/user/profile"
+        element={
+          <RequireRole role="USER">
+            <UserLayout>
+              <ProfilePage role="USER" />
+            </UserLayout>
+          </RequireRole>
+        }
+      />
 
       {/* DRIVER */}
       <Route
@@ -70,6 +104,36 @@ export default function AppRoutes() {
           <RequireRole role="DRIVER">
             <DriverLayout>
               <DriverDashboard />
+            </DriverLayout>
+          </RequireRole>
+        }
+      />
+      <Route
+        path="/driver/wallet"
+        element={
+          <RequireRole role="DRIVER">
+            <DriverLayout>
+              <WalletPage />
+            </DriverLayout>
+          </RequireRole>
+        }
+      />
+      <Route
+        path="/driver/history"
+        element={
+          <RequireRole role="DRIVER">
+            <DriverLayout>
+              <RideHistoryPage role="DRIVER" />
+            </DriverLayout>
+          </RequireRole>
+        }
+      />
+      <Route
+        path="/driver/profile"
+        element={
+          <RequireRole role="DRIVER">
+            <DriverLayout>
+              <ProfilePage role="DRIVER" />
             </DriverLayout>
           </RequireRole>
         }

@@ -93,4 +93,9 @@ public class RideController {
     public RideResponseDto completeRide(@PathVariable String rideId) {
         return rideService.completeRide(rideId);
     }
+
+    @PostMapping("/{rideId}/sos")
+    public void triggerSos(@PathVariable String rideId) {
+        rideService.triggerSos(rideId);
+    }
 }

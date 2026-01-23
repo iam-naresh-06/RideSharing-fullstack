@@ -236,7 +236,8 @@ public class AdminServiceImpl implements AdminService {
                 d.getAvailability(),
                 d.isEnabled(),
                 d.getAverageRating(),
-                d.getTotalRatings()
+                d.getTotalRatings(),
+                d.getProfilePicture()
         );
     }
 
@@ -249,7 +250,8 @@ public class AdminServiceImpl implements AdminService {
                 u.getRole(),
                 u.isEnabled(),
                 u.getAverageRating(),
-                u.getTotalRatings()
+                u.getTotalRatings(),
+                u.getProfilePicture()
         );
     }
 }

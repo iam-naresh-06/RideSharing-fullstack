@@ -1,7 +1,6 @@
-/* ROOT */
 .user-dashboard-root {
-  height: 100vh;
-  width: 100vw;
+  height: 100%;
+  width: 100%;
   position: relative;
   overflow: hidden;
   overscroll-behavior: none;
@@ -20,8 +19,8 @@
 /* Leaflet hard requirement */
 .leaflet-map,
 .leaflet-container {
-  height: 100vh !important;
-  width: 100vw !important;
+  height: 100% !important;
+  width: 100% !important;
 }
 
 /* Blur when bottom sheet opens */
@@ -41,50 +40,35 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 /* ================= BOTTOM SHEET WRAPPER ================= */
 
 .ride-panel {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 50%;
+  /* Center horizontally */
+  transform: translateX(-50%);
+  bottom: 24px;
+  /* Float above bottom edge */
+  width: 90%;
+  max-width: 420px;
+  /* Card width */
   z-index: 3;
   display: flex;
   justify-content: center;
   pointer-events: none;
+  /* Glassmorphism background for desktop centering containers if needed, 
+     but mostly the children need it. We'll ensure children inherit or have own styles. */
 }
 
-.ride-panel > * {
+.ride-panel>* {
   pointer-events: auto;
-}
-.map-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-}
-
-.map-blur {
-  filter: blur(5px) brightness(0.88);
-  transform: scale(1.015);
-}
-
-.map-backdrop {
-  position: fixed;
-  inset: 0;
-  background: transparent;
-  z-index: 2;
-}
-
-.ride-panel {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 3;
-  display: flex;
-  justify-content: center;
 }

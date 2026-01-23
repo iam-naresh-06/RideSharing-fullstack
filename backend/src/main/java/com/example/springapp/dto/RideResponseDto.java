@@ -11,7 +11,10 @@ public class RideResponseDto {
     private Double userRating;
 
     private String userEmail;
+    private String userProfilePicture;
+
     private String driverEmail;
+    private String driverProfilePicture;
 
     private String driverName;
     private String driverPhone;
@@ -62,6 +65,12 @@ public class RideResponseDto {
     public String getDriverEmail() {
         return driverEmail;
     }
+
+    public String getUserProfilePicture() { return userProfilePicture; }
+    public void setUserProfilePicture(String userProfilePicture) { this.userProfilePicture = userProfilePicture; }
+
+    public String getDriverProfilePicture() { return driverProfilePicture; }
+    public void setDriverProfilePicture(String driverProfilePicture) { this.driverProfilePicture = driverProfilePicture; }
 
     public Double getPickupLat() {
         return pickupLat;

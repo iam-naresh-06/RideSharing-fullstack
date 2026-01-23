@@ -67,6 +67,9 @@ public class Ride {
     @Field
     private String otp;
 
+    @Field("sos_triggered")
+    private boolean sosTriggered;
+
     /* ================= DENORMALIZED EMAILS ================= */
 
     @Field("user_email")
@@ -210,6 +213,9 @@ public class Ride {
 
     public String getOtp() { return otp; }
     public void setOtp(String otp) { this.otp = otp; }
+
+    public boolean isSosTriggered() { return sosTriggered; }
+    public void setSosTriggered(boolean sosTriggered) { this.sosTriggered = sosTriggered; }
 
     public String getUserEmail() {
         return userEmail;

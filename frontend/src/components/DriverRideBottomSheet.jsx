@@ -10,81 +10,137 @@ export default function DriverRideBottomSheet({
 }) {
   const sheetRef = useRef(null);
 
+  // --- HEIGHT / DRAG CONSTANTS ---
+  const SCREEN_HEIGHT = window.innerHeight;
+  const MAX_HEIGHT = SCREEN_HEIGHT * 0.7;
+
+  // Snap Points
+  const FULL_VISIBLE = MAX_HEIGHT;
+  const HALF_VISIBLE = SCREEN_HEIGHT * 0.45;
+  const COLLAPSED_VISIBLE = SCREEN_HEIGHT * 0.2;
+
+  const EXPANDED_Y = 0;
+  const HALF_Y = MAX_HEIGHT - HALF_VISIBLE;
+  const COLLAPSED_Y = MAX_HEIGHT - COLLAPSED_VISIBLE;
+
   // States
-  const [isMinimized, setIsMinimized] = useState(false);
-  const [startY, setStartY] = useState(0);
-  const [currentY, setCurrentY] = useState(0);
+  const [sheetY, setSheetY] = useState(COLLAPSED_Y);
   const [isDragging, setIsDragging] = useState(false);
+  const startY = useRef(0);
+  const currentY = useRef(0);
+
   const [showOtpInput, setShowOtpInput] = useState(false);
   const [otp, setOtp] = useState("");
 
-  // Reset minimized state when ride changes
+  // Reset to expanded when ride changes or status updates (optional)
   useEffect(() => {
-    setIsMinimized(false);
-    setCurrentY(0);
-  }, [activeRide?.id]);
+    if (activeRide?.status === "ACCEPTED") {
+      setSheetY(HALF_Y); // Start at half height for accepted
+    } else {
+      setSheetY(EXPANDED_Y); // Active trip, full/expanded
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeRide?.id, activeRide?.status]);
 
-  // Drag Logic
-  const onTouchStart = (e) => {
-    setStartY(e.touches[0].clientY);
+  // Drag Logic (Touch & Mouse)
+  const handleDragStart = (clientY) => {
+    startY.current = clientY;
+    currentY.current = sheetY;
     setIsDragging(true);
   };
 
-  const onTouchMove = (e) => {
+  const handleDragMove = (clientY) => {
     if (!isDragging) return;
-    const touchY = e.touches[0].clientY;
-    const diff = touchY - startY;
+    const delta = clientY - startY.current;
 
-    // If we are minimized, allow dragging up (negative diff)
-    // If we are expanded, allow dragging down (positive diff)
+    const newY = currentY.current + delta;
+    const clampedY = Math.max(EXPANDED_Y, Math.min(newY, COLLAPSED_Y)); // Clamp
 
-    if (isMinimized) {
-      // Can only drag up (negative) to expand
-      if (diff < 0) setCurrentY(diff);
-    } else {
-      // Can only drag down (positive) to minimize
-      if (diff > 0) setCurrentY(diff);
-    }
+    setSheetY(clampedY);
   };
 
-  const onTouchEnd = () => {
+  const handleDragEnd = (clientY) => {
     setIsDragging(false);
-    const threshold = 100; // px to trigger state change
 
-    if (isMinimized) {
-      // If was minimized and dragged up enough -> EXPAND
-      if (currentY < -threshold) {
-        setIsMinimized(false);
-      }
-    } else {
-      // If was expanded and dragged down enough -> MINIMIZE
-      if (currentY > threshold) {
-        setIsMinimized(true);
-      }
+    const delta = clientY - startY.current;
+    const velocityThreshold = 50;
+
+    const distToFull = Math.abs(sheetY - EXPANDED_Y);
+    const distToHalf = Math.abs(sheetY - HALF_Y);
+    const distToCollapsed = Math.abs(sheetY - COLLAPSED_Y);
+
+    if (Math.abs(delta) < 5) {
+      // Tap behavior: Toggle between current and nearest opposite
+      if (distToCollapsed < 50) setSheetY(HALF_Y);
+      else if (distToHalf < 50) setSheetY(EXPANDED_Y);
+      else setSheetY(HALF_Y);
+      return;
     }
-    // Reset drag offset - visual state is handled by class/transform
-    setCurrentY(0);
+
+    if (delta < -velocityThreshold) {
+      // Swipe Up
+      if (Math.abs(sheetY - COLLAPSED_Y) < 100) setSheetY(HALF_Y);
+      else setSheetY(EXPANDED_Y);
+    } else if (delta > velocityThreshold) {
+      // Swipe Down
+      if (Math.abs(sheetY - EXPANDED_Y) < 100) setSheetY(HALF_Y);
+      else setSheetY(COLLAPSED_Y);
+    } else {
+      // Snap to nearest
+      if (distToFull < distToHalf && distToFull < distToCollapsed) setSheetY(EXPANDED_Y);
+      else if (distToHalf < distToFull && distToHalf < distToCollapsed) setSheetY(HALF_Y);
+      else setSheetY(COLLAPSED_Y);
+    }
   };
+
+  // Touch Handlers
+  const onTouchStart = (e) => handleDragStart(e.touches[0].clientY);
+  const onTouchMove = (e) => handleDragMove(e.touches[0].clientY);
+  const onTouchEnd = (e) => handleDragEnd(e.changedTouches[0].clientY);
+
+  // Mouse Handlers
+  const onMouseDown = (e) => handleDragStart(e.clientY);
+
+  useEffect(() => {
+    const onMouseMove = (e) => {
+      if (isDragging) handleDragMove(e.clientY);
+    };
+    const onMouseUp = (e) => {
+      if (isDragging) handleDragEnd(e.clientY);
+    };
+
+    if (isDragging) {
+      window.addEventListener('mousemove', onMouseMove);
+      window.addEventListener('mouseup', onMouseUp);
+    }
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDragging, sheetY]);
 
   if (!activeRide) return null;
 
-  // Calculate transform based on state + drag
-  // We use CSS class for base state position, and inline style for drag feedback
+  // Calculate transform
   const getTransform = () => {
-    // Logic handled via CSS classes mostly, but we add drag offset
-    return `translateY(${currentY}px)`;
+    return `translateY(${sheetY}px)`;
   }
 
   return (
     <div
       ref={sheetRef}
-      className={`driver-ride-sheet ${isMinimized ? 'minimized' : 'expanded'} ${isDragging ? 'dragging' : ''}`}
+      className={`driver-ride-sheet ${isDragging ? 'dragging' : ''}`}
       style={{ transform: getTransform() }}
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
+      onMouseDown={onMouseDown}
     >
-      <div className="sheet-handle" onClick={() => setIsMinimized(!isMinimized)}>
+      <div
+        className="sheet-handle"
+        onClick={() => setSheetY(prev => Math.abs(prev - EXPANDED_Y) < 10 ? COLLAPSED_Y : EXPANDED_Y)}
+      >
         <div className="handle-bar" />
       </div>
 
@@ -134,48 +190,46 @@ export default function DriverRideBottomSheet({
       </div>
 
       {/* FOOTER - STICKY BOTTOM */}
-      {!isMinimized && (
-        <div className="sheet-footer">
-          {activeRide.status === "ACCEPTED" && (
-            !showOtpInput ? (
-              <button className="slide-btn start" onClick={(e) => { e.stopPropagation(); setShowOtpInput(true); }}>
-                Start Ride
-              </button>
-            ) : (
-              <div className="flex gap-2 w-full" onClick={(e) => e.stopPropagation()}>
-                <input
-                  type="text"
-                  placeholder="Enter OTP"
-                  className="flex-1 p-3 rounded-xl border border-slate-300 text-center font-bold text-lg tracking-widest text-slate-900"
-                  maxLength={4}
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
-                  autoFocus
-                />
-                <button
-                  className="bg-green-600 text-white px-6 rounded-xl font-bold disabled:opacity-50"
-                  disabled={otp.length !== 4}
-                  onClick={() => onStartRide(otp)}
-                >
-                  GO
-                </button>
-                <button
-                  className="bg-slate-200 text-slate-700 px-4 rounded-xl font-bold hover:bg-slate-300"
-                  onClick={() => setShowOtpInput(false)}
-                >
-                  ✕
-                </button>
-              </div>
-            )
-          )}
-
-          {activeRide.status === "STARTED" && (
-            <button className="slide-btn complete" onClick={(e) => { e.stopPropagation(); onCompleteRide(); }}>
-              Complete Ride
+      <div className="sheet-footer">
+        {activeRide.status === "ACCEPTED" && (
+          !showOtpInput ? (
+            <button className="slide-btn start" onClick={(e) => { e.stopPropagation(); setShowOtpInput(true); }}>
+              Start Ride
             </button>
-          )}
-        </div>
-      )}
+          ) : (
+            <div className="flex gap-2 w-full" onClick={(e) => e.stopPropagation()}>
+              <input
+                type="text"
+                placeholder="Enter OTP"
+                className="flex-1 p-3 rounded-xl border border-slate-300 text-center font-bold text-lg tracking-widest text-slate-900"
+                maxLength={4}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                autoFocus
+              />
+              <button
+                className="bg-green-600 text-white px-6 rounded-xl font-bold disabled:opacity-50"
+                disabled={otp.length !== 4}
+                onClick={() => onStartRide(otp)}
+              >
+                GO
+              </button>
+              <button
+                className="bg-slate-200 text-slate-700 px-4 rounded-xl font-bold hover:bg-slate-300"
+                onClick={() => setShowOtpInput(false)}
+              >
+                ✕
+              </button>
+            </div>
+          )
+        )}
+
+        {activeRide.status === "STARTED" && (
+          <button className="slide-btn complete" onClick={(e) => { e.stopPropagation(); onCompleteRide(); }}>
+            Complete Ride
+          </button>
+        )}
+      </div>
     </div>
   );
 }

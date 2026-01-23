@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { FiLogOut, FiChevronDown, FiUser, FiSettings, FiClock } from "react-icons/fi";
+import { useNavigate } from "react-router-dom";
+import { FiLogOut, FiChevronDown, FiUser, FiSettings, FiClock, FiCreditCard } from "react-icons/fi";
 import { useAuth } from "../../auth/AuthContext";
 import { getMyProfile, updateUserProfile } from "../../api/userApi";
 import ProfileModal from "../../components/ProfileModal";
@@ -11,6 +12,7 @@ import "./css/userTopBar.css";
 
 export default function UserTopBar() {
   const { auth, logout } = useAuth();
+  const navigate = useNavigate();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -62,7 +64,14 @@ export default function UserTopBar() {
             className="profile"
             onClick={() => setMenuOpen((p) => !p)}
           >
-            <FiUser />
+            {loading ? (
+              <Skeleton width="40px" height="40px" borderRadius="50%" />
+            ) : profile?.profilePicture ? (
+              <img src={profile.profilePicture} alt="Avatar" className="w-8 h-8 rounded-full object-cover" />
+            ) : (
+              <FiUser />
+            )}
+
             {loading ? <Skeleton width="80px" height="18px" borderRadius="10px" /> : <span>{profile?.name || auth.email}</span>}
             <FiChevronDown />
           </div>
@@ -74,6 +83,12 @@ export default function UserTopBar() {
                 setModalOpen(true);
               }}>
                 <FiSettings /> Profile
+              </button>
+              <button onClick={() => {
+                setMenuOpen(false);
+                navigate("/user/wallet");
+              }}>
+                <FiCreditCard /> My Wallet
               </button>
               <button onClick={() => {
                 setMenuOpen(false);

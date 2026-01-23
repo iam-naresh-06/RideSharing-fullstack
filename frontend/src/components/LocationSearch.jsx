@@ -161,6 +161,36 @@ export default function LocationSearch({
                         </div>
                     )}
 
+                    {/* Current Location Option (Only for Pickup) */}
+                    {activeInput === 'pickup' && !loading && !pickupQuery && (
+                        <div className="suggestion-item" onClick={() => {
+                            if (navigator.geolocation) {
+                                setLoading(true);
+                                navigator.geolocation.getCurrentPosition(async (pos) => {
+                                    const { latitude, longitude } = pos.coords;
+                                    const res = await import("../utils/locationSearch").then(m => m.reverseGeocode(latitude, longitude));
+                                    if (res) {
+                                        onPickupSelect(res);
+                                        setPickupQuery(res.display_name.split(',')[0]);
+                                        setActiveInput(null);
+                                    }
+                                    setLoading(false);
+                                }, (err) => {
+                                    console.error(err);
+                                    setLoading(false);
+                                });
+                            }
+                        }}>
+                            <div className="suggestion-icon" style={{ color: '#3b82f6' }}>
+                                <FiMapPin />
+                            </div>
+                            <div className="suggestion-details">
+                                <span className="suggestion-main" style={{ color: '#3b82f6' }}>Use Current Location</span>
+                                <span className="suggestion-sub">Using GPS</span>
+                            </div>
+                        </div>
+                    )}
+
                     {/* Show Suggestions */}
                     {!loading && suggestions.length > 0 && suggestions.map((item, idx) => (
                         <div

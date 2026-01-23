@@ -30,3 +30,21 @@ export const searchLocation = async (query) => {
         return [];
     }
 };
+
+export const reverseGeocode = async (lat, lng) => {
+    try {
+        const response = await fetch(`${NOMINATIM_BASE_URL}?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
+        if (!response.ok) throw new Error("Reverse geocode failed");
+
+        const data = await response.json();
+        return {
+            display_name: data.display_name,
+            lat: parseFloat(data.lat),
+            lng: parseFloat(data.lon),
+            address: data.address
+        };
+    } catch (error) {
+        console.error("Reverse geocode error:", error);
+        return null;
+    }
+};

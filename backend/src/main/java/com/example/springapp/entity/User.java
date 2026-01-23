@@ -42,6 +42,9 @@ public class User {
     @Field
     private Double totalRatingScore = 0.0;
 
+    @Field
+    private String profilePicture;
+
     public User() {}
 
     public User(String name, String email, String password, String phone, UserRole role) {
@@ -83,4 +86,7 @@ public class User {
 
     public Double getTotalRatingScore() { return totalRatingScore; }
     public void setTotalRatingScore(Double totalRatingScore) { this.totalRatingScore = totalRatingScore; }
+
+    public String getProfilePicture() { return profilePicture; }
+    public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
 }

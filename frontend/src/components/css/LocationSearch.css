@@ -1,11 +1,19 @@
 .location-search-container {
     position: absolute;
-    top: 80px;
-    /* Below top bar */
-    left: 20px;
-    right: 20px;
+    bottom: 220px;
+    /* Float above the ride panel (approx height of collapsed sheet + margin) */
+    top: auto;
+    /* Remove top positioning */
+    left: 50%;
+    transform: translateX(-50%);
     max-width: 400px;
-    background: white;
+
+    /* GLASSMORPHISM */
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+
     border-radius: 16px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
     z-index: 1000;
@@ -17,17 +25,15 @@
 
 /* Dark mode support */
 .dark .location-search-container {
-    background: #1e293b;
-    border: 1px solid #334155;
+    background: rgba(30, 41, 59, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     color: white;
 }
 
+/* Remove standard responsive overrides that force top positioning */
 @media (min-width: 640px) {
     .location-search-container {
-        top: 90px;
-        left: 24px;
-        right: auto;
-        width: 360px;
+        width: 400px;
     }
 }
 
@@ -77,46 +83,58 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    background: rgba(248, 250, 252, 0.5);
+    /* Semi-transparent */
+    /* Light slate bg for the whole block */
+    border-radius: 12px;
+    border: 1px solid rgba(226, 232, 240, 0.6);
+    overflow: hidden;
+    /* rounded corners clip children */
+}
+
+.dark .inputs-wrapper {
+    background: rgba(15, 23, 42, 0.5);
+    border-color: rgba(51, 65, 85, 0.6);
+    border: 1px solid rgba(51, 65, 85, 0.6);
 }
 
 .input-group {
     position: relative;
     display: flex;
     align-items: center;
+    height: 50px;
+    /* fixed height for consistency */
 }
 
 .search-input {
     width: 100%;
-    padding: 10px 12px;
+    height: 100%;
+    padding: 0 12px;
     border: none;
-    background: #f1f5f9;
-    /* slate-100 */
-    border-radius: 8px;
+    background: transparent;
+    /* Transparent to show wrapper bg */
     font-size: 0.95rem;
     font-weight: 500;
     color: #0f172a;
     outline: none;
-    transition: all 0.2s;
 }
 
 .dark .search-input {
-    background: #0f172a;
-    /* slate-900 */
     color: #f8fafc;
 }
 
 .search-input:focus {
-    background: #fff;
-    box-shadow: 0 0 0 2px #3b82f6;
+    background: transparent;
+    /* Maintain transparent */
 }
 
 .dark .search-input:focus {
-    background: #1e293b;
+    background: transparent;
 }
 
 .search-input::placeholder {
     color: #94a3b8;
+    font-weight: 400;
 }
 
 .clear-btn {
@@ -134,7 +152,17 @@
     color: #ef4444;
 }
 
-/* SUGGESTIONS LIST */
+.divider {
+    height: 1px;
+    background: #e2e8f0;
+    margin: 0 12px;
+    /* Indent divider */
+}
+
+.dark .divider {
+    background: #334155;
+}
+
 .suggestions-list {
     margin-top: 12px;
     max-height: 250px;

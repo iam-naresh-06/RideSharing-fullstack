@@ -3,11 +3,12 @@ import { getUserRides } from "../api/userApi";
 import { getDriverRides } from "../api/driverApi";
 import { getWalletBalance, addMoney } from "../api/walletApi";
 import { useToast } from "../context/ToastContext";
+import RatingDisplay from "./RatingDisplay";
 
 export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PASSENGER" }) {
     const toast = useToast();
     const [activeTab, setActiveTab] = useState("profile"); // profile, history, wallet
-    const [formData, setFormData] = useState({ name: "", phone: "", email: "" });
+    const [formData, setFormData] = useState({ name: "", phone: "", email: "", profilePicture: "" });
     const [rides, setRides] = useState([]);
     const [wallet, setWallet] = useState({ balance: 0 });
     const [loading, setLoading] = useState(false);
@@ -18,7 +19,8 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
             setFormData({
                 name: user.name || "",
                 phone: user.phone || "",
-                email: user.email || ""
+                email: user.email || "",
+                profilePicture: user.profilePicture || ""
             });
         }
     }, [user]);
@@ -75,7 +77,11 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
         }
         setLoading(true);
         try {
-            await onSave({ name: formData.name, phone: formData.phone });
+            await onSave({
+                name: formData.name,
+                phone: formData.phone,
+                profilePicture: formData.profilePicture // Pass image URL
+            });
             toast.success("Profile updated!");
             onClose();
         } catch (e) {
@@ -99,10 +105,30 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
                         &times;
                     </button>
 
-                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 text-white flex justify-center items-center text-3xl font-bold shadow-lg shadow-blue-500/20">
-                        {getInitials(formData.name)}
+                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 text-white flex justify-center items-center text-3xl font-bold shadow-lg shadow-blue-500/20 overflow-hidden">
+                        {formData.profilePicture ? (
+                            <img
+                                src={formData.profilePicture}
+                                alt="Profile"
+                                className="w-full h-full object-cover"
+                                onError={(e) => { e.target.style.display = 'none'; }} // Fallback if broken link
+                            />
+                        ) : (
+                            getInitials(formData.name)
+                        )}
                     </div>
                     <h3 className="mt-3 mb-1 text-xl text-slate-800 font-bold">{formData.name}</h3>
+
+                    {/* Rating Display */}
+                    {user && (
+                        <div className="mb-2">
+                            <RatingDisplay
+                                rating={user.averageRating || 0}
+                                totalRatings={user.totalRatings || 0}
+                                size="small"
+                            />
+                        </div>
+                    )}
 
                     <span className={`text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wide mt-1 ${role === 'DRIVER'
                         ? 'bg-emerald-50 text-emerald-600'
@@ -145,6 +171,18 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
                 <div className="overflow-y-auto flex-1 pr-1">
                     {activeTab === 'profile' && (
                         <form onSubmit={handleSubmit}>
+                            <div className="mb-5">
+                                <label className="block mb-2 font-medium text-slate-600 text-sm">Profile Picture URL</label>
+                                <input
+                                    type="url"
+                                    className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-base transition-all focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+                                    value={formData.profilePicture}
+                                    onChange={(e) => setFormData({ ...formData, profilePicture: e.target.value })}
+                                    placeholder="https://example.com/avatar.jpg"
+                                />
+                                <p className="text-xs text-slate-400 mt-1">Paste a direct link to an image (e.g. from PostImage, Imgur)</p>
+                            </div>
+
                             <div className="mb-5">
                                 <label className="block mb-2 font-medium text-slate-600 text-sm">Full Name</label>
                                 <input

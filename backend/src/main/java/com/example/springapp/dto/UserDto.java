@@ -12,10 +12,11 @@ public class UserDto {
     private boolean enabled;
     private Double averageRating;
     private Integer totalRatings;
+    private String profilePicture;
 
     public UserDto() {}
 
-    public UserDto(String id, String name, String email, String phone, UserRole role, boolean enabled, Double averageRating, Integer totalRatings) {
+    public UserDto(String id, String name, String email, String phone, UserRole role, boolean enabled, Double averageRating, Integer totalRatings, String profilePicture) {
         this.id = id;
         this.name = name;
         this.email = email;
@@ -24,6 +25,7 @@ public class UserDto {
         this.enabled = enabled;
         this.averageRating = averageRating;
         this.totalRatings = totalRatings;
+        this.profilePicture = profilePicture;
     }
 
     public String getId() { return id; }
@@ -49,4 +51,7 @@ public class UserDto {
 
     public Integer getTotalRatings() { return totalRatings; }
     public void setTotalRatings(Integer totalRatings) { this.totalRatings = totalRatings; }
+
+    public String getProfilePicture() { return profilePicture; }
+    public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
 }

@@ -224,12 +224,25 @@ public class RideServiceImpl implements RideService {
             // Add to Driver
             walletService.addBalance(driverEmail, fare);
         } catch (Exception e) {
-            System.err.println("Payment failed: " + e.getMessage());
-            // In real app, we might handle this differently (e.g., mark ride as 'PAYMENT_FAILED')
-            // For now, allow completion but log error.
+            // Log error but allow ride completion (Post-payment settlement model)
+            System.err.println("WALLET TRANSACTION FAILED for Ride " + rideId + ": " + e.getMessage());
         }
 
         return toDto(rideRepository.save(ride));
+    }
+
+    @Override
+    public void triggerSos(String rideId) {
+        Ride ride = getRide(rideId);
+        // Log Emergency
+        System.err.println("!!! SOS TRIGGERED FOR RIDE ID: " + rideId + " !!!");
+        System.err.println("User: " + (ride.getUser() != null ? ride.getUser().getName() : ride.getUserEmail()));
+        System.err.println("Driver: " + (ride.getDriver() != null ? ride.getDriver().getName() : ride.getDriverEmail()));
+        System.err.println("Location: " + ride.getPickupAddress() + " -> " + ride.getDropAddress());
+        
+        // Update Flag
+        ride.setSosTriggered(true);
+        rideRepository.save(ride);
     }
 
     @Override
@@ -278,6 +291,7 @@ public class RideServiceImpl implements RideService {
             dto.setUserName(ride.getUser().getName());
             dto.setUserPhone(ride.getUser().getPhone());
             dto.setUserRating(ride.getUser().getAverageRating());
+            dto.setUserProfilePicture(ride.getUser().getProfilePicture());
         }
 
         dto.setUserEmail(ride.getUser() != null ? ride.getUser().getEmail() : ride.getUserEmail());
@@ -289,6 +303,7 @@ public class RideServiceImpl implements RideService {
             dto.setDriverName(ride.getDriver().getName());
             dto.setDriverPhone(ride.getDriver().getPhone());
             dto.setVehicleNumber(ride.getDriver().getVehicleNumber());
+            dto.setDriverProfilePicture(ride.getDriver().getProfilePicture());
         }
 
         dto.setPickupLat(ride.getPickupLat());

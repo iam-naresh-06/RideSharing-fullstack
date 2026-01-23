@@ -1,0 +1,250 @@
+/* SidebarLayout.css */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    --sidebar-width: 280px;
+    --sidebar-bg: #121212;
+    /* Darker background */
+    --sidebar-text: #a1a1aa;
+    --sidebar-text-active: #ffffff;
+    --active-color: #06b6d4;
+    /* Cyan-500 */
+    --active-glow: 0 0 15px rgba(6, 182, 212, 0.4);
+    --header-height: 70px;
+}
+
+.layout-container {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    background-color: #f8fafc;
+    /* Slate-50 main bg */
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+}
+
+.dark .layout-container {
+    background-color: #09090b;
+    /* Zinc-950 main bg */
+}
+
+/* ================= SIDEBAR ================= */
+.sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #27272a;
+    transition: transform 0.3s ease;
+    z-index: 9999;
+    flex-shrink: 0;
+}
+
+.sidebar-header {
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    padding: 0 1.5rem;
+    border-bottom: 1px solid #27272a;
+}
+
+.brand-logo {
+    font-size: 1.5rem;
+    font-weight: 800;
+    background: linear-gradient(to right, #22d3ee, #3b82f6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -0.025em;
+}
+
+.sidebar-nav {
+    flex: 1;
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    overflow-y: auto;
+}
+
+/* NAV LINKS */
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 99px;
+    /* Pill shape */
+    text-decoration: none;
+    color: var(--sidebar-text);
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar-link:hover {
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.sidebar-link.active {
+    background-color: var(--active-color);
+    color: var(--sidebar-text-active);
+    box-shadow: var(--active-glow);
+    font-weight: 600;
+}
+
+.link-icon {
+    font-size: 1.25rem;
+    display: flex;
+}
+
+/* USER PROFILE SECTION (BOTTOM) */
+.sidebar-footer {
+    padding: 1rem;
+    border-top: 1px solid #27272a;
+}
+
+.user-snippet {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.03);
+    transition: background-color 0.2s;
+    cursor: pointer;
+}
+
+.user-snippet:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: #3f3f46;
+}
+
+.user-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.user-name {
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-role {
+    font-size: 0.75rem;
+    color: #71717a;
+}
+
+.logout-icon-btn {
+    color: #ef4444;
+    padding: 8px;
+    border-radius: 8px;
+    transition: bg 0.2s;
+}
+
+.logout-icon-btn:hover {
+    background: rgba(239, 68, 68, 0.1);
+}
+
+
+/* ================= MAIN CONTENT AREA ================= */
+.main-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+.top-header {
+    height: var(--header-height);
+    background-color: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    z-index: 40;
+}
+
+.dark .top-header {
+    background-color: #121212;
+    /* Match Sidebar or slightly lighter */
+    border-color: #27272a;
+}
+
+/* Collapsed Sidebar on Desktop */
+.sidebar.collapsed {
+    width: 0;
+    overflow: hidden;
+    padding: 0;
+    border-right: none;
+}
+
+/* Ensure Toggle Button is visible on Desktop now */
+.mobile-toggle {
+    display: block !important;
+    /* Force show for toggle feature */
+    font-size: 1.5rem;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.page-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+    /* Let pages handle padding or set reasonable default */
+    position: relative;
+}
+
+/* RESPONSIVE OVERRIDES */
+@media (max-width: 1024px) {
+    .sidebar {
+        width: 280px;
+        /* Reset width if it was collapsed by desktop state */
+        position: absolute;
+        height: 100%;
+        transform: translateX(-100%);
+        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+        width: 280px;
+    }
+
+    .sidebar.collapsed {
+        /* Mobile "collapsed" just means closed/transform off-screen, consistent with .sidebar default */
+        width: 280px;
+    }
+
+    .mobile-toggle {
+        display: block !important;
+    }
+
+    .overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 9990;
+        backdrop-filter: blur(2px);
+    }
+}

@@ -6,49 +6,58 @@ import Skeleton from "./Skeleton";
 import RatingModal from "./RatingModal";
 import "./css/rideHistoryModal.css";
 
-export default function RideHistoryModal({ isOpen, onClose }) {
+import { getDriverRides } from "../api/driverApi";
+
+export default function RideHistoryModal({ isOpen, onClose, role = "USER" }) {
     const [rides, setRides] = useState([]);
     const [loading, setLoading] = useState(false);
     const [ratingModalOpen, setRatingModalOpen] = useState(false);
     const [selectedRide, setSelectedRide] = useState(null);
     const [ratedRides, setRatedRides] = useState(new Set());
 
-    useEffect(() => {
-        if (isOpen) {
-            fetchHistory();
-        }
-    }, [isOpen]);
-
-    const fetchHistory = async () => {
+    const fetchHistory = React.useCallback(async () => {
         try {
             setLoading(true);
-            const data = await getUserRides();
+            let data = [];
+            if (role === 'DRIVER') {
+                data = await getDriverRides();
+            } else {
+                data = await getUserRides();
+            }
+
             // Sort by latest
             const sorted = data.sort((a, b) => new Date(b.createdTime || 0) - new Date(a.createdTime || 0));
             setRides(sorted);
 
-            // Check rating status for completed rides
-            const completedRides = sorted.filter(r => r.status === "COMPLETED");
-            const rated = new Set();
+            // Check rating status for completed rides (User only feature typically, but we can keep logic safe)
+            if (role === 'USER') {
+                const completedRides = sorted.filter(r => r.status === "COMPLETED");
+                const rated = new Set();
 
-            for (const ride of completedRides) {
-                try {
-                    const status = await checkRideRatingStatus(ride.id);
-                    if (status.userRated) {
-                        rated.add(ride.id);
+                for (const ride of completedRides) {
+                    try {
+                        const status = await checkRideRatingStatus(ride.id);
+                        if (status.userRated) {
+                            rated.add(ride.id);
+                        }
+                    } catch (err) {
+                        console.error("Failed to check rating status:", err);
                     }
-                } catch (err) {
-                    console.error("Failed to check rating status:", err);
                 }
+                setRatedRides(rated);
             }
-
-            setRatedRides(rated);
         } catch (error) {
             console.error("Failed to load history", error);
         } finally {
             setLoading(false);
         }
-    };
+    }, [role]);
+
+    useEffect(() => {
+        if (isOpen) {
+            fetchHistory();
+        }
+    }, [isOpen, fetchHistory]);
 
     const handleRateRide = (ride) => {
         setSelectedRide(ride);

@@ -14,3 +14,7 @@ export const cancelRide = async (rideId) => {
   const response = await api.post(`/api/rides/${rideId}/cancel`);
   return response.data;
 };
+
+export const triggerSos = async (rideId) => {
+  await api.post(`/api/rides/${rideId}/sos`);
+};

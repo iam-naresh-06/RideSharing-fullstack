@@ -10,6 +10,7 @@ import L from "leaflet";
 import { getRoute } from "../utils/osrm";
 import { reverseGeocode } from "../utils/reverseGeocode";
 import "leaflet/dist/leaflet.css";
+import { useTheme } from "../context/ThemeContext";
 
 const icon = new L.Icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
@@ -71,6 +72,7 @@ export default function MapPicker({
 }) {
   const [routeLine, setRouteLine] = useState([]);
   const mapRef = useRef(null);
+  const { theme } = useTheme();
 
   /* 🔒 Lock / unlock map interactions */
   useEffect(() => {
@@ -110,7 +112,18 @@ export default function MapPicker({
       className="map-container"
       whenCreated={(map) => (mapRef.current = map)}
     >
-      <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+      <TileLayer
+        url={
+          theme === "dark"
+            ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+            : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        }
+        attribution={
+          theme === "dark"
+            ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+            : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }
+      />
 
       <ClickHandler
         pickup={pickup}

@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import UserTopBar from "./UserTopBar";
+
 import RideBottomSheet from "../../components/RideBottomSheet";
 import ActiveRideSheet from "../../components/ActiveRideSheet";
 import MapPicker from "../../components/MapPicker";
@@ -11,6 +11,7 @@ import { getRoute } from "../../utils/osrm";
 import "./css/userDashboard.css";
 import socketService from "../../utils/socketService"; // Import Socket
 import { useToast } from "../../context/ToastContext"; // START
+import { reverseGeocode } from "../../utils/locationSearch";
 
 import LocationSearch from "../../components/LocationSearch";
 
@@ -62,6 +63,28 @@ export default function UserDashboard() {
     socketService.connect();
     return () => socketService.disconnect();
   }, []);
+
+  // Get User Current Location on Mount
+  useEffect(() => {
+    if (!activeRide && !pickup) {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            const { latitude, longitude } = position.coords;
+            const result = await reverseGeocode(latitude, longitude);
+            if (result) {
+              setPickup({ lat: result.lat, lng: result.lng });
+              setPickupAddress(result.display_name.split(',')[0]); // Use short address
+            }
+          },
+          (error) => {
+            console.error("Error getting location: ", error);
+            // Optional: toast.error("Could not get your location");
+          }
+        );
+      }
+    }
+  }, [activeRide, pickup]); // Run once or when activeRide clears
 
   // Listen for Live Driver Updates
   useEffect(() => {
@@ -196,8 +219,8 @@ export default function UserDashboard() {
   };
 
   return (
-    <div className="h-screen w-screen relative overflow-hidden overscroll-none font-sans">
-      <UserTopBar />
+    <div className="relative h-full w-full overflow-hidden overscroll-none font-sans">
+      {/* Search Panel only if no active ride */}
 
       {/* SEARCH PANEL (Only show if no active ride) */}
       {!activeRide && (

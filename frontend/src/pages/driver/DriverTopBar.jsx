@@ -61,7 +61,11 @@ export default function DriverTopBar() {
             className="driver-profile"
             onClick={() => setMenuOpen((p) => !p)}
           >
-            <FiTruck />
+            {profile?.profilePicture ? (
+              <img src={profile.profilePicture} alt="Avatar" className="w-8 h-8 rounded-full object-cover" />
+            ) : (
+              <FiTruck />
+            )}
             <span className="email">{profile?.name || auth.email}</span>
             <FiChevronDown />
           </div>

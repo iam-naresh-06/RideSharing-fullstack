@@ -142,7 +142,8 @@ public class DriverServiceImpl implements DriverService {
                 driver.getAvailability(),
                 driver.isEnabled(),
                 driver.getAverageRating(),
-                driver.getTotalRatings()
+                driver.getTotalRatings(),
+                driver.getProfilePicture()
         );
     }
     @Override
@@ -158,6 +159,9 @@ public class DriverServiceImpl implements DriverService {
         if (request.getPhone() != null && !request.getPhone().isEmpty()) {
             driver.setPhone(request.getPhone());
         }
+        if (request.getProfilePicture() != null && !request.getProfilePicture().isEmpty()) {
+            driver.setProfilePicture(request.getProfilePicture());
+        }
         Driver savedDriver = driverRepository.save(driver);
 
         // 2. Update Linked User Entity (to keep them in sync)
@@ -169,6 +173,10 @@ public class DriverServiceImpl implements DriverService {
             }
             if (request.getPhone() != null && !request.getPhone().isEmpty()) {
                 user.setPhone(request.getPhone());
+                changed = true;
+            }
+            if (request.getProfilePicture() != null && !request.getProfilePicture().isEmpty()) {
+                user.setProfilePicture(request.getProfilePicture());
                 changed = true;
             }
             if (changed) {

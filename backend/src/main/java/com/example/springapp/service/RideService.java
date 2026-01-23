@@ -29,4 +29,7 @@ public interface RideService {
 
     RideResponseDto cancelRide(String rideId, String userEmail);
 
+    void triggerSos(String rideId);
+
+
 }

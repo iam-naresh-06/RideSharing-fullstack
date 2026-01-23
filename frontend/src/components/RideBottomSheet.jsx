@@ -17,93 +17,115 @@ export default function RideBottomSheet({
   onDragStart,
   onDragEnd
 }) {
-  const [sheetY, setSheetY] = useState(0); // Y translation
+  // 70% of screen height is the max expansion
+  const SCREEN_HEIGHT = window.innerHeight;
+  const MAX_HEIGHT = SCREEN_HEIGHT * 0.7;
+
+  // Snap Points (Visible amounts)
+  const FULL_VISIBLE = MAX_HEIGHT;            // ~70%
+  const HALF_VISIBLE = SCREEN_HEIGHT * 0.45;  // ~45%
+  const COLLAPSED_VISIBLE = SCREEN_HEIGHT * 0.2; // ~20%
+
+  // Translate Y values (0 = Full Expansion)
+  // Translate = MaxHeight - VisibleAmount
+  const EXPANDED_Y = 0;
+  const HALF_Y = MAX_HEIGHT - HALF_VISIBLE;
+  const COLLAPSED_Y = MAX_HEIGHT - COLLAPSED_VISIBLE;
+
+  const [sheetY, setSheetY] = useState(COLLAPSED_Y);
   const [isDragging, setIsDragging] = useState(false);
   const startY = useRef(0);
   const currentY = useRef(0);
   const sheetRef = useRef(null);
-  const [sheetHeight, setSheetHeight] = useState(window.innerHeight * 0.5); // Default estimate
-
-  // Measure sheet height on mount/update
-  useEffect(() => {
-    if (sheetRef.current) {
-      setSheetHeight(sheetRef.current.offsetHeight);
-    }
-  }, [routeInfo, vehicleType]); // Re-measure when content changes
 
   const [priority, setPriority] = useState(false);
   const [promoCode, setPromoCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("WALLET");
 
-  // Drag Logic
-  const onTouchStart = (e) => {
-    startY.current = e.touches[0].clientY;
-    currentY.current = sheetY; // Start from current transform
+  // Drag Logic (Touch & Mouse)
+  const handleDragStart = (clientY) => {
+    startY.current = clientY;
+    currentY.current = sheetY;
     setIsDragging(true);
     if (onDragStart) onDragStart();
   };
 
-  const onTouchMove = (e) => {
+  const handleDragMove = (clientY) => {
     if (!isDragging) return;
-    const delta = e.touches[0].clientY - startY.current;
+    const delta = clientY - startY.current;
 
-    // Calculate potential new Y
-    // 0 is fully expanded (top)
-    // Positive value moves down
-    const newY = Math.max(0, currentY.current + delta);
-    setSheetY(newY);
+    const newY = currentY.current + delta;
+    // Clamp between Full and Collapsed
+    const clampedY = Math.max(EXPANDED_Y, Math.min(newY, COLLAPSED_Y));
+
+    setSheetY(clampedY);
   };
 
-  const onTouchEnd = (e) => {
+  const handleDragEnd = (clientY) => {
     setIsDragging(false);
-    if (onDragEnd) onDragEnd(); // Notify parent
+    if (onDragEnd) onDragEnd();
 
-    const delta = e.changedTouches[0].clientY - startY.current;
-    const threshold = 50;
+    const delta = clientY - startY.current;
 
-    // Defined Snap Points
-    const EXPANDED_Y = 0;
-    const COLLAPSED_Y = sheetHeight - 120; // Keep ~120px visible (Header + Route Preview)
+    // Quick swiping detection
+    const velocityThreshold = 50;
 
-    if (Math.abs(delta) < 5) return; // Ignore taps
+    // Distances
+    const distToFull = Math.abs(sheetY - EXPANDED_Y);
+    const distToHalf = Math.abs(sheetY - HALF_Y);
+    const distToCollapsed = Math.abs(sheetY - COLLAPSED_Y);
 
-    // Helper to set state and notify parent
-    const expand = () => {
-      setSheetY(EXPANDED_Y);
-      if (onOpen) onOpen();
-    };
-
-    const collapse = () => {
-      setSheetY(COLLAPSED_Y);
-      if (onClose) onClose();
-    };
-
-    if (delta < -threshold) {
-      expand();
-    } else if (delta > threshold) {
-      collapse();
+    if (delta < -velocityThreshold) {
+      // Swipe Up
+      if (Math.abs(sheetY - COLLAPSED_Y) < 100) setSheetY(HALF_Y);
+      else setSheetY(EXPANDED_Y);
+    } else if (delta > velocityThreshold) {
+      // Swipe Down
+      if (Math.abs(sheetY - EXPANDED_Y) < 100) setSheetY(HALF_Y);
+      else setSheetY(COLLAPSED_Y);
     } else {
       // Snap to nearest
-      const distToExpanded = Math.abs(sheetY - EXPANDED_Y);
-      const distToCollapsed = Math.abs(sheetY - COLLAPSED_Y);
-
-      if (distToExpanded < distToCollapsed) {
-        expand();
-      } else {
-        collapse();
-      }
+      if (distToFull < distToHalf && distToFull < distToCollapsed) setSheetY(EXPANDED_Y);
+      else if (distToHalf < distToFull && distToHalf < distToCollapsed) setSheetY(HALF_Y);
+      else setSheetY(COLLAPSED_Y);
     }
   };
+
+  // Touch Handlers
+  const onTouchStart = (e) => handleDragStart(e.touches[0].clientY);
+  const onTouchMove = (e) => handleDragMove(e.touches[0].clientY);
+  const onTouchEnd = (e) => handleDragEnd(e.changedTouches[0].clientY);
+
+  // Mouse Handlers
+  const onMouseDown = (e) => handleDragStart(e.clientY);
+
+  // We need to listen to mouse move/up on window to handle dragging outside the handle
+  useEffect(() => {
+    const onMouseMove = (e) => {
+      if (isDragging) handleDragMove(e.clientY);
+    };
+    const onMouseUp = (e) => {
+      if (isDragging) handleDragEnd(e.clientY);
+    };
+
+    if (isDragging) {
+      window.addEventListener('mousemove', onMouseMove);
+      window.addEventListener('mouseup', onMouseUp);
+    }
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDragging, sheetY]);
 
   // Reset on route load to "expanded"
   useEffect(() => {
     if (routeInfo) {
-      setSheetY(0); // Show full
+      setSheetY(HALF_Y);
       if (onOpen) onOpen();
     } else {
-      // Initial state without route (e.g. just waiting)
-      // Maybe collapsed?
-      setSheetY(0);
+      setSheetY(COLLAPSED_Y);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeInfo]);
@@ -120,7 +142,7 @@ export default function RideBottomSheet({
       ref={sheetRef}
       className="ride-bottom-sheet"
       style={{
-        transform: window.innerWidth < 640 ? `translateY(${sheetY}px)` : 'none',
+        transform: `translateY(${sheetY}px)`,
         transition: isDragging ? 'none' : undefined
       }}
     >
@@ -130,6 +152,8 @@ export default function RideBottomSheet({
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
+        onMouseDown={onMouseDown}
+        style={{ cursor: 'grab' }}
       >
         <div className="sheet-handle" />
       </div>

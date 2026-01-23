@@ -50,6 +50,9 @@ public class Driver {
     @Field
     private Double totalRatingScore = 0.0;
 
+    @Field
+    private String profilePicture;
+
     public Driver() {}
 
     // Getters and Setters
@@ -90,4 +93,7 @@ public class Driver {
 
     public Double getTotalRatingScore() { return totalRatingScore; }
     public void setTotalRatingScore(Double totalRatingScore) { this.totalRatingScore = totalRatingScore; }
+
+    public String getProfilePicture() { return profilePicture; }
+    public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
 }
