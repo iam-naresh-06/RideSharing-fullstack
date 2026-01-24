@@ -32,15 +32,15 @@ public class DriverController {
             @PathVariable DriverAvailability status,
             Authentication authentication
     ) {
-        String email = authentication.getName();
-        driverService.updateAvailabilityByEmail(email, status);
+        String identifier = authentication.getName();
+        driverService.updateAvailabilityByIdentifier(identifier, status);
     }
 
     // 3️⃣ Get logged-in driver profile
     @GetMapping("/me")
     public DriverDto getMyProfile(Authentication authentication) {
-        String email = authentication.getName();
-        return driverService.getDriverByEmail(email);
+        String identifier = authentication.getName();
+        return driverService.getDriverByIdentifier(identifier);
     }
 
     // ⛔ Optional (admin/debug)
@@ -54,10 +54,10 @@ public class DriverController {
     @PostMapping("/logout")
     public void logoutDriver(Authentication authentication) {
 
-        String email = authentication.getName();
+        String identifier = authentication.getName();
 
-        driverService.updateAvailabilityByEmail(
-                email,
+        driverService.updateAvailabilityByIdentifier(
+                identifier,
                 DriverAvailability.UNAVAILABLE
         );
     }

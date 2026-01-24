@@ -16,9 +16,11 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
+    private final org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource;
 
-    public SecurityConfig(JwtAuthFilter jwtAuthFilter) {
+    public SecurityConfig(JwtAuthFilter jwtAuthFilter, org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource) {
         this.jwtAuthFilter = jwtAuthFilter;
+        this.corsConfigurationSource = corsConfigurationSource;
     }
 
     @Bean
@@ -26,28 +28,21 @@ public class SecurityConfig {
 
         http
             .csrf(csrf -> csrf.disable())
-            .cors(cors -> {})
+            .cors(cors -> cors.configurationSource(corsConfigurationSource))
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
             .authorizeHttpRequests(auth -> auth
-
-                // ===== PUBLIC =====
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/users/register").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/drivers/register").permitAll()
+                .requestMatchers("/api/users/register").permitAll()
+                .requestMatchers("/api/drivers/register").permitAll()
                 .requestMatchers("/api/geocode/**").permitAll()
-
-                // ===== ADMIN =====
+                // ... rest ...
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
-
-                // ===== USER =====
-                .requestMatchers(HttpMethod.POST, "/api/rides").hasRole("USER")
                 .requestMatchers(HttpMethod.POST, "/api/rides").hasRole("USER")
                 .requestMatchers("/api/rides/user/**").hasRole("USER")
                 .requestMatchers("/api/rides/*/cancel").hasRole("USER")
 
-                // ===== DRIVER =====
                 .requestMatchers("/api/rides/available").hasRole("DRIVER")
                 .requestMatchers("/api/rides/driver/**").hasRole("DRIVER")
                 .requestMatchers("/api/rides/*/assign").hasRole("DRIVER")
@@ -56,10 +51,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/rides/*/start").hasRole("DRIVER")
                 .requestMatchers("/api/rides/*/complete").hasRole("DRIVER")
                 
-                // ===== WEBSOCKET =====
                 .requestMatchers("/ws/**").permitAll()
-
-                // ===== SAVED PLACES =====
                 .requestMatchers("/api/saved-places/**").authenticated()
 
                 .anyRequest().authenticated()

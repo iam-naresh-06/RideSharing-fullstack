@@ -3,14 +3,23 @@
 
 :root {
     --sidebar-width: 280px;
-    --sidebar-bg: #121212;
-    /* Darker background */
-    --sidebar-text: #a1a1aa;
-    --sidebar-text-active: #ffffff;
+
+    /* Light Mode Default */
+    --sidebar-bg: #ffffff;
+    --sidebar-text: #64748b;
+    --sidebar-text-active: #0f172a;
+    --sidebar-border: #e2e8f0;
+
     --active-color: #06b6d4;
-    /* Cyan-500 */
     --active-glow: 0 0 15px rgba(6, 182, 212, 0.4);
     --header-height: 70px;
+}
+
+.dark {
+    --sidebar-bg: #121212;
+    --sidebar-text: #a1a1aa;
+    --sidebar-text-active: #ffffff;
+    --sidebar-border: #27272a;
 }
 
 .layout-container {
@@ -35,7 +44,7 @@
     color: var(--sidebar-text);
     display: flex;
     flex-direction: column;
-    border-right: 1px solid #27272a;
+    border-right: 1px solid var(--sidebar-border);
     transition: transform 0.3s ease;
     z-index: 9999;
     flex-shrink: 0;
@@ -46,7 +55,7 @@
     display: flex;
     align-items: center;
     padding: 0 1.5rem;
-    border-bottom: 1px solid #27272a;
+    border-bottom: 1px solid var(--sidebar-border);
 }
 
 .brand-logo {
@@ -105,7 +114,7 @@
 /* USER PROFILE SECTION (BOTTOM) */
 .sidebar-footer {
     padding: 1rem;
-    border-top: 1px solid #27272a;
+    border-top: 1px solid var(--sidebar-border);
 }
 
 .user-snippet {
@@ -114,13 +123,13 @@
     gap: 12px;
     padding: 10px;
     border-radius: 12px;
-    background-color: rgba(255, 255, 255, 0.03);
+    background-color: var(--sidebar-border);
     transition: background-color 0.2s;
     cursor: pointer;
 }
 
 .user-snippet:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+    opacity: 0.9;
 }
 
 .user-avatar {
@@ -139,7 +148,7 @@
 }
 
 .user-name {
-    color: #fff;
+    color: var(--sidebar-text-active);
     font-size: 0.9rem;
     font-weight: 600;
     white-space: nowrap;
@@ -149,7 +158,7 @@
 
 .user-role {
     font-size: 0.75rem;
-    color: #71717a;
+    color: var(--sidebar-text);
 }
 
 .logout-icon-btn {

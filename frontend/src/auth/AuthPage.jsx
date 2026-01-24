@@ -1,28 +1,24 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { login as loginApi } from "../api/authApi";
-import { registerUser } from "../api/userApi";
-import { registerDriver } from "../api/driverApi";
+import { login as loginApi, sendOtp, verifyOtp } from "../api/authApi";
+import { updateUserProfile } from "../api/userApi";
 import { useAuth } from "./AuthContext";
-import { FcGoogle } from "react-icons/fc";
-import { Eye, EyeOff } from "lucide-react";
-import ThemeToggle from "../components/ThemeToggle";
+import { Eye, EyeOff, User as UserIcon, Phone, ArrowRight, KeyRound } from "lucide-react";
 
 export default function AuthPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
 
-  const [mode, setMode] = useState("login");
-  const [role, setRole] = useState("USER"); // USER / DRIVER
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  // 1: Phone, 2: OTP, 3: Profile Completion (if new)
+  const [step, setStep] = useState(1);
+
   const [form, setForm] = useState({
     name: "",
-    email: "",
-    password: "",
     phone: "",
-    vehicleNumber: "",
+    otp: "",
   });
 
   const [errors, setErrors] = useState({});
@@ -32,232 +28,169 @@ export default function AuthPage() {
     setErrors({ ...errors, [e.target.name]: "" });
   };
 
-  /* ================= VALIDATION ================= */
+  /* ================= HANDLERS ================= */
 
-  const validateLogin = () => {
-    const e = {};
-    if (!form.email.includes("@")) e.email = "Invalid email address";
-    if (form.password.length < 6)
-      e.password = "Password must be at least 6 characters";
-    setErrors(e);
-    return Object.keys(e).length === 0;
-  };
-
-  const validateSignup = () => {
-    const e = {};
-    if (!form.name) e.name = "Name is required";
-    if (!form.email.includes("@")) e.email = "Invalid email address";
-    if (form.password.length < 6)
-      e.password = "Password must be at least 6 characters";
-    if (!/^\d{10}$/.test(form.phone))
-      e.phone = "Phone must be 10 digits";
-    if (role === "DRIVER" && !form.vehicleNumber)
-      e.vehicleNumber = "Vehicle number required";
-    setErrors(e);
-    return Object.keys(e).length === 0;
-  };
-
-  /* ================= LOGIN ================= */
-
-  const handleLogin = async (e) => {
+  const handleSendOtp = async (e) => {
     e.preventDefault();
-    if (!validateLogin()) return;
+    if (!/^\d{10}$/.test(form.phone)) {
+      setErrors({ phone: "Enter a valid 10-digit phone number" });
+      return;
+    }
 
     setLoading(true);
     try {
-      const res = await loginApi({
-        email: form.email,
-        password: form.password,
-      });
-
-      // ✅ SINGLE source of truth
-      const authData = login(res.token);
-
-      if (authData.role === "ADMIN") navigate("/admin");
-      else if (authData.role === "DRIVER") navigate("/driver");
-      else navigate("/user");
-
-    } catch {
-      setErrors({ global: "Invalid email or password" });
+      await sendOtp(form.phone);
+      setStep(2);
+    } catch (err) {
+      setErrors({ global: err.response?.data || "Failed to send OTP" });
     } finally {
       setLoading(false);
     }
   };
 
-  /* ================= REGISTER ================= */
-
-  const handleRegister = async (e) => {
+  const handleVerifyOtp = async (e) => {
     e.preventDefault();
-    if (!validateSignup()) return;
+    if (form.otp.length < 4) {
+      setErrors({ otp: "Enter valid OTP" });
+      return;
+    }
 
     setLoading(true);
     try {
-      role === "USER"
-        ? await registerUser(form)
-        : await registerDriver(form);
+      const res = await verifyOtp(form.phone, form.otp, "USER");
 
-      setMode("login");
-      setErrors({ global: "Registration successful. Please login." });
+      // LOGIN to store token
+      const authData = login(res.token);
+
+      if (res.isNewUser) {
+        // New User -> Complete Profile
+        setStep(3);
+      } else {
+        // Existing User -> Go to Dashboard
+        if (authData.role === "ADMIN") navigate("/admin");
+        else navigate("/user");
+      }
     } catch (err) {
-      setErrors({
-        global:
-          err?.response?.data?.message ||
-          "Registration failed",
-      });
+      console.error(err);
+      setErrors({ global: err.response?.data?.message || "Invalid OTP" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCompleteProfile = async (e) => {
+    e.preventDefault();
+    if (!form.name.trim()) {
+      setErrors({ name: "Name is required" });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await updateUserProfile({ name: form.name });
+      navigate("/user");
+    } catch (err) {
+      setErrors({ global: "Failed to update profile" });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 px-4 relative">
-      <div className="absolute top-4 right-4">
-        <ThemeToggle />
-      </div>
-      <div className="w-full max-w-md bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-8">
+    <div className="w-full max-w-[420px] bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl dark:shadow-blue-900/20 p-8 sm:p-10 relative overflow-hidden transition-all duration-300 animate-fadeIn border border-slate-100 dark:border-slate-800">
 
-        <h2 className="text-2xl font-bold text-center dark:text-white">
-          {mode === "login" ? "Welcome Back" : "Create Account"}
+      {/* HEADER */}
+      <div className="text-center mb-8">
+        <h2 className="text-3xl font-bold text-slate-800 dark:text-white tracking-tight">
+          {step === 3 ? "Welcome!" : "Ride with us"}
         </h2>
-
-        <p className="text-center text-slate-500 dark:text-slate-400 text-sm mt-1">
-          Ride Sharing Platform
+        <p className="text-slate-500 dark:text-slate-400 text-sm mt-2 font-medium">
+          {step === 1 && "Enter your phone number to start"}
+          {step === 2 && `Enter OTP sent to ${form.phone}`}
+          {step === 3 && "Tell us your name to finish setup"}
         </p>
+      </div>
 
-        {errors.global && (
-          <p className="mt-3 text-center text-sm text-red-600">
-            {errors.global}
-          </p>
-        )}
-
-        {/* LOGIN / SIGNUP TOGGLE */}
-        <div className="mt-6 flex bg-slate-100 dark:bg-slate-700 rounded-lg p-1">
-          {["login", "signup"].map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => setMode(m)}
-              className={`flex-1 py-2 rounded-md transition-all ${mode === m
-                  ? "bg-white dark:bg-slate-600 shadow text-blue-600 dark:text-blue-400"
-                  : "text-slate-500 dark:text-slate-400"
-                }`}
-            >
-              {m === "login" ? "Login" : "Sign Up"}
-            </button>
-          ))}
+      {/* GLOBAL ERROR */}
+      {errors.global && (
+        <div className="mb-6 p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800/50 text-center text-sm text-red-600 dark:text-red-400 font-medium">
+          {errors.global}
         </div>
+      )}
 
-        {/* ROLE TOGGLE (SIGNUP ONLY) */}
-        {mode === "signup" && (
-          <div className="mt-4 flex gap-2">
-            {["USER", "DRIVER"].map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setRole(r)}
-                className={`flex-1 py-2 rounded-lg border ${role === r
-                    ? "bg-blue-600 text-white"
-                    : "bg-white text-slate-600"
-                  }`}
-              >
-                {r}
-              </button>
-            ))}
-          </div>
-        )}
+      {/* FORMS */}
+      <form onSubmit={step === 1 ? handleSendOtp : step === 2 ? handleVerifyOtp : handleCompleteProfile} className="space-y-4">
 
-        <form
-          onSubmit={mode === "login" ? handleLogin : handleRegister}
-          className="mt-6 space-y-4"
-        >
-          {mode === "signup" && (
-            <>
-              <input
-                name="name"
-                placeholder="Full Name"
-                onChange={onChange}
-                className="input"
-              />
-              {errors.name && <p className="error">{errors.name}</p>}
-            </>
-          )}
-
-          <input
-            name="email"
-            placeholder="Email"
-            onChange={onChange}
-            className="input"
-          />
-          {errors.email && <p className="error">{errors.email}</p>}
-
-          <div className="relative">
-            <input
-              name="password"
-              type={showPassword ? "text" : "password"}
-              placeholder="Password"
-              onChange={onChange}
-              className="input pr-10"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-3 text-slate-500"
-            >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-          </div>
-          {errors.password && <p className="error">{errors.password}</p>}
-
-          {mode === "signup" && (
-            <>
+        {/* STEP 1: PHONE */}
+        {step === 1 && (
+          <div className="group">
+            <div className="relative">
+              <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" size={20} />
               <input
                 name="phone"
-                placeholder="Phone Number"
+                placeholder="Phone Number (10 digits)"
+                value={form.phone}
                 onChange={onChange}
-                className="input"
+                className="w-full pl-12 pr-5 py-3.5 rounded-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all font-medium text-slate-700 dark:text-white placeholder:text-slate-400"
               />
-              {errors.phone && <p className="error">{errors.phone}</p>}
-            </>
-          )}
+            </div>
+            {errors.phone && <p className="text-xs text-red-500 font-semibold ml-4 mt-1">{errors.phone}</p>}
+          </div>
+        )}
 
-          {mode === "signup" && role === "DRIVER" && (
-            <>
+        {/* STEP 2: OTP */}
+        {step === 2 && (
+          <div className="group animate-fadeIn">
+            <div className="relative">
+              <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" size={20} />
               <input
-                name="vehicleNumber"
-                placeholder="Vehicle Number"
+                name="otp"
+                placeholder="Enter OTP (1234)"
+                value={form.otp}
                 onChange={onChange}
-                className="input"
+                className="w-full pl-12 pr-5 py-3.5 rounded-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all font-medium text-slate-700 dark:text-white placeholder:text-slate-400 tracking-widest text-lg"
               />
-              {errors.vehicleNumber && (
-                <p className="error">{errors.vehicleNumber}</p>
-              )}
-            </>
-          )}
+            </div>
+            {errors.otp && <p className="text-xs text-red-500 font-semibold ml-4 mt-1">{errors.otp}</p>}
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className="text-xs text-blue-500 font-bold mt-2 ml-2 hover:underline"
+            >
+              Change Phone Number
+            </button>
+          </div>
+        )}
 
-          <button
-            disabled={loading}
-            className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold"
-          >
-            {loading
-              ? "Please wait..."
-              : mode === "login"
-                ? "Login"
-                : "Register"}
-          </button>
-        </form>
+        {/* STEP 3: PROFILE (Name) */}
+        {step === 3 && (
+          <div className="group animate-fadeIn">
+            <div className="relative">
+              <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" size={20} />
+              <input
+                name="name"
+                placeholder="Your Full Name"
+                value={form.name}
+                onChange={onChange}
+                className="w-full pl-12 pr-5 py-3.5 rounded-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all font-medium text-slate-700 dark:text-white placeholder:text-slate-400"
+              />
+            </div>
+            {errors.name && <p className="text-xs text-red-500 font-semibold ml-4 mt-1">{errors.name}</p>}
+          </div>
+        )}
 
-        <div className="my-6 flex items-center gap-3">
-          <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
-          <span className="text-xs text-slate-400">OR</span>
-          <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
-        </div>
-
-        <button className="w-full flex items-center justify-center gap-3 border dark:border-slate-600 rounded-lg py-3 hover:bg-slate-50 dark:hover:bg-slate-700 dark:text-white transition-colors">
-          <FcGoogle size={20} />
-          Continue with Google
+        <button
+          disabled={loading}
+          className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-full font-bold shadow-lg shadow-blue-500/25 transition-all transform active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed mt-2 flex items-center justify-center gap-2"
+        >
+          {loading ? "Processing..." : (step === 3 ? "Start Riding" : (step === 2 ? "Verify & Login" : "Get OTP"))}
+          {!loading && <ArrowRight size={18} />}
         </button>
 
-      </div>
+      </form>
+
+
+
     </div>
   );
 }

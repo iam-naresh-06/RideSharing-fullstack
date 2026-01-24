@@ -1,9 +1,11 @@
 import { useEffect, useState, useRef } from "react";
+import { FiArrowLeft } from "react-icons/fi"; // Import Back Icon
 
 import RideBottomSheet from "../../components/RideBottomSheet";
 import ActiveRideSheet from "../../components/ActiveRideSheet";
 import MapPicker from "../../components/MapPicker";
 import RatingModal from "../../components/RatingModal"; // Import RatingModal
+import UserHome from "../../components/UserHome"; // Import UserHome
 import { useUserRides } from "../../hooks/useUserRides";
 import { requestRide, cancelRide } from "../../api/userRideApi";
 import { calculateFare } from "../../utils/fareUtils";
@@ -36,10 +38,20 @@ export default function UserDashboard() {
   // Real-time driver location
   const [liveDriverLocation, setLiveDriverLocation] = useState(null);
 
+  // VIEW MODE: HOME or MAP
+  const [viewMode, setViewMode] = useState("HOME");
+
   // Active Ride Logic
   const activeRide = rides.find(r =>
     ["REQUESTED", "ASSIGNED", "ACCEPTED", "ARRIVING", "STARTED", "ONGOING"].includes(r.status)
   );
+
+  // If active ride exists, force MAP view
+  useEffect(() => {
+    if (activeRide) {
+      setViewMode("MAP");
+    }
+  }, [activeRide]);
 
   // Rating Modal Logic
   const [ratingRide, setRatingRide] = useState(null);
@@ -220,35 +232,69 @@ export default function UserDashboard() {
 
   return (
     <div className="relative h-full w-full overflow-hidden overscroll-none font-sans">
-      {/* Search Panel only if no active ride */}
 
-      {/* SEARCH PANEL (Only show if no active ride) */}
-      {!activeRide && (
-        <LocationSearch
-          onPickupSelect={(item) => handleSearchResult(item, 'pickup')}
-          onDropSelect={(item) => handleSearchResult(item, 'drop')}
-          savedPickupAddress={pickupAddress}
-          savedDropAddress={dropAddress}
+      {/* --- HOME VIEW --- */}
+      {viewMode === "HOME" && !activeRide && (
+        <UserHome
+          userName="User"
+          onSearchClick={() => setViewMode("MAP")}
+          onLocationSelect={(loc) => {
+            // If location has coords (fetched from history?), setDrop
+            // For now, allow mock
+            if (loc.lat && loc.lng) {
+              setDrop({ lat: loc.lat, lng: loc.lng });
+              setDropAddress(loc.display_name);
+            }
+            setViewMode("MAP");
+          }}
         />
       )}
 
-      {/* MAP */}
-      <div
-        className={`fixed inset-0 z-0 transition-all duration-300 will-change-transform ${sheetOpen && !activeRide ? "backdrop-blur-[2px] brightness-[0.95]" : ""
-          }`}
-      >
-        <MapPicker
-          pickup={pickup}
-          drop={drop}
-          driverLocation={liveDriverLocation} // <--- Pass live location
-          setPickup={activeRide ? () => { } : setPickup} // Lock map if active ride
-          setDrop={activeRide ? () => { } : setDrop}
-          setPickupAddress={setPickupAddress}
-          setDropAddress={setDropAddress}
-          setRouteInfo={setRouteInfo}
-          mapLocked={sheetOpen || draggingSheet || !!activeRide}
-        />
-      </div>
+      {/* --- MAP VIEW --- */}
+      {/* Render Map if viewMode is MAP OR activeRide exists (always Map for active ride) */}
+      {(viewMode === "MAP" || activeRide) && (
+        <>
+          {/* BACK BUTTON (Only if no active ride) */}
+          {!activeRide && (
+            <button
+              onClick={() => setViewMode("HOME")}
+              className="absolute top-4 left-4 z-50 bg-white/90 dark:bg-slate-800/90 p-3 rounded-full shadow-md backdrop-blur-sm border border-slate-200 dark:border-slate-700 transition-transform active:scale-95"
+            >
+              <FiArrowLeft size={20} className="text-slate-700 dark:text-slate-200" />
+            </button>
+          )}
+
+          {/* SEARCH PANEL (Only show if no active ride) */}
+          {!activeRide && (
+            <div className="mt-16"> {/* Add top margin to clear Back button */}
+              <LocationSearch
+                onPickupSelect={(item) => handleSearchResult(item, 'pickup')}
+                onDropSelect={(item) => handleSearchResult(item, 'drop')}
+                savedPickupAddress={pickupAddress}
+                savedDropAddress={dropAddress}
+              />
+            </div>
+          )}
+
+          {/* MAP LAYER */}
+          <div
+            className={`fixed inset-0 z-0 transition-all duration-300 will-change-transform ${sheetOpen && !activeRide ? "backdrop-blur-[2px] brightness-[0.95]" : ""
+              }`}
+          >
+            <MapPicker
+              pickup={pickup}
+              drop={drop}
+              driverLocation={liveDriverLocation} // <--- Pass live location
+              setPickup={activeRide ? () => { } : setPickup} // Lock map if active ride
+              setDrop={activeRide ? () => { } : setDrop}
+              setPickupAddress={setPickupAddress}
+              setDropAddress={setDropAddress}
+              setRouteInfo={setRouteInfo}
+              mapLocked={sheetOpen || draggingSheet || !!activeRide}
+            />
+          </div>
+        </>
+      )}
 
       {/* BACKDROP for Request Sheet */}
       {sheetOpen && !activeRide && (
@@ -265,20 +311,22 @@ export default function UserDashboard() {
           onCancel={handleCancelRide}
         />
       ) : (
-        <RideBottomSheet
-          pickupAddress={pickupAddress}
-          dropAddress={dropAddress}
-          routeInfo={routeInfo}
-          fare={fare}
-          submitting={submitting}
-          onRequestRide={handleRequestRide}
-          vehicleType={vehicleType}
-          setVehicleType={setVehicleType}
-          onOpen={() => setSheetOpen(true)}
-          onClose={() => setSheetOpen(false)}
-          onDragStart={() => setDraggingSheet(true)}
-          onDragEnd={() => setDraggingSheet(false)}
-        />
+        viewMode === "MAP" && routeInfo && (
+          <RideBottomSheet
+            pickupAddress={pickupAddress}
+            dropAddress={dropAddress}
+            routeInfo={routeInfo}
+            fare={fare}
+            submitting={submitting}
+            onRequestRide={handleRequestRide}
+            vehicleType={vehicleType}
+            setVehicleType={setVehicleType}
+            onOpen={() => setSheetOpen(true)}
+            onClose={() => setSheetOpen(false)}
+            onDragStart={() => setDraggingSheet(true)}
+            onDragEnd={() => setDraggingSheet(false)}
+          />
+        )
       )}
 
       {/* RATING MODAL */}

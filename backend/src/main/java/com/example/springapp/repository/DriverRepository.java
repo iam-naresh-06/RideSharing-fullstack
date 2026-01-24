@@ -19,6 +19,8 @@ public interface DriverRepository extends MongoRepository<Driver, String> {
 
     boolean existsByPhone(String phone);
 
+    Optional<Driver> findByPhone(String phone);
+
     List<Driver> findByAvailability(DriverAvailability availability);
 
     List<Driver> findByEnabled(boolean enabled);

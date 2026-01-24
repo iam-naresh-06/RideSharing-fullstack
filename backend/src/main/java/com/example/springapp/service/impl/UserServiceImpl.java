@@ -29,7 +29,8 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDto registerUser(CreateUserRequest request) {
 
-        if (userRepository.existsByEmail(request.getEmail())) {
+        if (request.getEmail() != null && !request.getEmail().isEmpty() &&
+                userRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Email already in use");
         }
 
@@ -91,8 +92,9 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDto updateUserProfile(String email, com.example.springapp.dto.UpdateProfileRequest request) {
-        User user = userRepository.findByEmail(email)
+    public UserDto updateUserProfile(String identifier, com.example.springapp.dto.UpdateProfileRequest request) {
+        User user = userRepository.findByEmail(identifier)
+                .or(() -> userRepository.findByPhone(identifier))
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         if (request.getName() != null && !request.getName().isEmpty()) {
@@ -109,8 +111,9 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDto getUserByEmail(String email) {
-        User user = userRepository.findByEmail(email)
+    public UserDto getUserByIdentifier(String identifier) {
+        User user = userRepository.findByEmail(identifier)
+                .or(() -> userRepository.findByPhone(identifier))
                 .orElseThrow(() -> new RuntimeException("User not found"));
         return mapToDto(user);
     }

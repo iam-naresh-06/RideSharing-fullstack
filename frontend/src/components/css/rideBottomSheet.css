@@ -35,6 +35,30 @@
     /* Default collapsed state will be handled by JS */
 }
 
+.sheet-handle-bar {
+    width: 100%;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    touch-action: none;
+    /* Important for drag */
+    flex-shrink: 0;
+}
+
+.sheet-handle-bar:active {
+    cursor: grabbing;
+}
+
+.sheet-handle {
+    width: 48px;
+    height: 5px;
+    background-color: var(--border-color);
+    border-radius: 99px;
+    opacity: 0.5;
+}
+
 /* We will handle transform in JS for dynamic sliding, but base CSS should allow scrolling */
 .sheet-content {
     padding: 0 24px;

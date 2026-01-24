@@ -7,7 +7,8 @@ export default function LandingPage() {
     const navigate = useNavigate();
 
     return (
-        <div className="landing-container">
+        <div className="landing-container relative">
+
             {/* BACKGROUND BLUR ELEMENTS */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
                 <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-500/20 rounded-full blur-[100px] animate-pulse" />
@@ -17,7 +18,10 @@ export default function LandingPage() {
             {/* NAVBAR */}
             <nav className="landing-navbar">
                 <div className="landing-logo">RideShare</div>
-                <div className="nav-links">
+                <div className="nav-links flex gap-4">
+                    <button className="text-slate-600 dark:text-slate-300 font-semibold text-sm hover:text-slate-900 dark:hover:text-white transition-colors" onClick={() => navigate("/driver/login")}>
+                        Drive with us
+                    </button>
                     <button className="btn-ghost" onClick={() => navigate("/login")}>
                         Log In
                     </button>
@@ -35,12 +39,15 @@ export default function LandingPage() {
                     Whether you're driving or riding, we've got you covered.
                 </p>
 
-                <div className="hero-cta">
+                <div className="hero-cta flex gap-4">
                     <Link to="/login" className="btn-primary flex items-center gap-2">
                         Get Started <FiArrowRight />
                     </Link>
-                    <button className="btn-ghost border border-slate-300 rounded-full px-6 py-3 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 transition-all">
-                        Learn More
+                    <button
+                        onClick={() => navigate("/driver/login")}
+                        className="btn-ghost border border-slate-300 rounded-full px-6 py-3 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 transition-all font-semibold"
+                    >
+                        Become a Driver
                     </button>
                 </div>
 

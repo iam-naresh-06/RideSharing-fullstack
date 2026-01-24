@@ -30,13 +30,14 @@ public class CustomUserDetailsService implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String email)
+    public UserDetails loadUserByUsername(String username)
             throws UsernameNotFoundException {
 
-        // ✅ ALWAYS LOAD USER (AUTH SOURCE)
-        User user = userRepository.findByEmail(email)
+        // ✅ TRY EMAIL FIRST, THEN PHONE
+        User user = userRepository.findByEmail(username)
+                .or(() -> userRepository.findByPhone(username))
                 .orElseThrow(() ->
-                        new UsernameNotFoundException("User not found"));
+                        new UsernameNotFoundException("User not found with identifier: " + username));
 
         // 🔒 USER ENABLE CHECK
         if (!user.isEnabled()) {
@@ -45,7 +46,8 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         // 🚖 DRIVER-SPECIFIC CHECK ONLY IF ROLE = DRIVER
         if (user.getRole() == UserRole.DRIVER) {
-            Driver driver = driverRepository.findByEmail(email)
+            Driver driver = driverRepository.findByEmail(username)
+                    .or(() -> driverRepository.findByPhone(username))
                     .orElseThrow(() ->
                             new UsernameNotFoundException("Driver profile not found"));
 
@@ -60,7 +62,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         );
 
         return new org.springframework.security.core.userdetails.User(
-                user.getEmail(),
+                username,
                 user.getPassword(),
                 authorities
         );

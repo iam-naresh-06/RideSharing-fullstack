@@ -17,7 +17,7 @@ public interface UserService {
     
     void toggleUserStatus(String userid);
 
-    UserDto updateUserProfile(String email, UpdateProfileRequest request);
+    UserDto updateUserProfile(String identifier, UpdateProfileRequest request);
 
-    UserDto getUserByEmail(String email);
+    UserDto getUserByIdentifier(String identifier);
 }

@@ -3,13 +3,19 @@ package com.example.springapp.controller;
 import com.example.springapp.dto.AuthResponse;
 import com.example.springapp.dto.LoginRequest;
 import com.example.springapp.enums.DriverAvailability;
+import com.example.springapp.enums.UserRole;
 import com.example.springapp.security.JwtUtil;
 import com.example.springapp.service.DriverService;
+import com.example.springapp.entity.User;
+import com.example.springapp.entity.Driver;
 
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -18,13 +24,25 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final DriverService driverService;
+    private final com.example.springapp.service.OtpService otpService;
+    private final com.example.springapp.repository.UserRepository userRepository;
+    private final com.example.springapp.repository.DriverRepository driverRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public AuthController(
             AuthenticationManager authenticationManager,
-            DriverService driverService
+            DriverService driverService,
+            com.example.springapp.service.OtpService otpService,
+            com.example.springapp.repository.UserRepository userRepository,
+            com.example.springapp.repository.DriverRepository driverRepository,
+            PasswordEncoder passwordEncoder
     ) {
         this.authenticationManager = authenticationManager;
         this.driverService = driverService;
+        this.otpService = otpService;
+        this.userRepository = userRepository;
+        this.driverRepository = driverRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @PostMapping("/login")
@@ -48,7 +66,7 @@ public class AuthController {
 
         // ✅ DRIVER AUTO AVAILABLE
         if ("DRIVER".equals(role)) {
-            driverService.updateAvailabilityByEmail(
+            driverService.updateAvailabilityByIdentifier(
                     email,
                     DriverAvailability.AVAILABLE
             );
@@ -58,5 +76,82 @@ public class AuthController {
         String token = JwtUtil.generateToken(email, role);
 
         return new AuthResponse(token);
+    }
+
+    // ================= PHONE OTP ENDPOINTS =================
+
+    @PostMapping("/send-otp")
+    public String sendOtp(@RequestBody java.util.Map<String, String> body) {
+        String phone = body.get("phone");
+        if (phone == null || phone.isEmpty()) {
+            throw new RuntimeException("Phone number is required");
+        }
+        otpService.generateOtp(phone);
+        return "OTP sent successfully (Check console)";
+    }
+
+    @PostMapping("/verify-otp")
+    public AuthResponse verifyOtp(@RequestBody java.util.Map<String, String> body) {
+        String phone = body.get("phone");
+        String otp = body.get("otp");
+        String roleParam = body.getOrDefault("role", "USER"); // Default to USER if not sent
+
+        boolean isValid = otpService.validateOtp(phone, otp);
+        if (!isValid) {
+            throw new RuntimeException("Invalid OTP");
+        }
+
+        boolean isNewUser = false;
+        String tokenSubject = phone; // JWT uses Phone
+        String role = roleParam;
+
+        // ================= USER LOGIC =================
+        if ("USER".equalsIgnoreCase(roleParam)) {
+            Optional<User> userOpt = userRepository.findByPhone(phone);
+            User user;
+
+            if (userOpt.isPresent()) {
+                user = userOpt.get();
+            } else {
+                // AUTO REGISTER NEW USER
+                user = new User();
+                user.setName("New User"); // Placeholder
+                user.setPhone(phone);
+                user.setRole(UserRole.USER);
+                user.setEnabled(true);
+                // No password needed for phone only, but maybe set a random one or leave null if handled
+                user.setPassword(passwordEncoder.encode("PHONE_AUTH_USER")); 
+                user = userRepository.save(user);
+                isNewUser = true;
+            }
+            role = "USER";
+        } 
+        
+        // ================= DRIVER LOGIC =================
+        else if ("DRIVER".equalsIgnoreCase(roleParam)) {
+            Optional<Driver> driverOpt = driverRepository.findByPhone(phone);
+            Driver driver;
+
+            if (driverOpt.isPresent()) {
+                driver = driverOpt.get();
+                // Update availability
+                driverService.updateAvailabilityByIdentifier(phone, DriverAvailability.AVAILABLE);
+            } else {
+                // AUTO REGISTER NEW DRIVER
+                driver = new Driver();
+                driver.setName("New Driver"); // Placeholder
+                driver.setPhone(phone);
+                driver.setVehicleNumber("Pending");
+                driver.setAvailability(DriverAvailability.UNAVAILABLE);
+                driver.setEnabled(true);
+                driver.setPassword(passwordEncoder.encode("PHONE_AUTH_DRIVER"));
+                driver = driverRepository.save(driver);
+                isNewUser = true;
+            }
+            role = "DRIVER";
+        }
+
+        String token = JwtUtil.generateToken(tokenSubject, role);
+        return new AuthResponse(token, isNewUser);
     }
 }

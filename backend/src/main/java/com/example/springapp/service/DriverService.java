@@ -21,11 +21,11 @@ public interface DriverService {
 
     DriverDto updateAvailability(String driverId, DriverAvailability availability);
 
-    void updateAvailabilityByEmail(String email, DriverAvailability availability);
+    void updateAvailabilityByIdentifier(String identifier, DriverAvailability availability);
 
-    DriverDto getDriverByEmail(String email);
+    DriverDto getDriverByIdentifier(String identifier);
 
-    DriverDto updateDriverProfile(String email, UpdateProfileRequest request);
+    DriverDto updateDriverProfile(String identifier, UpdateProfileRequest request);
 
     void updateDriverLocation(String rideId, double lat, double lng);
 }

@@ -17,6 +17,8 @@ import AdminRides from "../pages/admin/AdminRides";
 
 import { useAuth } from "../auth/AuthContext";
 import AuthPage from "../auth/AuthPage";
+import DriverAuthPage from "../auth/DriverAuthPage";
+import AdminAuthPage from "../auth/AdminAuthPage";
 
 import UserLayout from "../layouts/UserLayout";
 import DriverLayout from "../layouts/DriverLayout";
@@ -53,6 +55,21 @@ export default function AppRoutes() {
             <AuthPage />
           </AuthLayout>
         } />
+
+      <Route path="/driver/login"
+        element={
+          <AuthLayout>
+            <DriverAuthPage />
+          </AuthLayout>
+        } />
+
+      <Route path="/admin/login"
+        element={
+          <AuthLayout>
+            <AdminAuthPage />
+          </AuthLayout>
+        } />
+
       <Route path="/unauthorized" element={<Unauthorized />} />
 
       {/* USER */}

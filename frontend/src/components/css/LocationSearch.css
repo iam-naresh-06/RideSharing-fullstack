@@ -1,12 +1,11 @@
 .location-search-container {
     position: absolute;
-    bottom: 220px;
-    /* Float above the ride panel (approx height of collapsed sheet + margin) */
-    top: auto;
-    /* Remove top positioning */
+    top: 20px;
+    bottom: auto;
     left: 50%;
     transform: translateX(-50%);
-    max-width: 400px;
+    width: 94%;
+    max-width: 500px;
 
     /* GLASSMORPHISM */
     background: rgba(255, 255, 255, 0.7);
@@ -33,7 +32,7 @@
 /* Remove standard responsive overrides that force top positioning */
 @media (min-width: 640px) {
     .location-search-container {
-        width: 400px;
+        width: 500px;
     }
 }
 

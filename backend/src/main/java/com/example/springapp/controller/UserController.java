@@ -46,15 +46,6 @@ public class UserController {
 
     @GetMapping("/me")
     public UserDto getMyProfile(org.springframework.security.core.Authentication authentication) {
-        // reuse getUserById assuming we can find by email or use service to find by email
-        // UserService doesn't have getUserByEmail exposed directly returning DTO, but we can implement it or find user and map.
-        // Actually UserService has getUserByEmail in impl ? No.
-        // Let's check UserService interface again.
-        // It has getUserById.
-        // I should stick to adding getUserByEmail to Service or just implementing logic here?
-        // Better: add getUserByEmail to Service.
-        // But for now, to save time/changes, I can just use repository ? No controller shouldn't use repository.
-        // I will add getUserByEmail to UserService.
-        return userService.getUserByEmail(authentication.getName());
+        return userService.getUserByIdentifier(authentication.getName());
     }
 }

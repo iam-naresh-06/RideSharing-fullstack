@@ -15,7 +15,7 @@ public class User {
     @Field
     private String name;
 
-    @Indexed(unique = true)
+    @Indexed(unique = true, sparse = true)
     @Field
     private String email;
 

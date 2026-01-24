@@ -107,9 +107,10 @@ public class DriverServiceImpl implements DriverService {
 
     @Override
     @Transactional
-    public void updateAvailabilityByEmail(String email, DriverAvailability availability) {
+    public void updateAvailabilityByIdentifier(String identifier, DriverAvailability availability) {
 
-        Driver driver = driverRepository.findByEmail(email)
+        Driver driver = driverRepository.findByEmail(identifier)
+                .or(() -> driverRepository.findByPhone(identifier))
                 .orElseThrow(() -> new RuntimeException("Driver not found"));
 
         driver.setAvailability(availability);
@@ -117,8 +118,9 @@ public class DriverServiceImpl implements DriverService {
     }
 
     @Override
-    public DriverDto getDriverByEmail(String email) {
-        Driver driver = driverRepository.findByEmail(email)
+    public DriverDto getDriverByIdentifier(String identifier) {
+        Driver driver = driverRepository.findByEmail(identifier)
+                .or(() -> driverRepository.findByPhone(identifier))
                 .orElseThrow(() -> new RuntimeException("Driver not found"));
         return mapToDto(driver);
     }
@@ -148,9 +150,10 @@ public class DriverServiceImpl implements DriverService {
     }
     @Override
     @Transactional
-    public DriverDto updateDriverProfile(String email, com.example.springapp.dto.UpdateProfileRequest request) {
+    public DriverDto updateDriverProfile(String identifier, com.example.springapp.dto.UpdateProfileRequest request) {
         // 1. Update Driver Entity
-        Driver driver = driverRepository.findByEmail(email)
+        Driver driver = driverRepository.findByEmail(identifier)
+                .or(() -> driverRepository.findByPhone(identifier))
                 .orElseThrow(() -> new RuntimeException("Driver not found"));
 
         if (request.getName() != null && !request.getName().isEmpty()) {
@@ -162,10 +165,15 @@ public class DriverServiceImpl implements DriverService {
         if (request.getProfilePicture() != null && !request.getProfilePicture().isEmpty()) {
             driver.setProfilePicture(request.getProfilePicture());
         }
+        if (request.getVehicleNumber() != null && !request.getVehicleNumber().isEmpty()) {
+            driver.setVehicleNumber(request.getVehicleNumber());
+        }
         Driver savedDriver = driverRepository.save(driver);
 
         // 2. Update Linked User Entity (to keep them in sync)
-        userRepository.findByEmail(email).ifPresent(user -> {
+        userRepository.findByEmail(identifier)
+                .or(() -> userRepository.findByPhone(identifier))
+                .ifPresent(user -> {
             boolean changed = false;
             if (request.getName() != null && !request.getName().isEmpty()) {
                 user.setName(request.getName());
