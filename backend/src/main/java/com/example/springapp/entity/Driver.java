@@ -45,6 +45,24 @@ public class Driver {
     private String vehicleRcUrl;
 
     @Field
+    private String aadharNumber;
+
+    @Field
+    private String licenseNumber;
+
+    @Field
+    private String rcNumber;
+
+    @Field
+    private String aadharUrl;
+    
+    @Field
+    private String vehicleType; // e.g., Car, Bike, Auto
+
+    @Field
+    private String vehicleModel; // e.g., Swift Dzire, Honda City
+
+    @Field
     private double latitude;
     @Field
     private double longitude;
@@ -114,4 +132,22 @@ public class Driver {
 
     public String getVehicleRcUrl() { return vehicleRcUrl; }
     public void setVehicleRcUrl(String vehicleRcUrl) { this.vehicleRcUrl = vehicleRcUrl; }
+
+    public String getAadharNumber() { return aadharNumber; }
+    public void setAadharNumber(String aadharNumber) { this.aadharNumber = aadharNumber; }
+
+    public String getLicenseNumber() { return licenseNumber; }
+    public void setLicenseNumber(String licenseNumber) { this.licenseNumber = licenseNumber; }
+
+    public String getRcNumber() { return rcNumber; }
+    public void setRcNumber(String rcNumber) { this.rcNumber = rcNumber; }
+
+    public String getAadharUrl() { return aadharUrl; }
+    public void setAadharUrl(String aadharUrl) { this.aadharUrl = aadharUrl; }
+
+    public String getVehicleType() { return vehicleType; }
+    public void setVehicleType(String vehicleType) { this.vehicleType = vehicleType; }
+
+    public String getVehicleModel() { return vehicleModel; }
+    public void setVehicleModel(String vehicleModel) { this.vehicleModel = vehicleModel; }
 }

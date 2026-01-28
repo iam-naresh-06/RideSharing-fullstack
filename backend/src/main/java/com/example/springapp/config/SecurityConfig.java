@@ -56,6 +56,8 @@ public class SecurityConfig {
                 
                 .requestMatchers("/ws/**").permitAll()
                 .requestMatchers("/api/saved-places/**").authenticated()
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers("/error").permitAll()
 
                 .anyRequest().authenticated()
             )

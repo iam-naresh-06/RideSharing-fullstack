@@ -57,9 +57,12 @@ export default function AdminDrivers() {
       const q = search.toLowerCase();
       result = result.filter(
         d =>
-          d.name.toLowerCase().includes(q) ||
-          d.email.toLowerCase().includes(q) ||
-          (d.vehicleNumber || "").toLowerCase().includes(q)
+          (d.name || "").toLowerCase().includes(q) ||
+          (d.email || "").toLowerCase().includes(q) ||
+          (d.phone || "").toLowerCase().includes(q) ||
+          (d.vehicleNumber || "").toLowerCase().includes(q) ||
+          (d.vehicleType || "").toLowerCase().includes(q) ||
+          (d.vehicleModel || "").toLowerCase().includes(q)
       );
     }
 
@@ -154,7 +157,9 @@ export default function AdminDrivers() {
           <tr>
             <th>Name</th>
             <th>Email</th>
-            <th>Vehicle</th>
+            <th>Phone</th>
+            <th>Vehicle No</th>
+            <th>Type</th>
             <th>Rating</th>
             <th>Status</th>
             <th>Action</th>
@@ -164,7 +169,7 @@ export default function AdminDrivers() {
         <tbody>
           {paginated.length === 0 && (
             <tr>
-              <td colSpan="6" className="empty">No drivers found</td>
+              <td colSpan="8" className="empty">No drivers found</td>
             </tr>
           )}
 
@@ -172,7 +177,12 @@ export default function AdminDrivers() {
             <tr key={d.id}>
               <td>{d.name}</td>
               <td>{d.email}</td>
+              <td>{d.phone}</td>
               <td>{d.vehicleNumber}</td>
+              <td className="capitalize">
+                {d.vehicleType}
+                {d.vehicleModel && <span className="text-slate-400 text-xs block">{d.vehicleModel}</span>}
+              </td>
               <td>
                 <RatingDisplay
                   rating={d.averageRating}

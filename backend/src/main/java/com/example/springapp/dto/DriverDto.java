@@ -22,6 +22,12 @@ public class DriverDto {
     private com.example.springapp.enums.VerificationStatus verificationStatus;
     private String drivingLicenseUrl;
     private String vehicleRcUrl;
+    private String aadharNumber;
+    private String licenseNumber;
+    private String rcNumber;
+    private String aadharUrl;
+    private String vehicleType;
+    private String vehicleModel;
 
     public DriverDto() {}
 
@@ -30,7 +36,9 @@ public class DriverDto {
                      Double averageRating, Integer totalRatings, String profilePicture,
                      double latitude, double longitude,
                      com.example.springapp.enums.VerificationStatus verificationStatus,
-                     String drivingLicenseUrl, String vehicleRcUrl) {
+                     String drivingLicenseUrl, String vehicleRcUrl,
+                     String aadharNumber, String licenseNumber, String rcNumber, String aadharUrl,
+                     String vehicleType, String vehicleModel) {
         this.id = id;
         this.name = name;
         this.email = email;
@@ -46,14 +54,30 @@ public class DriverDto {
         this.verificationStatus = verificationStatus;
         this.drivingLicenseUrl = drivingLicenseUrl;
         this.vehicleRcUrl = vehicleRcUrl;
+        this.aadharNumber = aadharNumber;
+        this.licenseNumber = licenseNumber;
+        this.rcNumber = rcNumber;
+        this.aadharUrl = aadharUrl;
+        this.vehicleType = vehicleType;
+        this.vehicleModel = vehicleModel;
     }
     
-    // Constructor for backward compatibility if needed (but better to just update callers)
+    // Constructor for backward compatibility (updated to call new main constructor)
+    public DriverDto(String id, String name, String email, String phone,
+                     String vehicleNumber, DriverAvailability availability, boolean enabled,
+                     Double averageRating, Integer totalRatings, String profilePicture,
+                     double latitude, double longitude,
+                     com.example.springapp.enums.VerificationStatus verificationStatus,
+                     String drivingLicenseUrl, String vehicleRcUrl) {
+         this(id, name, email, phone, vehicleNumber, availability, enabled, averageRating, totalRatings, profilePicture, latitude, longitude, verificationStatus, drivingLicenseUrl, vehicleRcUrl, null, null, null, null, null, null);
+    }
+    
+    // Constructor for backward compatibility
     public DriverDto(String id, String name, String email, String phone,
                      String vehicleNumber, DriverAvailability availability, boolean enabled,
                      Double averageRating, Integer totalRatings, String profilePicture,
                      double latitude, double longitude) {
-        this(id, name, email, phone, vehicleNumber, availability, enabled, averageRating, totalRatings, profilePicture, latitude, longitude, null, null, null);
+        this(id, name, email, phone, vehicleNumber, availability, enabled, averageRating, totalRatings, profilePicture, latitude, longitude, null, null, null, null, null, null, null, null, null);
     }
 
     public String getId() { return id; }
@@ -104,4 +128,22 @@ public class DriverDto {
 
     public String getVehicleRcUrl() { return vehicleRcUrl; }
     public void setVehicleRcUrl(String vehicleRcUrl) { this.vehicleRcUrl = vehicleRcUrl; }
+
+    public String getAadharNumber() { return aadharNumber; }
+    public void setAadharNumber(String aadharNumber) { this.aadharNumber = aadharNumber; }
+
+    public String getLicenseNumber() { return licenseNumber; }
+    public void setLicenseNumber(String licenseNumber) { this.licenseNumber = licenseNumber; }
+
+    public String getRcNumber() { return rcNumber; }
+    public void setRcNumber(String rcNumber) { this.rcNumber = rcNumber; }
+
+    public String getAadharUrl() { return aadharUrl; }
+    public void setAadharUrl(String aadharUrl) { this.aadharUrl = aadharUrl; }
+
+    public String getVehicleType() { return vehicleType; }
+    public void setVehicleType(String vehicleType) { this.vehicleType = vehicleType; }
+
+    public String getVehicleModel() { return vehicleModel; }
+    public void setVehicleModel(String vehicleModel) { this.vehicleModel = vehicleModel; }
 }

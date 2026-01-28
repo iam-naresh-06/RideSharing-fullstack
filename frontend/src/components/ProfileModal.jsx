@@ -80,6 +80,7 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
             await onSave({
                 name: formData.name,
                 phone: formData.phone,
+                email: formData.email, // Passing email
                 profilePicture: formData.profilePicture // Pass image URL
             });
             toast.success("Profile updated!");
@@ -198,9 +199,9 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
                                 <label className="block mb-2 font-medium text-slate-600 text-sm">Email Address</label>
                                 <input
                                     type="email"
-                                    className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-base bg-slate-50 text-slate-400 cursor-not-allowed"
+                                    className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-base transition-all focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
                                     value={formData.email}
-                                    disabled
+                                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                 />
                             </div>
 

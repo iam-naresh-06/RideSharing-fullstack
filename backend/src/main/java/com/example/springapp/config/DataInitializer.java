@@ -67,14 +67,23 @@ public class DataInitializer implements CommandLineRunner {
         }
 
         // 3. Seed Drivers
-        if (driverRepository.count() < 10) {
-            System.out.println("Seeding 25 Drivers...");
-            for (int i = 1; i <= 25; i++) {
+        long driverCount = driverRepository.count();
+        if (driverCount == 0) {
+            System.out.println("Seeding 15 new Drivers...");
+            // driverRepository.deleteAll(); // PRESERVE DATA
+
+            String[] vehicleTypes = {"Car", "Bike", "Auto"};
+            String[] carModels = {"Swift Dzire", "Toyota Etios", "Hyundai Aura", "Honda City"};
+            String[] bikeModels = {"Honda Activa", "Pulsar 150", "Royal Enfield", "Splendor"};
+            String[] autoModels = {"Bajaj RE", "TVS King"};
+
+            for (int i = 1; i <= 15; i++) {
                 String email = "driver" + i + "@test.com";
-                
-                // Create User account for Driver
-                if (!userRepository.existsByEmail(email)) {
-                    User userDriver = new User();
+
+                // Ensure User account exists
+                User userDriver = userRepository.findByEmail(email).orElse(null);
+                if (userDriver == null) {
+                    userDriver = new User();
                     userDriver.setName("Driver " + i);
                     userDriver.setEmail(email);
                     userDriver.setPhone("88000000" + (i < 10 ? "0" + i : i));
@@ -85,17 +94,77 @@ public class DataInitializer implements CommandLineRunner {
                 }
 
                 // Create Driver profile
-                if (!driverRepository.existsByEmail(email)) {
-                    Driver driver = new Driver();
-                    driver.setName("Driver " + i);
-                    driver.setEmail(email);
-                    driver.setPhone("88000000" + (i < 10 ? "0" + i : i));
-                    driver.setPassword(passwordEncoder.encode("password"));
-                    driver.setVehicleNumber("TN-" + (10 + i) + "-AB-" + (1000 + i));
-                    driver.setAvailability(com.example.springapp.enums.DriverAvailability.AVAILABLE);
-                    driver.setEnabled(true);
-                    driverRepository.save(driver);
+                Driver driver = new Driver();
+                driver.setName("Driver " + i);
+                driver.setEmail(email);
+                driver.setPhone(userDriver.getPhone());
+                driver.setPassword(userDriver.getPassword());
+                
+                // Random Vehicle Details
+                String type = vehicleTypes[(i - 1) % 3];
+                String model = "";
+                if (type.equals("Car")) model = carModels[(i - 1) % carModels.length];
+                else if (type.equals("Bike")) model = bikeModels[(i - 1) % bikeModels.length];
+                else model = autoModels[(i - 1) % autoModels.length];
+
+                driver.setVehicleType(type);
+                driver.setVehicleModel(model);
+                driver.setVehicleNumber("TN-" + (10 + i) + "-AB-" + (1000 + i));
+                
+                // Valid Document Numbers
+                driver.setAadharNumber("1234567890" + (i < 10 ? "0" + i : i)); 
+                driver.setLicenseNumber("TN01 202000123" + (i < 10 ? "0" + i : i));
+                driver.setRcNumber("TN01AB12345" + (i < 10 ? "0" + i : i)); 
+
+                // Documents
+                try {
+                    java.nio.file.Path uploadDir = java.nio.file.Paths.get("uploads");
+                    if (!java.nio.file.Files.exists(uploadDir)) {
+                        java.nio.file.Files.createDirectories(uploadDir);
+                    }
+                    java.nio.file.Path dummyFile = uploadDir.resolve("dummy_doc.txt");
+                    if (!java.nio.file.Files.exists(dummyFile)) {
+                        java.nio.file.Files.write(dummyFile, "This is a dummy document for testing.".getBytes());
+                    }
+                    driver.setDrivingLicenseUrl("dummy_doc.txt");
+                    driver.setVehicleRcUrl("dummy_doc.txt");
+                    driver.setAadharUrl("dummy_doc.txt");
+                } catch (Exception e) {
+                    System.out.println("Failed to create dummy doc: " + e.getMessage());
                 }
+
+                driver.setVerificationStatus(com.example.springapp.enums.VerificationStatus.APPROVED);
+                driver.setAvailability(com.example.springapp.enums.DriverAvailability.AVAILABLE);
+                driver.setEnabled(true);
+
+                driverRepository.save(driver);
+            }
+            System.out.println("Seeded 15 Drivers.");
+        }
+
+        // MIGRATION: Fix missing vehicle types for existing data
+        System.out.println("Running Migration Check...");
+        java.util.List<Driver> allDrivers = driverRepository.findAll();
+        String[] vTypes = {"Car", "Bike", "Auto"};
+        for (Driver d : allDrivers) {
+            boolean updated = false;
+            if (d.getVehicleType() == null || d.getVehicleType().isEmpty()) {
+                String type = vTypes[(d.getId().hashCode() & 0x7FFFFFFF) % 3];
+                d.setVehicleType(type);
+                d.setVehicleModel(type.equals("Car") ? "Sedan" : type.equals("Bike") ? "Standard" : "Auto");
+                updated = true;
+            }
+            if (d.getVehicleNumber() == null || d.getVehicleNumber().equals("Pending")) {
+                 d.setVehicleNumber("TN-" + (10 + (d.getId().hashCode() % 90)) + "-XY-" + (1000 + (d.getId().hashCode() % 9000)));
+                 updated = true;
+            }
+            if (d.getVerificationStatus() == null) {
+                d.setVerificationStatus(com.example.springapp.enums.VerificationStatus.APPROVED);
+                updated = true;
+            }
+            
+            if (updated) {
+                driverRepository.save(d);
             }
         }
         

@@ -311,7 +311,14 @@ public class AdminServiceImpl implements AdminService {
                 d.getLongitude(),
                 d.getVerificationStatus(),
                 d.getDrivingLicenseUrl(),
-                d.getVehicleRcUrl()
+                d.getVehicleRcUrl(),
+                
+                d.getAadharNumber(),
+                d.getLicenseNumber(),
+                d.getRcNumber(),
+                d.getAadharUrl(),
+                d.getVehicleType(),
+                d.getVehicleModel()
         );
     }
 

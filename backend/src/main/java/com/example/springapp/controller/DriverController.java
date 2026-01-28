@@ -30,16 +30,31 @@ public class DriverController {
     public DriverDto submitRegistration(
             Authentication authentication,
             @RequestParam("name") String name,
+            @RequestParam("email") String email, // ADDED EMAIL
             @RequestParam("vehicleNumber") String vehicleNumber,
+            @RequestParam("aadharNumber") String aadharNumber,
+            @RequestParam("licenseNumber") String licenseNumber,
+            @RequestParam("rcNumber") String rcNumber,
+            @RequestParam(value = "vehicleType", required = false) String vehicleType,
+            @RequestParam(value = "vehicleModel", required = false) String vehicleModel,
             @RequestParam("license") org.springframework.web.multipart.MultipartFile license,
-            @RequestParam("rc") org.springframework.web.multipart.MultipartFile rc
+            @RequestParam("rc") org.springframework.web.multipart.MultipartFile rc,
+            @RequestParam("aadharCard") org.springframework.web.multipart.MultipartFile aadharCard
     ) {
+        System.out.println("DEBUG REGISTRATION: Type=" + vehicleType + ", Model=" + vehicleModel);
         return driverService.submitRegistrationDetails(
                 authentication.getName(),
                 name,
+                email, // PASS EMAIL
                 vehicleNumber,
+                aadharNumber,
+                licenseNumber,
+                rcNumber,
+                vehicleType,
+                vehicleModel,
                 license,
-                rc
+                rc,
+                aadharCard
         );
     }
 

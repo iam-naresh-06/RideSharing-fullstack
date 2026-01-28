@@ -153,7 +153,14 @@ public class DriverServiceImpl implements DriverService {
                 driver.getLongitude(),
                 driver.getVerificationStatus(),
                 driver.getDrivingLicenseUrl(),
-                driver.getVehicleRcUrl()
+                driver.getVehicleRcUrl(),
+                driver.getAadharNumber(),
+                driver.getLicenseNumber(),
+                driver.getRcNumber(),
+
+                driver.getAadharUrl(),
+                driver.getVehicleType(),
+                driver.getVehicleModel()
         );
     }
     @Override
@@ -176,6 +183,12 @@ public class DriverServiceImpl implements DriverService {
         if (request.getVehicleNumber() != null && !request.getVehicleNumber().isEmpty()) {
             driver.setVehicleNumber(request.getVehicleNumber());
         }
+        if (request.getEmail() != null && !request.getEmail().isEmpty()) {
+             if (!request.getEmail().equals(driver.getEmail()) && userRepository.existsByEmail(request.getEmail())) {
+                 throw new RuntimeException("Email already in use");
+             }
+             driver.setEmail(request.getEmail());
+        }
         Driver savedDriver = driverRepository.save(driver);
 
         // 2. Update Linked User Entity (to keep them in sync)
@@ -193,6 +206,10 @@ public class DriverServiceImpl implements DriverService {
             }
             if (request.getProfilePicture() != null && !request.getProfilePicture().isEmpty()) {
                 user.setProfilePicture(request.getProfilePicture());
+                changed = true;
+            }
+            if (request.getEmail() != null && !request.getEmail().isEmpty()) {
+                user.setEmail(request.getEmail());
                 changed = true;
             }
             if (changed) {
@@ -219,16 +236,47 @@ public class DriverServiceImpl implements DriverService {
     public DriverDto submitRegistrationDetails(
             String identifier,
             String name,
+            String email, // Added email
             String vehicleNumber,
+            String aadharNumber,
+            String licenseNumber,
+            String rcNumber,
+            String vehicleType,
+            String vehicleModel,
             org.springframework.web.multipart.MultipartFile license,
-            org.springframework.web.multipart.MultipartFile rc
+            org.springframework.web.multipart.MultipartFile rc,
+            org.springframework.web.multipart.MultipartFile aadharCard
     ) {
         Driver driver = driverRepository.findByEmail(identifier)
                 .or(() -> driverRepository.findByPhone(identifier))
                 .orElseThrow(() -> new RuntimeException("Driver not found"));
 
         if (name != null && !name.isEmpty()) driver.setName(name);
+        
+        // Handle Email Update during Registration (if provided)
+        if (email != null && !email.isEmpty() && !email.equals(driver.getEmail())) {
+             if (userRepository.existsByEmail(email)) {
+                 throw new RuntimeException("Email already in use by another account");
+             }
+             driver.setEmail(email);
+             
+             // Sync User
+             userRepository.findByEmail(identifier)
+                .or(() -> userRepository.findByPhone(identifier))
+                .ifPresent(u -> {
+                    u.setEmail(email);
+                    userRepository.save(u);
+                });
+        }
+
         if (vehicleNumber != null && !vehicleNumber.isEmpty()) driver.setVehicleNumber(vehicleNumber);
+        
+        if (aadharNumber != null && !aadharNumber.isEmpty()) driver.setAadharNumber(aadharNumber);
+        if (licenseNumber != null && !licenseNumber.isEmpty()) driver.setLicenseNumber(licenseNumber);
+        if (rcNumber != null && !rcNumber.isEmpty()) driver.setRcNumber(rcNumber);
+        
+        if (vehicleType != null && !vehicleType.isEmpty()) driver.setVehicleType(vehicleType);
+        if (vehicleModel != null && !vehicleModel.isEmpty()) driver.setVehicleModel(vehicleModel);
 
         if (license != null && !license.isEmpty()) {
             String licenseFile = fileStorageService.storeFile(license);
@@ -238,6 +286,11 @@ public class DriverServiceImpl implements DriverService {
         if (rc != null && !rc.isEmpty()) {
             String rcFile = fileStorageService.storeFile(rc);
             driver.setVehicleRcUrl(rcFile);
+        }
+
+        if (aadharCard != null && !aadharCard.isEmpty()) {
+            String aadharFile = fileStorageService.storeFile(aadharCard);
+            driver.setAadharUrl(aadharFile);
         }
         
         driver.setVerificationStatus(com.example.springapp.enums.VerificationStatus.PENDING);

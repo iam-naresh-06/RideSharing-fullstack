@@ -149,6 +149,17 @@ public class AuthController {
                 driver = driverRepository.save(driver);
                 isNewUser = true;
             }
+
+            // Ensure User entity exists for this Driver (Needed for UserService)
+            if (!userRepository.existsByPhone(phone)) {
+                User userDriver = new User();
+                userDriver.setName(driver.getName());
+                userDriver.setPhone(phone);
+                userDriver.setRole(UserRole.DRIVER);
+                userDriver.setEnabled(true);
+                userDriver.setPassword(passwordEncoder.encode("PHONE_AUTH_DRIVER"));
+                userRepository.save(userDriver);
+            }
             role = "DRIVER";
             
             // Determine status string

@@ -29,5 +29,18 @@ public interface DriverService {
 
     void updateDriverLocation(String rideId, double lat, double lng);
 
-    DriverDto submitRegistrationDetails(String identifier, String name, String vehicleNumber, org.springframework.web.multipart.MultipartFile license, org.springframework.web.multipart.MultipartFile rc);
+    DriverDto submitRegistrationDetails(
+            String identifier, 
+            String name, 
+            String email, // Added email
+            String vehicleNumber, 
+            String aadharNumber,
+            String licenseNumber,
+            String rcNumber,
+            String vehicleType,
+            String vehicleModel,
+            org.springframework.web.multipart.MultipartFile license, 
+            org.springframework.web.multipart.MultipartFile rc,
+            org.springframework.web.multipart.MultipartFile aadharCard
+    );
 }
