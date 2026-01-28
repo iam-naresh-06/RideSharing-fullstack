@@ -5,10 +5,12 @@ import { useToast } from "../context/ToastContext";
 import RatingDisplay from "../components/RatingDisplay";
 import { FiArrowLeft, FiCamera, FiSave } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
 
 export default function ProfilePage({ role = "USER" }) {
     const navigate = useNavigate();
     const toast = useToast();
+    const { refreshUser } = useAuth();
 
     // Local state for profile data
     const [formData, setFormData] = useState({ name: "", phone: "", email: "", profilePicture: "" });
@@ -73,6 +75,7 @@ export default function ProfilePage({ role = "USER" }) {
             toast.success("Profile updated!");
             // Reload to ensure sync
             loadProfile();
+            refreshUser(); // Update global auth context (Sidebar)
         } catch (e) {
             console.error("Failed to update profile", e);
             toast.error("Failed to update profile");
@@ -129,18 +132,70 @@ export default function ProfilePage({ role = "USER" }) {
                 {/* Form Section */}
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">Profile Picture URL</label>
-                        <div className="relative">
-                            <input
-                                type="url"
-                                className="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-                                placeholder="https://..."
-                                value={formData.profilePicture}
-                                onChange={(e) => setFormData({ ...formData, profilePicture: e.target.value })}
-                            />
-                            <FiCamera className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <label className="block text-sm font-medium text-slate-700 mb-2">Profile Picture</label>
+                        <div className="flex items-center gap-4">
+                            <div className="relative w-24 h-24 rounded-full overflow-hidden bg-slate-100 border border-slate-200 group">
+                                {formData.profilePicture ? (
+                                    <img
+                                        src={formData.profilePicture}
+                                        alt="Profile"
+                                        className="w-full h-full object-cover"
+                                    />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-slate-400">
+                                        <FiCamera size={24} />
+                                    </div>
+                                )}
+
+                                <label className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-white font-medium text-xs text-center p-1">
+                                    Change Photo
+                                    <input
+                                        type="file"
+                                        className="hidden"
+                                        accept="image/*"
+                                        onChange={async (e) => {
+                                            const file = e.target.files[0];
+                                            if (!file) return;
+
+                                            try {
+                                                setSaving(true);
+                                                // Import the upload function locally if not already imported or ensure checking imports.
+                                                // Assuming uploadProfileImage is imported from ../api/userApi
+                                                const { uploadProfileImage } = await import("../api/userApi");
+                                                const result = await uploadProfileImage(file);
+
+                                                // AUTO-SAVE to backend
+                                                const cleanData = {
+                                                    name: formData.name,
+                                                    phone: formData.phone,
+                                                    profilePicture: result.imageUrl
+                                                };
+
+                                                if (role === 'DRIVER') {
+                                                    await updateDriverProfile(cleanData);
+                                                } else {
+                                                    await updateUserProfile(cleanData);
+                                                }
+
+                                                setFormData(prev => ({ ...prev, profilePicture: result.imageUrl }));
+                                                toast.success("Profile photo updated!");
+                                                loadProfile();
+                                                refreshUser(); // Update global auth context (Sidebar)
+                                            } catch (error) {
+                                                console.error("Upload failed", error);
+                                                toast.error("Failed to upload image.");
+                                            } finally {
+                                                setSaving(false);
+                                            }
+                                        }}
+                                    />
+                                </label>
+                            </div>
+                            <div className="flex-1">
+                                <p className="text-sm text-slate-600 mb-1">Upload a photo to verify your identity.</p>
+                                <p className="text-xs text-slate-400">Supports JPG, PNG, GIF. Max 5MB.</p>
+                            </div>
                         </div>
-                        <p className="text-xs text-slate-500 mt-1 ml-1">Paste a direct link to an image.</p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

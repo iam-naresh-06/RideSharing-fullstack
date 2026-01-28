@@ -22,8 +22,10 @@ public class SavedPlaceServiceImpl implements SavedPlaceService {
     }
 
     @Override
-    public List<SavedPlace> getMyPlaces(String email) {
-        Optional<User> user = userRepository.findByEmail(email);
+    public List<SavedPlace> getMyPlaces(String identifier) {
+        Optional<User> user = userRepository.findByEmail(identifier)
+                .or(() -> userRepository.findByPhone(identifier));
+        
         if (user.isEmpty()) {
             throw new RuntimeException("User not found");
         }
@@ -31,8 +33,10 @@ public class SavedPlaceServiceImpl implements SavedPlaceService {
     }
 
     @Override
-    public SavedPlace addPlace(String email, SavedPlace place) {
-        Optional<User> user = userRepository.findByEmail(email);
+    public SavedPlace addPlace(String identifier, SavedPlace place) {
+        Optional<User> user = userRepository.findByEmail(identifier)
+                .or(() -> userRepository.findByPhone(identifier));
+        
         if (user.isEmpty()) {
             throw new RuntimeException("User not found");
         }

@@ -13,13 +13,24 @@ public class DriverDto {
     private boolean enabled;
     private Double averageRating;
     private Integer totalRatings;
+
     private String profilePicture;
+    private double latitude;
+    private double longitude;
+    
+    // Verification fields
+    private com.example.springapp.enums.VerificationStatus verificationStatus;
+    private String drivingLicenseUrl;
+    private String vehicleRcUrl;
 
     public DriverDto() {}
 
     public DriverDto(String id, String name, String email, String phone,
                      String vehicleNumber, DriverAvailability availability, boolean enabled,
-                     Double averageRating, Integer totalRatings, String profilePicture) {
+                     Double averageRating, Integer totalRatings, String profilePicture,
+                     double latitude, double longitude,
+                     com.example.springapp.enums.VerificationStatus verificationStatus,
+                     String drivingLicenseUrl, String vehicleRcUrl) {
         this.id = id;
         this.name = name;
         this.email = email;
@@ -30,6 +41,19 @@ public class DriverDto {
         this.averageRating = averageRating;
         this.totalRatings = totalRatings;
         this.profilePicture = profilePicture;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.verificationStatus = verificationStatus;
+        this.drivingLicenseUrl = drivingLicenseUrl;
+        this.vehicleRcUrl = vehicleRcUrl;
+    }
+    
+    // Constructor for backward compatibility if needed (but better to just update callers)
+    public DriverDto(String id, String name, String email, String phone,
+                     String vehicleNumber, DriverAvailability availability, boolean enabled,
+                     Double averageRating, Integer totalRatings, String profilePicture,
+                     double latitude, double longitude) {
+        this(id, name, email, phone, vehicleNumber, availability, enabled, averageRating, totalRatings, profilePicture, latitude, longitude, null, null, null);
     }
 
     public String getId() { return id; }
@@ -65,4 +89,19 @@ public class DriverDto {
 
     public String getProfilePicture() { return profilePicture; }
     public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
+
+    public double getLatitude() { return latitude; }
+    public void setLatitude(double latitude) { this.latitude = latitude; }
+
+    public double getLongitude() { return longitude; }
+    public void setLongitude(double longitude) { this.longitude = longitude; }
+    
+    public com.example.springapp.enums.VerificationStatus getVerificationStatus() { return verificationStatus; }
+    public void setVerificationStatus(com.example.springapp.enums.VerificationStatus verificationStatus) { this.verificationStatus = verificationStatus; }
+
+    public String getDrivingLicenseUrl() { return drivingLicenseUrl; }
+    public void setDrivingLicenseUrl(String drivingLicenseUrl) { this.drivingLicenseUrl = drivingLicenseUrl; }
+
+    public String getVehicleRcUrl() { return vehicleRcUrl; }
+    public void setVehicleRcUrl(String vehicleRcUrl) { this.vehicleRcUrl = vehicleRcUrl; }
 }

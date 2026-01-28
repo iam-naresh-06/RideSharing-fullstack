@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { login as loginApi, sendOtp, verifyOtp } from "../api/authApi";
-import { updateDriverProfile } from "../api/driverApi";
+import { sendOtp, verifyOtp } from "../api/authApi";
+// import { updateDriverProfile } from "../api/driverApi"; // Unused
 import { useAuth } from "./AuthContext";
-import { Eye, EyeOff, User as UserIcon, Phone, Car, ArrowRight, KeyRound } from "lucide-react";
+import { Phone, KeyRound, ArrowRight } from "lucide-react"; // Removed User, Car
 
 export default function DriverAuthPage() {
     const navigate = useNavigate();
@@ -11,13 +11,11 @@ export default function DriverAuthPage() {
 
     const [loading, setLoading] = useState(false);
 
-    // 1: Phone, 2: OTP, 3: Profile Completion (Name + Vehicle)
+    // 1: Phone, 2: OTP
     const [step, setStep] = useState(1);
 
     const [form, setForm] = useState({
-        name: "",
         phone: "",
-        vehicleNumber: "",
         otp: "",
     });
 
@@ -60,7 +58,7 @@ export default function DriverAuthPage() {
             // Pass "DRIVER" role
             const res = await verifyOtp(form.phone, form.otp, "DRIVER");
 
-            const authData = login(res.token);
+            const authData = await login(res.token);
 
             // Validate Role Access
             if (authData.role !== "DRIVER" && authData.role !== "ADMIN") {
@@ -69,41 +67,23 @@ export default function DriverAuthPage() {
             }
 
             if (res.isNewUser) {
-                // New Driver -> Complete Profile
-                setStep(3);
+                // New Driver -> Go to Registration Page
+                navigate("/driver/register");
             } else {
-                // Existing Driver -> Go to Dashboard
-                if (authData.role === "ADMIN") navigate("/admin");
-                else navigate("/driver");
+                // Check Status
+                if (res.verificationStatus === "INCOMPLETE") {
+                    navigate("/driver/register");
+                } else if (res.verificationStatus === "PENDING" || res.verificationStatus === "REJECTED") {
+                    navigate("/driver/status");
+                } else {
+                    // Approved
+                    if (authData.role === "ADMIN") navigate("/admin");
+                    else navigate("/driver");
+                }
             }
         } catch (err) {
             console.error(err);
             setErrors({ global: err.response?.data?.message || "Invalid OTP" });
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleCompleteProfile = async (e) => {
-        e.preventDefault();
-        const eMap = {};
-        if (!form.name.trim()) eMap.name = "Name is required";
-        if (!form.vehicleNumber.trim()) eMap.vehicleNumber = "Vehicle number required";
-
-        if (Object.keys(eMap).length > 0) {
-            setErrors(eMap);
-            return;
-        }
-
-        setLoading(true);
-        try {
-            await updateDriverProfile({
-                name: form.name,
-                vehicleNumber: form.vehicleNumber
-            });
-            navigate("/driver");
-        } catch (err) {
-            setErrors({ global: "Failed to update profile" });
         } finally {
             setLoading(false);
         }
@@ -115,12 +95,11 @@ export default function DriverAuthPage() {
             {/* HEADER */}
             <div className="text-center mb-8">
                 <h2 className="text-3xl font-bold text-slate-800 dark:text-white tracking-tight">
-                    {step === 3 ? "Welcome Driver!" : "Driver Portal"}
+                    Driver Portal
                 </h2>
                 <p className="text-slate-500 dark:text-slate-400 text-sm mt-2 font-medium">
                     {step === 1 && "Enter your phone to earn"}
                     {step === 2 && `Enter OTP sent to ${form.phone}`}
-                    {step === 3 && "Complete your details to start driving"}
                 </p>
             </div>
 
@@ -132,7 +111,7 @@ export default function DriverAuthPage() {
             )}
 
             {/* FORMS */}
-            <form onSubmit={step === 1 ? handleSendOtp : step === 2 ? handleVerifyOtp : handleCompleteProfile} className="space-y-4">
+            <form onSubmit={step === 1 ? handleSendOtp : handleVerifyOtp} className="space-y-4">
 
                 {/* STEP 1: PHONE */}
                 {step === 1 && (
@@ -175,44 +154,11 @@ export default function DriverAuthPage() {
                     </div>
                 )}
 
-                {/* STEP 3: PROFILE (Name + Vehicle) */}
-                {step === 3 && (
-                    <div className="space-y-4 animate-fadeIn">
-                        <div className="group">
-                            <div className="relative">
-                                <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" size={20} />
-                                <input
-                                    name="name"
-                                    placeholder="Your Full Name"
-                                    value={form.name}
-                                    onChange={onChange}
-                                    className="w-full pl-12 pr-5 py-3.5 rounded-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all font-medium text-slate-700 dark:text-white placeholder:text-slate-400"
-                                />
-                            </div>
-                            {errors.name && <p className="text-xs text-red-500 font-semibold ml-4 mt-1">{errors.name}</p>}
-                        </div>
-
-                        <div className="group">
-                            <div className="relative">
-                                <Car className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" size={20} />
-                                <input
-                                    name="vehicleNumber"
-                                    placeholder="Vehicle Number (e.g. TN-01-AB-1234)"
-                                    value={form.vehicleNumber}
-                                    onChange={onChange}
-                                    className="w-full pl-12 pr-5 py-3.5 rounded-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all font-medium text-slate-700 dark:text-white placeholder:text-slate-400"
-                                />
-                            </div>
-                            {errors.vehicleNumber && <p className="text-xs text-red-500 font-semibold ml-4 mt-1">{errors.vehicleNumber}</p>}
-                        </div>
-                    </div>
-                )}
-
                 <button
                     disabled={loading}
                     className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-full font-bold shadow-lg shadow-blue-500/25 transition-all transform active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed mt-2 flex items-center justify-center gap-2"
                 >
-                    {loading ? "Processing..." : (step === 3 ? "Complete Setup" : (step === 2 ? "Verify & Login" : "Get OTP"))}
+                    {loading ? "Processing..." : (step === 2 ? "Verify & Login" : "Get OTP")}
                     {!loading && <ArrowRight size={18} />}
                 </button>
 

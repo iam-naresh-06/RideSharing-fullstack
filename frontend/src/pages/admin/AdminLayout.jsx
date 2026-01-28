@@ -11,6 +11,7 @@ import {
   MdMenu,
   MdLogout
 } from "react-icons/md";
+import { FiDollarSign } from "react-icons/fi";
 import "./css/adminLayout.css";
 
 export default function AdminLayout() {
@@ -40,6 +41,7 @@ export default function AdminLayout() {
           <NavItem to="/admin/users" icon={<MdPeople />} label="Users" collapsed={collapsed} />
           <NavItem to="/admin/drivers" icon={<MdDirectionsCar />} label="Drivers" collapsed={collapsed} />
           <NavItem to="/admin/rides" icon={<MdLocalTaxi />} label="Rides" collapsed={collapsed} />
+          <NavItem to="/admin/pricing" icon={<FiDollarSign />} label="Pricing" collapsed={collapsed} />
         </nav>
       </aside>
 

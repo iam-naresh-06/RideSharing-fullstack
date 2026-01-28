@@ -47,6 +47,9 @@ public class CreateRideRequest {
     @NotNull
     private com.example.springapp.enums.VehicleType vehicleType;
 
+    @NotBlank
+    private String paymentMethod; // CASH, WALLET, UPI
+
     /* ================= GETTERS & SETTERS ================= */
 
     public String getPickupLocation() { return pickupLocation; }
@@ -81,4 +84,7 @@ public class CreateRideRequest {
 
     public com.example.springapp.enums.VehicleType getVehicleType() { return vehicleType; }
     public void setVehicleType(com.example.springapp.enums.VehicleType vehicleType) { this.vehicleType = vehicleType; }
+
+    public String getPaymentMethod() { return paymentMethod; }
+    public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
 }

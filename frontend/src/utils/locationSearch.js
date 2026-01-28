@@ -13,7 +13,11 @@ export const searchLocation = async (query) => {
             countrycodes: "in" // Limit to India for this specific project context, or remove for global
         });
 
-        const response = await fetch(`${NOMINATIM_BASE_URL}?${params.toString()}`);
+        const response = await fetch(`${NOMINATIM_BASE_URL}?${params.toString()}`, {
+            headers: {
+                "User-Agent": "RideSharingApp/1.0"
+            }
+        });
         if (!response.ok) throw new Error("Search failed");
 
         const data = await response.json();
@@ -33,7 +37,11 @@ export const searchLocation = async (query) => {
 
 export const reverseGeocode = async (lat, lng) => {
     try {
-        const response = await fetch(`${NOMINATIM_BASE_URL}?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
+        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`, {
+            headers: {
+                "User-Agent": "RideSharingApp/1.0"
+            }
+        });
         if (!response.ok) throw new Error("Reverse geocode failed");
 
         const data = await response.json();

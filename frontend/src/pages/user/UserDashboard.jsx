@@ -8,7 +8,8 @@ import RatingModal from "../../components/RatingModal"; // Import RatingModal
 import UserHome from "../../components/UserHome"; // Import UserHome
 import { useUserRides } from "../../hooks/useUserRides";
 import { requestRide, cancelRide } from "../../api/userRideApi";
-import { calculateFare } from "../../utils/fareUtils";
+import { getFareEstimate } from "../../api/rideApi";
+// import { calculateFare } from "../../utils/fareUtils";
 import { getRoute } from "../../utils/osrm";
 import "./css/userDashboard.css";
 import socketService from "../../utils/socketService"; // Import Socket
@@ -77,9 +78,12 @@ export default function UserDashboard() {
   }, []);
 
   // Get User Current Location on Mount
+  const hasFetchedLocation = useRef(false);
+
   useEffect(() => {
-    if (!activeRide && !pickup) {
+    if (!activeRide && !pickup && !hasFetchedLocation.current) {
       if (navigator.geolocation) {
+        hasFetchedLocation.current = true; // Mark as fetched immediately
         navigator.geolocation.getCurrentPosition(
           async (position) => {
             const { latitude, longitude } = position.coords;
@@ -150,11 +154,20 @@ export default function UserDashboard() {
 
   useEffect(() => {
     // Only calc fare for new requests, not active rides
-    if (routeInfo?.distanceKm && !activeRide) {
-      setFare(calculateFare(routeInfo.distanceKm, vehicleType));
-    } else if (!activeRide) {
-      setFare(null);
-    }
+    const fetchFare = async () => {
+      if (routeInfo?.distanceKm && !activeRide) {
+        try {
+          const price = await getFareEstimate(vehicleType, routeInfo.distanceKm);
+          setFare(price);
+        } catch (err) {
+          console.error("Failed to estimate fare", err);
+          // Optional: toast.error("Could not fetch price")
+        }
+      } else if (!activeRide) {
+        setFare(null);
+      }
+    };
+    fetchFare();
   }, [routeInfo, vehicleType, activeRide]);
 
   // Handle Search Selections
@@ -168,6 +181,8 @@ export default function UserDashboard() {
       setDropAddress(item.display_name);
     }
   };
+
+  const [paymentMethod, setPaymentMethod] = useState("CASH"); // Add state
 
   const handleRequestRide = async () => {
     if (!pickup || !drop || !routeInfo) {
@@ -189,7 +204,8 @@ export default function UserDashboard() {
 
         distance: routeInfo.distanceKm,
         fare,
-        vehicleType
+        vehicleType,
+        paymentMethod // Pass to API
       });
 
       // Clear local state, refresh will fetch the new active ride
@@ -321,6 +337,8 @@ export default function UserDashboard() {
             onRequestRide={handleRequestRide}
             vehicleType={vehicleType}
             setVehicleType={setVehicleType}
+            paymentMethod={paymentMethod}
+            setPaymentMethod={setPaymentMethod}
             onOpen={() => setSheetOpen(true)}
             onClose={() => setSheetOpen(false)}
             onDragStart={() => setDraggingSheet(true)}

@@ -176,6 +176,75 @@ public class AdminServiceImpl implements AdminService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public com.example.springapp.dto.AdminUserDetailDto getUserDetails(String userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        
+        List<Ride> rides = rideRepository.findByUserEmail(user.getEmail());
+        
+        List<RideResponseDto> rideDtos = rides.stream()
+                .sorted((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt())) // Newest first
+                .map(this::toRideDto)
+                .collect(Collectors.toList());
+
+        double totalSpent = rides.stream()
+                .filter(r -> r.getStatus() == RideStatus.COMPLETED)
+                .mapToDouble(r -> r.getFare() != null ? r.getFare() : 0.0)
+                .sum();
+
+        return new com.example.springapp.dto.AdminUserDetailDto(
+                toUserDto(user),
+                rideDtos,
+                totalSpent,
+                rides.size()
+        );
+    }
+
+    @Override
+    public com.example.springapp.dto.AdminDriverDetailDto getDriverDetails(String driverId) {
+        Driver driver = driverRepository.findById(driverId)
+                .orElseThrow(() -> new RuntimeException("Driver not found"));
+
+        List<Ride> rides = rideRepository.findByDriverEmail(driver.getEmail());
+
+        List<RideResponseDto> rideDtos = rides.stream()
+                .sorted((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()))
+                .map(this::toRideDto)
+                .collect(Collectors.toList());
+
+        double totalEarned = rides.stream()
+                .filter(r -> r.getStatus() == RideStatus.COMPLETED)
+                .mapToDouble(r -> r.getFare() != null ? r.getFare() : 0.0)
+                .sum();
+
+        return new com.example.springapp.dto.AdminDriverDetailDto(
+                toDriverDto(driver),
+                rideDtos,
+                totalEarned,
+                rides.size()
+        );
+
+    }
+
+    @Override
+    public void verifyDriver(String driverId, com.example.springapp.enums.VerificationStatus status) {
+        Driver driver = driverRepository.findById(driverId)
+                .orElseThrow(() -> new RuntimeException("Driver not found"));
+        
+        driver.setVerificationStatus(status);
+        
+        if (status == com.example.springapp.enums.VerificationStatus.APPROVED) {
+            driver.setEnabled(true);
+            driver.setAvailability(DriverAvailability.AVAILABLE); // Or leave unavailable until they go online
+        } else if (status == com.example.springapp.enums.VerificationStatus.REJECTED) {
+            driver.setEnabled(false);
+            driver.setAvailability(DriverAvailability.UNAVAILABLE);
+        }
+        
+        driverRepository.save(driver);
+    }
+
     // ================= MAPPERS =================
 
         private RideResponseDto toRideDto(Ride ride) {
@@ -237,7 +306,12 @@ public class AdminServiceImpl implements AdminService {
                 d.isEnabled(),
                 d.getAverageRating(),
                 d.getTotalRatings(),
-                d.getProfilePicture()
+                d.getProfilePicture(),
+                d.getLatitude(),
+                d.getLongitude(),
+                d.getVerificationStatus(),
+                d.getDrivingLicenseUrl(),
+                d.getVehicleRcUrl()
         );
     }
 

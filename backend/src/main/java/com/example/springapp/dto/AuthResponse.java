@@ -9,9 +9,19 @@ public class AuthResponse {
         this.isNewUser = false;
     }
 
+    private String verificationStatus;
+
+
+
     public AuthResponse(String token, boolean isNewUser) {
         this.token = token;
         this.isNewUser = isNewUser;
+    }
+
+    public AuthResponse(String token, boolean isNewUser, String verificationStatus) {
+        this.token = token;
+        this.isNewUser = isNewUser;
+        this.verificationStatus = verificationStatus;
     }
 
     public String getToken() {
@@ -20,5 +30,9 @@ public class AuthResponse {
 
     public boolean isNewUser() {
         return isNewUser;
+    }
+
+    public String getVerificationStatus() {
+        return verificationStatus;
     }
 }

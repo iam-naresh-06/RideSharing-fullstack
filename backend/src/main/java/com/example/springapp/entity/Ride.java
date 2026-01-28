@@ -67,6 +67,9 @@ public class Ride {
     @Field
     private String otp;
 
+    @Field("payment_method")
+    private String paymentMethod;
+
     @Field("sos_triggered")
     private boolean sosTriggered;
 
@@ -213,6 +216,9 @@ public class Ride {
 
     public String getOtp() { return otp; }
     public void setOtp(String otp) { this.otp = otp; }
+
+    public String getPaymentMethod() { return paymentMethod; }
+    public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
 
     public boolean isSosTriggered() { return sosTriggered; }
     public void setSosTriggered(boolean sosTriggered) { this.sosTriggered = sosTriggered; }

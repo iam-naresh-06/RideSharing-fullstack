@@ -109,3 +109,21 @@ th {
 .pagination button {
   padding: 6px 12px;
 }
+
+.admin-drivers .status-pending {
+  background: #fef3c7;
+  color: #d97706;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: inline-block;
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .admin-drivers .status-pending {
+    background: rgba(217, 119, 6, 0.2);
+    color: #fbbf24;
+  }
+}

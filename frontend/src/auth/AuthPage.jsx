@@ -1,16 +1,15 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { login as loginApi, sendOtp, verifyOtp } from "../api/authApi";
+import { sendOtp, verifyOtp } from "../api/authApi";
 import { updateUserProfile } from "../api/userApi";
 import { useAuth } from "./AuthContext";
-import { Eye, EyeOff, User as UserIcon, Phone, ArrowRight, KeyRound } from "lucide-react";
+import { User as UserIcon, Phone, ArrowRight, KeyRound } from "lucide-react";
 
 export default function AuthPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
 
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   // 1: Phone, 2: OTP, 3: Profile Completion (if new)
   const [step, setStep] = useState(1);
@@ -60,7 +59,7 @@ export default function AuthPage() {
       const res = await verifyOtp(form.phone, form.otp, "USER");
 
       // LOGIN to store token
-      const authData = login(res.token);
+      const authData = await login(res.token);
 
       if (res.isNewUser) {
         // New User -> Complete Profile

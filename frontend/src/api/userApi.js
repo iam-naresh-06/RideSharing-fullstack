@@ -12,6 +12,15 @@ export const updateUserProfile = async (data) => {
   return response.data;
 };
 
+// 📸 Upload Profile Image
+export const uploadProfileImage = async (file) => {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await api.post("/api/users/upload-photo", formData);
+  return response.data; // Expected format: { imageUrl: "..." }
+};
+
 // 👤 Get Profile
 export const getMyProfile = async () => {
   const response = await api.get("/api/users/me");

@@ -25,6 +25,23 @@ public class DriverController {
     public DriverDto registerDriver(@RequestBody CreateDriverRequest request) {
         return driverService.registerDriver(request);
     }
+    
+    @PostMapping(value = "/submit-registration", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    public DriverDto submitRegistration(
+            Authentication authentication,
+            @RequestParam("name") String name,
+            @RequestParam("vehicleNumber") String vehicleNumber,
+            @RequestParam("license") org.springframework.web.multipart.MultipartFile license,
+            @RequestParam("rc") org.springframework.web.multipart.MultipartFile rc
+    ) {
+        return driverService.submitRegistrationDetails(
+                authentication.getName(),
+                name,
+                vehicleNumber,
+                license,
+                rc
+        );
+    }
 
     // 2️⃣ Toggle availability (JWT BASED)
     @PostMapping("/availability/{status}")

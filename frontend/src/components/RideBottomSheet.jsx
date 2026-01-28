@@ -12,6 +12,8 @@ export default function RideBottomSheet({
   onRequestRide,
   vehicleType,
   setVehicleType,
+  paymentMethod,
+  setPaymentMethod,
   onOpen,
   onClose,
   onDragStart,
@@ -40,7 +42,6 @@ export default function RideBottomSheet({
 
   const [priority, setPriority] = useState(false);
   const [promoCode, setPromoCode] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("WALLET");
 
   // Drag Logic (Touch & Mouse)
   const handleDragStart = (clientY) => {
@@ -245,15 +246,24 @@ export default function RideBottomSheet({
             </div>
 
             {/* PAYMENT METHOD */}
-            <div
-              className="payment-toggle"
-              onClick={() => setPaymentMethod(p => p === 'WALLET' ? 'CASH' : 'WALLET')}
-            >
-              <div className="payment-info">
-                <FiCreditCard size={20} style={{ color: "var(--text-secondary)" }} />
-                <span>{paymentMethod === 'WALLET' ? 'Wallet' : 'Cash Payment'}</span>
+            <div>
+              <span className="section-label">Payment Method</span>
+              <div className="flex gap-2 mt-2">
+                {["CASH", "WALLET", "UPI"].map((method) => (
+                  <button
+                    key={method}
+                    className={`flex-1 py-3 rounded-xl border font-semibold text-sm transition-all ${paymentMethod === method
+                      ? "border-slate-900 bg-slate-900 text-white shadow-md"
+                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                      }`}
+                    onClick={() => setPaymentMethod(method)}
+                  >
+                    {method === "CASH" && "💵 Cash"}
+                    {method === "WALLET" && "👛 Wallet"}
+                    {method === "UPI" && "📱 UPI"}
+                  </button>
+                ))}
               </div>
-              <span className="change-link">Change</span>
             </div>
           </>
         )}

@@ -37,7 +37,7 @@ export default function AdminAuthPage() {
                 password: form.password
             }); // Uses /api/auth/login (Email+Pass)
 
-            const authData = login(res.token);
+            const authData = await login(res.token);
 
             if (authData.role === "ADMIN") {
                 navigate("/admin");

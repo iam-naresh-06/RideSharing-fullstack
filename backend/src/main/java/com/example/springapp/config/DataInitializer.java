@@ -15,11 +15,13 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final DriverRepository driverRepository;
     private final PasswordEncoder passwordEncoder;
+    private final com.example.springapp.service.PricingService pricingService;
 
-    public DataInitializer(UserRepository userRepository, DriverRepository driverRepository, PasswordEncoder passwordEncoder) {
+    public DataInitializer(UserRepository userRepository, DriverRepository driverRepository, PasswordEncoder passwordEncoder, com.example.springapp.service.PricingService pricingService) {
         this.userRepository = userRepository;
         this.driverRepository = driverRepository;
         this.passwordEncoder = passwordEncoder;
+        this.pricingService = pricingService;
     }
 
     @Override
@@ -96,5 +98,8 @@ public class DataInitializer implements CommandLineRunner {
                 }
             }
         }
+        
+        // 4. Seed Pricing Defaults
+        pricingService.initializeDefaults();
     }
 }

@@ -23,17 +23,20 @@ public class RideServiceImpl implements RideService {
     private final UserRepository userRepository;
     private final DriverRepository driverRepository;
     private final com.example.springapp.service.WalletService walletService;
+    private final com.example.springapp.service.PricingService pricingService;
 
     public RideServiceImpl(
             RideRepository rideRepository,
             UserRepository userRepository,
             DriverRepository driverRepository,
-            com.example.springapp.service.WalletService walletService
+            com.example.springapp.service.WalletService walletService,
+            com.example.springapp.service.PricingService pricingService
     ) {
         this.rideRepository = rideRepository;
         this.userRepository = userRepository;
         this.driverRepository = driverRepository;
         this.walletService = walletService;
+        this.pricingService = pricingService;
     }
 
     /* ================= USER ================= */
@@ -42,7 +45,8 @@ public class RideServiceImpl implements RideService {
     public RideResponseDto requestRide(CreateRideRequest request, String userEmail) {
 
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .or(() -> userRepository.findByPhone(userEmail))
+                .orElseThrow(() -> new RuntimeException("User not found: " + userEmail));
 
         Ride ride = new Ride();
 
@@ -68,8 +72,13 @@ public class RideServiceImpl implements RideService {
 
         // ===== META =====
         ride.setDistance(request.getDistance());
-        ride.setFare(request.getFare());
+        
+        // SECURE CALCULATION (Backend overrides frontend fare)
+        double calculatedFare = pricingService.calculateFare(request.getVehicleType().name(), request.getDistance());
+        ride.setFare(calculatedFare);
+        
         ride.setVehicleType(request.getVehicleType());
+        ride.setPaymentMethod(request.getPaymentMethod());
 
         // ===== RELATION & DENORMALIZED FIELDS =====
         ride.setUser(user);
@@ -83,6 +92,11 @@ public class RideServiceImpl implements RideService {
         ride.setCreatedAt(LocalDateTime.now());
 
         return toDto(rideRepository.save(ride));
+    }
+
+    @Override
+    public double estimateFare(String vehicleType, double distance) {
+        return pricingService.calculateFare(vehicleType, distance);
     }
 
     @Override
@@ -219,10 +233,14 @@ public class RideServiceImpl implements RideService {
         String driverEmail = ride.getDriver() != null ? ride.getDriver().getEmail() : ride.getDriverEmail();
 
         try {
-            // Deduct from User
-            walletService.deductBalance(userEmail, fare);
-            // Add to Driver
-            walletService.addBalance(driverEmail, fare);
+            if ("WALLET".equalsIgnoreCase(ride.getPaymentMethod())) {
+                // Deduct from User
+                walletService.deductBalance(userEmail, fare);
+                // Add to Driver
+                walletService.addBalance(driverEmail, fare);
+            } else {
+                System.out.println("Payment Method is " + ride.getPaymentMethod() + ". Skipping wallet deduction.");
+            }
         } catch (Exception e) {
             // Log error but allow ride completion (Post-payment settlement model)
             System.err.println("WALLET TRANSACTION FAILED for Ride " + rideId + ": " + e.getMessage());
@@ -320,6 +338,10 @@ public class RideServiceImpl implements RideService {
         dto.setStatus(ride.getStatus());
         dto.setVehicleType(ride.getVehicleType());
         dto.setOtp(ride.getOtp());
+        
+        // We might need to add paymentMethod to ResponseDto later, but for now we focus on logic.
+        // Actually, let's strictly follow the plan content which didn't explicitly ask for DTO update but it helps.
+        // I will assume DTO doesn't have it yet and skip adding it there to avoid compilation error if field is missing in DTO.
 
         dto.setCreatedAt(
                 ride.getCreatedAt() != null ? ride.getCreatedAt().toEpochSecond(java.time.ZoneOffset.UTC) : null

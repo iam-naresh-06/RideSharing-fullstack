@@ -66,10 +66,10 @@ public class AuthController {
 
         // ✅ DRIVER AUTO AVAILABLE
         if ("DRIVER".equals(role)) {
-            driverService.updateAvailabilityByIdentifier(
-                    email,
-                    DriverAvailability.AVAILABLE
-            );
+            // driverService.updateAvailabilityByIdentifier(
+            //         email,
+            //         DriverAvailability.AVAILABLE
+            // );
         }
 
         // ✅ NEW JWT FORMAT (FIX)
@@ -135,7 +135,7 @@ public class AuthController {
             if (driverOpt.isPresent()) {
                 driver = driverOpt.get();
                 // Update availability
-                driverService.updateAvailabilityByIdentifier(phone, DriverAvailability.AVAILABLE);
+                // driverService.updateAvailabilityByIdentifier(phone, DriverAvailability.AVAILABLE); // Don't auto-available on login anymore
             } else {
                 // AUTO REGISTER NEW DRIVER
                 driver = new Driver();
@@ -143,12 +143,24 @@ public class AuthController {
                 driver.setPhone(phone);
                 driver.setVehicleNumber("Pending");
                 driver.setAvailability(DriverAvailability.UNAVAILABLE);
+                driver.setVerificationStatus(com.example.springapp.enums.VerificationStatus.INCOMPLETE);
                 driver.setEnabled(true);
                 driver.setPassword(passwordEncoder.encode("PHONE_AUTH_DRIVER"));
                 driver = driverRepository.save(driver);
                 isNewUser = true;
             }
             role = "DRIVER";
+            
+            // Determine status string
+            String status = driver.getVerificationStatus() != null ? driver.getVerificationStatus().name() : "INCOMPLETE";
+            
+            // Fix for users stuck in PENDING without documents
+            if ("PENDING".equals(status) && (driver.getDrivingLicenseUrl() == null || driver.getDrivingLicenseUrl().isEmpty())) {
+                status = "INCOMPLETE";
+            }
+            
+             String token = JwtUtil.generateToken(tokenSubject, role);
+             return new AuthResponse(token, isNewUser, status);
         }
 
         String token = JwtUtil.generateToken(tokenSubject, role);

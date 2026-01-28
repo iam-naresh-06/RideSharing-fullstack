@@ -13,9 +13,11 @@ import java.util.List;
 public class UserController {
 
     private final UserService userService;
+    private final com.example.springapp.service.CloudinaryService cloudinaryService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, com.example.springapp.service.CloudinaryService cloudinaryService) {
         this.userService = userService;
+        this.cloudinaryService = cloudinaryService;
     }
 
     // Register a new user (POST)
@@ -47,5 +49,21 @@ public class UserController {
     @GetMapping("/me")
     public UserDto getMyProfile(org.springframework.security.core.Authentication authentication) {
         return userService.getUserByIdentifier(authentication.getName());
+    }
+
+    @PostMapping("/upload-photo")
+    public org.springframework.http.ResponseEntity<?> uploadProfilePhoto(@RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
+        try {
+            if (file.isEmpty()) {
+                return org.springframework.http.ResponseEntity.badRequest().body("File is empty");
+            }
+
+            String fileUrl = cloudinaryService.uploadImage(file);
+            return org.springframework.http.ResponseEntity.ok(java.util.Collections.singletonMap("imageUrl", fileUrl));
+
+        } catch (java.io.IOException e) {
+            e.printStackTrace();
+            return org.springframework.http.ResponseEntity.internalServerError().body("Failed to upload file: " + e.getMessage());
+        }
     }
 }

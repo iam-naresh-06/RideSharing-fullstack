@@ -37,6 +37,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/users/register").permitAll()
                 .requestMatchers("/api/drivers/register").permitAll()
                 .requestMatchers("/api/geocode/**").permitAll()
+                .requestMatchers("/api/geocode/**").permitAll()
+                .requestMatchers("/uploads/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/users/upload-photo").permitAll()
                 // ... rest ...
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/rides").hasRole("USER")
@@ -67,4 +70,5 @@ public class SecurityConfig {
     ) throws Exception {
         return config.getAuthenticationManager();
     }
+
 }

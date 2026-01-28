@@ -23,17 +23,20 @@ public class DriverServiceImpl implements DriverService {
     private final UserRepository userRepository;
     private final com.example.springapp.repository.RideRepository rideRepository;
     private final PasswordEncoder passwordEncoder;
+    private final com.example.springapp.service.FileStorageService fileStorageService;
 
     public DriverServiceImpl(
             DriverRepository driverRepository,
             UserRepository userRepository,
             com.example.springapp.repository.RideRepository rideRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            com.example.springapp.service.FileStorageService fileStorageService
     ) {
         this.driverRepository = driverRepository;
         this.userRepository = userRepository;
         this.rideRepository = rideRepository;
         this.passwordEncoder = passwordEncoder;
+        this.fileStorageService = fileStorageService;
     }
 
     @Override
@@ -145,7 +148,12 @@ public class DriverServiceImpl implements DriverService {
                 driver.isEnabled(),
                 driver.getAverageRating(),
                 driver.getTotalRatings(),
-                driver.getProfilePicture()
+                driver.getProfilePicture(),
+                driver.getLatitude(),
+                driver.getLongitude(),
+                driver.getVerificationStatus(),
+                driver.getDrivingLicenseUrl(),
+                driver.getVehicleRcUrl()
         );
     }
     @Override
@@ -204,5 +212,36 @@ public class DriverServiceImpl implements DriverService {
              driver.setLongitude(lng);
              driverRepository.save(driver);
         }
+    }
+
+    @Override
+    @Transactional
+    public DriverDto submitRegistrationDetails(
+            String identifier,
+            String name,
+            String vehicleNumber,
+            org.springframework.web.multipart.MultipartFile license,
+            org.springframework.web.multipart.MultipartFile rc
+    ) {
+        Driver driver = driverRepository.findByEmail(identifier)
+                .or(() -> driverRepository.findByPhone(identifier))
+                .orElseThrow(() -> new RuntimeException("Driver not found"));
+
+        if (name != null && !name.isEmpty()) driver.setName(name);
+        if (vehicleNumber != null && !vehicleNumber.isEmpty()) driver.setVehicleNumber(vehicleNumber);
+
+        if (license != null && !license.isEmpty()) {
+            String licenseFile = fileStorageService.storeFile(license);
+            driver.setDrivingLicenseUrl(licenseFile);
+        }
+
+        if (rc != null && !rc.isEmpty()) {
+            String rcFile = fileStorageService.storeFile(rc);
+            driver.setVehicleRcUrl(rcFile);
+        }
+        
+        driver.setVerificationStatus(com.example.springapp.enums.VerificationStatus.PENDING);
+
+        return mapToDto(driverRepository.save(driver));
     }
 }

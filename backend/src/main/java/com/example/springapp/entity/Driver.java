@@ -36,6 +36,15 @@ public class Driver {
     private DriverAvailability availability = DriverAvailability.UNAVAILABLE;
 
     @Field
+    private com.example.springapp.enums.VerificationStatus verificationStatus = com.example.springapp.enums.VerificationStatus.PENDING;
+
+    @Field
+    private String drivingLicenseUrl;
+
+    @Field
+    private String vehicleRcUrl;
+
+    @Field
     private double latitude;
     @Field
     private double longitude;
@@ -96,4 +105,13 @@ public class Driver {
 
     public String getProfilePicture() { return profilePicture; }
     public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
+
+    public com.example.springapp.enums.VerificationStatus getVerificationStatus() { return verificationStatus; }
+    public void setVerificationStatus(com.example.springapp.enums.VerificationStatus verificationStatus) { this.verificationStatus = verificationStatus; }
+
+    public String getDrivingLicenseUrl() { return drivingLicenseUrl; }
+    public void setDrivingLicenseUrl(String drivingLicenseUrl) { this.drivingLicenseUrl = drivingLicenseUrl; }
+
+    public String getVehicleRcUrl() { return vehicleRcUrl; }
+    public void setVehicleRcUrl(String vehicleRcUrl) { this.vehicleRcUrl = vehicleRcUrl; }
 }

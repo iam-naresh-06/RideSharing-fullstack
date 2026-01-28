@@ -8,6 +8,8 @@ import java.util.List;
 public interface RideService {
 
     RideResponseDto requestRide(CreateRideRequest request, String userEmail);
+    
+    double estimateFare(String vehicleType, double distance);
 
     List<RideResponseDto> getUserRidesByEmail(String email);
 

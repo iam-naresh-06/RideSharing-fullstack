@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { getAllDrivers, toggleDriverStatus } from "../../api/adminApi";
-import { FiUserCheck, FiUserX } from "react-icons/fi";
+import { getAllDrivers, toggleDriverStatus, getDriverDetails } from "../../api/adminApi";
+import { FiUserCheck, FiUserX, FiEye } from "react-icons/fi";
 import ConfirmActionModal from "../../components/ConfirmActionModal";
+import DriverDetailModal from "./DriverDetailModal";
 import Toast from "../../components/Toast";
 import RatingDisplay from "../../components/RatingDisplay";
 import "./css/AdminDrivers.css";
@@ -14,8 +15,21 @@ export default function AdminDrivers() {
   const [status, setStatus] = useState("ALL");
 
   const [confirmDriver, setConfirmDriver] = useState(null);
+  const [viewDriver, setViewDriver] = useState(null);
   const [toast, setToast] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  const handleView = async (driverId) => {
+    try {
+      setLoading(true);
+      const details = await getDriverDetails(driverId);
+      setViewDriver(details);
+    } catch {
+      setToast({ type: "error", message: "Failed to load details" });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const [page, setPage] = useState(1);
   const pageSize = 20;
@@ -50,9 +64,12 @@ export default function AdminDrivers() {
     }
 
     if (status !== "ALL") {
-      result = result.filter(d =>
-        status === "ACTIVE" ? d.enabled : !d.enabled
-      );
+      result = result.filter(d => {
+        if (status === "PENDING") return d.verificationStatus === "PENDING";
+        if (status === "ACTIVE") return d.enabled;
+        if (status === "DISABLED") return !d.enabled;
+        return true;
+      });
     }
 
     setFiltered(result);
@@ -87,6 +104,21 @@ export default function AdminDrivers() {
     }
   };
 
+  const handleVerify = async (driverId, status) => {
+    try {
+      await import("../../api/adminApi").then(mod => mod.verifyDriver(driverId, status));
+      setToast({ type: "success", message: `Driver ${status.toLowerCase()} successfully` });
+      await loadDrivers();
+
+      if (viewDriver && viewDriver.driver.id === driverId) {
+        setViewDriver(null);
+      }
+    } catch (err) {
+      console.error(err);
+      setToast({ type: "error", message: "Verification failed" });
+    }
+  };
+
   // ================= RENDER =================
   return (
     <div className="admin-drivers">
@@ -109,6 +141,7 @@ export default function AdminDrivers() {
             className="px-4 py-2 border border-slate-200 dark:border-slate-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 dark:text-white"
           >
             <option value="ALL">All</option>
+            <option value="PENDING">Pending Approval</option>
             <option value="ACTIVE">Active</option>
             <option value="DISABLED">Disabled</option>
           </select>
@@ -148,19 +181,28 @@ export default function AdminDrivers() {
                 />
               </td>
               <td>
-                <span className={d.enabled ? "active" : "disabled"}>
-                  {d.enabled ? "ACTIVE" : "DISABLED"}
+                <span className={d.verificationStatus === "PENDING" ? "status-pending" : (d.enabled ? "active" : "disabled")}>
+                  {d.verificationStatus === "PENDING" ? "PENDING" : (d.enabled ? "ACTIVE" : "DISABLED")}
                 </span>
               </td>
               <td>
-                <button
-                  className={d.enabled ? "disable-btn" : "enable-btn"}
-                  disabled={loading}
-                  onClick={() => setConfirmDriver(d)}
-                  title={d.enabled ? "Disable Driver" : "Enable Driver"}
-                >
-                  {d.enabled ? <FiUserX size={18} /> : <FiUserCheck size={18} />}
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    className="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-slate-700 rounded-lg transition"
+                    title="View Details"
+                    onClick={() => handleView(d.id)}
+                  >
+                    <FiEye size={18} />
+                  </button>
+                  <button
+                    className={d.enabled ? "disable-btn" : "enable-btn"}
+                    disabled={loading}
+                    onClick={() => setConfirmDriver(d)}
+                    title={d.enabled ? "Disable Driver" : "Enable Driver"}
+                  >
+                    {d.enabled ? <FiUserX size={18} /> : <FiUserCheck size={18} />}
+                  </button>
+                </div>
               </td>
             </tr>
           ))}
@@ -200,6 +242,12 @@ export default function AdminDrivers() {
           onClose={() => setToast(null)}
         />
       )}
+
+      <DriverDetailModal
+        isOpen={!!viewDriver}
+        onClose={() => setViewDriver(null)}
+        data={{ ...viewDriver, onVerify: handleVerify }}
+      />
 
     </div>
   );

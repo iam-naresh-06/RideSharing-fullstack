@@ -51,7 +51,7 @@ export default function ChatComponent({ rideId, isOpen, onClose }) {
             message: inputText.trim(),
         };
 
-        socketService.sendMessage(`/app/chat/${rideId}`, chatMessage);
+        socketService.send(`/app/chat/${rideId}`, chatMessage);
         setInputText("");
     };
 

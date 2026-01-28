@@ -28,4 +28,6 @@ public interface DriverService {
     DriverDto updateDriverProfile(String identifier, UpdateProfileRequest request);
 
     void updateDriverLocation(String rideId, double lat, double lng);
+
+    DriverDto submitRegistrationDetails(String identifier, String name, String vehicleNumber, org.springframework.web.multipart.MultipartFile license, org.springframework.web.multipart.MultipartFile rc);
 }

@@ -14,11 +14,15 @@ import AdminDashboard from "../pages/admin/AdminDashboard";
 import AdminUsers from "../pages/admin/AdminUsers";
 import AdminDrivers from "../pages/admin/AdminDrivers";
 import AdminRides from "../pages/admin/AdminRides";
+import AdminPricing from "../pages/admin/AdminPricing";
 
 import { useAuth } from "../auth/AuthContext";
 import AuthPage from "../auth/AuthPage";
 import DriverAuthPage from "../auth/DriverAuthPage";
 import AdminAuthPage from "../auth/AdminAuthPage";
+
+import DriverRegistration from "../pages/driver/DriverRegistration";
+import DriverStatus from "../pages/driver/DriverStatus";
 
 import UserLayout from "../layouts/UserLayout";
 import DriverLayout from "../layouts/DriverLayout";
@@ -61,6 +65,16 @@ export default function AppRoutes() {
           <AuthLayout>
             <DriverAuthPage />
           </AuthLayout>
+        } />
+
+      <Route path="/driver/register"
+        element={
+          <DriverRegistration />
+        } />
+
+      <Route path="/driver/status"
+        element={
+          <DriverStatus />
         } />
 
       <Route path="/admin/login"
@@ -169,6 +183,7 @@ export default function AppRoutes() {
         <Route path="users" element={<AdminUsers />} />
         <Route path="drivers" element={<AdminDrivers />} />
         <Route path="rides" element={<AdminRides />} />
+        <Route path="pricing" element={<AdminPricing />} />
       </Route>
 
       {/* FALLBACK */}

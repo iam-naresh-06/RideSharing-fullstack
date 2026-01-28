@@ -13,6 +13,7 @@ import {
   MdTrendingUp
 } from "react-icons/md";
 import { useTheme } from "../../context/ThemeContext";
+import AdminMap from "./AdminMap";
 import "./css/AdminDashboard.css";
 
 const COLORS = ["#10b981", "#f59e0b", "#3b82f6", "#ef4444"];
@@ -96,8 +97,22 @@ export default function AdminDashboard() {
         />
       </div>
 
-      {/* CHARTS */}
-      <div className="charts-grid">
+
+
+      {/* LIVE MAP */}
+      <div className="mt-6 mb-6">
+        <div className="chart-header mb-4">
+          <div className="flex items-center justify-between">
+            <h4 className="chart-title">Live Control Tower</h4>
+            <span className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full border border-emerald-100 animate-pulse">
+              ● Real-time
+            </span>
+          </div>
+        </div>
+        <AdminMap />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <div className="chart-box">
           <div className="chart-header">
             <h4 className="chart-title">Ride Statistics</h4>
@@ -154,7 +169,7 @@ export default function AdminDashboard() {
         </div>
         <AdminRidesTable />
       </div>
-    </div>
+    </div >
   );
 }
 

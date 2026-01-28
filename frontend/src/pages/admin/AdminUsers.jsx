@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { getAllUsers, toggleUserStatus } from "../../api/adminApi";
-import { FiUserCheck, FiUserX } from "react-icons/fi";
+import { getAllUsers, toggleUserStatus, getUserDetails } from "../../api/adminApi";
+import { FiUserCheck, FiUserX, FiEye } from "react-icons/fi";
 import ConfirmActionModal from "../../components/ConfirmActionModal";
+import UserDetailModal from "./UserDetailModal";
 import Toast from "../../components/Toast";
 import RatingDisplay from "../../components/RatingDisplay";
 import "./css/AdminUsers.css";
@@ -15,7 +16,20 @@ export default function AdminUsers() {
   const [toast, setToast] = useState(null);
 
   const [confirmUser, setConfirmUser] = useState(null);
+  const [viewUser, setViewUser] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  const handleView = async (userId) => {
+    try {
+      setLoading(true);
+      const details = await getUserDetails(userId);
+      setViewUser(details);
+    } catch {
+      setToast({ type: "error", message: "Failed to load details" });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const [page, setPage] = useState(1);
   const pageSize = 20;
@@ -155,14 +169,23 @@ export default function AdminUsers() {
                 </span>
               </td>
               <td>
-                <button
-                  className={u.enabled ? "disable-btn" : "enable-btn"}
-                  disabled={loading}
-                  onClick={() => setConfirmUser(u)}
-                  title={u.enabled ? "Disable User" : "Enable User"}
-                >
-                  {u.enabled ? <FiUserX size={18} /> : <FiUserCheck size={18} />}
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    className="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-slate-700 rounded-lg transition"
+                    title="View Details"
+                    onClick={() => handleView(u.id)}
+                  >
+                    <FiEye size={18} />
+                  </button>
+                  <button
+                    className={u.enabled ? "disable-btn" : "enable-btn"}
+                    disabled={loading}
+                    onClick={() => setConfirmUser(u)}
+                    title={u.enabled ? "Disable User" : "Enable User"}
+                  >
+                    {u.enabled ? <FiUserX size={18} /> : <FiUserCheck size={18} />}
+                  </button>
+                </div>
               </td>
             </tr>
           ))}
@@ -205,6 +228,12 @@ export default function AdminUsers() {
           onClose={() => setToast(null)}
         />
       )}
+
+      <UserDetailModal
+        isOpen={!!viewUser}
+        onClose={() => setViewUser(null)}
+        data={viewUser}
+      />
 
     </div>
   );

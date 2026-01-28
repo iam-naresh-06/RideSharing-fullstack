@@ -17,7 +17,6 @@ export default function ActiveRideSheet({ ride, onCancel }) {
     const MAX_HEIGHT = SCREEN_HEIGHT * 0.7;
 
     // Snap Points
-    const FULL_VISIBLE = MAX_HEIGHT;            // ~70%
     const HALF_VISIBLE = SCREEN_HEIGHT * 0.45;  // ~45%
     const COLLAPSED_VISIBLE = SCREEN_HEIGHT * 0.2; // ~20%
 
@@ -35,7 +34,7 @@ export default function ActiveRideSheet({ ride, onCancel }) {
         if (["ARRIVING", "STARTED", "ONGOING"].includes(ride.status)) {
             setSheetY(HALF_Y);
         }
-    }, [ride.status]);
+    }, [ride.status, HALF_Y]);
 
     // Drag Logic (Touch & Mouse)
     const handleDragStart = (clientY) => {
@@ -187,8 +186,9 @@ export default function ActiveRideSheet({ ride, onCancel }) {
                             </h3>
                             <span className="text-sm text-slate-500 font-medium">Arriving in 5 mins</span>
                         </div>
-                        <div className="bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300">
-                            OTP: <span className="text-black dark:text-white text-sm">{ride.otp}</span>
+                        <div className="bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 flex flex-col items-end">
+                            <span>OTP: <span className="text-black dark:text-white text-sm">{ride.otp}</span></span>
+                            <span className="text-[10px] text-slate-400 font-normal uppercase mt-0.5">{ride.paymentMethod || "CASH"}</span>
                         </div>
                     </div>
 

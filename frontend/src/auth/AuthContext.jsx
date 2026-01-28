@@ -27,18 +27,43 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
-  const login = (token) => {
+  // Fetch extra profile data (name, picture)
+  const refreshUser = async () => {
+    try {
+      // Avoid circular dependency if possible, or dynamic import
+      const { getMyProfile } = await import("../api/userApi");
+      const userProfile = await getMyProfile();
+
+      setAuth(prev => {
+        if (!prev) return null;
+        return {
+          ...prev,
+          ...userProfile // Merge name, profilePicture, etc.
+        };
+      });
+    } catch (err) {
+      console.error("Failed to refresh user in context", err);
+    }
+  };
+
+  const login = async (token) => {
     localStorage.setItem("token", token);
     const decoded = jwtDecode(token);
 
-    const authData = {
+    const initialAuth = {
       token,
       email: decoded.sub,
       role: decoded.role,
     };
 
-    setAuth(authData);
-    return authData;
+    setAuth(initialAuth);
+
+    // Immediately fetch full profile
+    setTimeout(() => { // slight delay to ensure token is ready in axios interceptor if needed
+      refreshUser();
+    }, 100);
+
+    return initialAuth;
   };
 
   const logout = () => {
@@ -47,7 +72,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ auth, login, logout }}>
+    <AuthContext.Provider value={{ auth, login, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

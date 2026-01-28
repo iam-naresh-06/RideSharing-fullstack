@@ -28,7 +28,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         String uri = request.getRequestURI();
         return uri.startsWith("/api/auth")
                 || uri.startsWith("/api/users/register")
-                || uri.startsWith("/api/drivers/register");
+                || uri.startsWith("/api/drivers/register")
+                || uri.startsWith("/api/users/upload-photo");
     }
 
     @Override
@@ -51,8 +52,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
                 Claims claims = JwtUtil.validateToken(token);
 
-                String email = claims.getSubject();          // ✅ email only
+                String email = claims.getSubject();
                 String role = claims.get("role", String.class);
+
+                System.out.println("DEBUG JWT Filter - Email: " + email);
+                System.out.println("DEBUG JWT Filter - Role Claim: " + role);
 
                 UsernamePasswordAuthenticationToken auth =
                         new UsernamePasswordAuthenticationToken(
@@ -60,6 +64,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                 null,
                                 List.of(new SimpleGrantedAuthority("ROLE_" + role))
                         );
+                
+                System.out.println("DEBUG JWT Filter - Authorities: " + auth.getAuthorities());
 
                 SecurityContextHolder.getContext().setAuthentication(auth);
 

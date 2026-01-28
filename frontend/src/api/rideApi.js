@@ -5,6 +5,10 @@ export const requestRide = (pickupLocation, dropLocation) =>
   api.post("/api/rides", { pickupLocation, dropLocation })
     .then(res => res.data);
 
+export const getFareEstimate = (vehicleType, distance) =>
+  api.get(`/api/rides/estimate?type=${vehicleType}&distance=${distance}`)
+    .then(res => res.data);
+
 export const getUserRides = () =>
   api.get("/api/rides/user")
     .then(res => res.data);

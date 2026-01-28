@@ -30,6 +30,11 @@ public class RideController {
         String email = authentication.getName();
         return rideService.requestRide(request, email);
     }
+    
+    @GetMapping("/estimate")
+    public double getFareEstimate(@RequestParam String type, @RequestParam double distance) {
+        return rideService.estimateFare(type, distance);
+    }
 
     @GetMapping("/user")
     public List<RideResponseDto> getUserRides(Authentication authentication) {

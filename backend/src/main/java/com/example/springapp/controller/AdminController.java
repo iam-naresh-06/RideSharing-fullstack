@@ -48,5 +48,21 @@ public class AdminController {
     public void toggleDriver(@PathVariable String id) {
         driverService.toggleDriverStatus(id);
     }
+
+    @PostMapping("/drivers/{id}/verify")
+    public void verifyDriver(@PathVariable String id, @RequestBody java.util.Map<String, String> body) {
+        String statusStr = body.get("status");
+        com.example.springapp.enums.VerificationStatus status = com.example.springapp.enums.VerificationStatus.valueOf(statusStr);
+        adminService.verifyDriver(id, status);
+    }
     
+    @GetMapping("/users/{id}")
+    public org.springframework.http.ResponseEntity<com.example.springapp.dto.AdminUserDetailDto> getUserDetails(@PathVariable String id) {
+        return org.springframework.http.ResponseEntity.ok(adminService.getUserDetails(id));
+    }
+
+    @GetMapping("/drivers/{id}")
+    public org.springframework.http.ResponseEntity<com.example.springapp.dto.AdminDriverDetailDto> getDriverDetails(@PathVariable String id) {
+        return org.springframework.http.ResponseEntity.ok(adminService.getDriverDetails(id));
+    }
 }

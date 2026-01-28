@@ -16,4 +16,10 @@ public interface AdminService {
     List<DriverDto> getAllDrivers();
 
     List<UserDto> getAllUsers();
+    
+    // Details
+    com.example.springapp.dto.AdminUserDetailDto getUserDetails(String userId);
+    com.example.springapp.dto.AdminDriverDetailDto getDriverDetails(String driverId);
+
+    void verifyDriver(String driverId, com.example.springapp.enums.VerificationStatus status);
 }
