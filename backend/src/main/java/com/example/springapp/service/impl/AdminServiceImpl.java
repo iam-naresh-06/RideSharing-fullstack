@@ -146,6 +146,50 @@ public class AdminServiceImpl implements AdminService {
         return dto;
     }
 
+    @Override
+    public List<com.example.springapp.dto.DailyMetricDto> getRevenueOverTime(int days) {
+        java.time.LocalDateTime cutoff = java.time.LocalDateTime.now().minusDays(days);
+        List<Ride> rides = rideRepository.findByStatus(RideStatus.COMPLETED);
+
+        // Group by date and sum fare
+        java.util.Map<java.time.LocalDate, Double> revenueMap = rides.stream()
+                .filter(r -> r.getCompletedAt() != null && r.getCompletedAt().isAfter(cutoff))
+                .collect(Collectors.groupingBy(
+                        r -> r.getCompletedAt().toLocalDate(),
+                        Collectors.summingDouble(r -> r.getFare() != null ? r.getFare() : 0.0)
+                ));
+
+        return toSortedMetricList(revenueMap);
+    }
+
+    @Override
+    public List<com.example.springapp.dto.DailyMetricDto> getRidesOverTime(int days) {
+        java.time.LocalDateTime cutoff = java.time.LocalDateTime.now().minusDays(days);
+        List<Ride> rides = rideRepository.findAll();
+
+        // Group by date and count
+        java.util.Map<java.time.LocalDate, Long> ridesMap = rides.stream()
+                .filter(r -> r.getCreatedAt() != null && r.getCreatedAt().isAfter(cutoff))
+                .collect(Collectors.groupingBy(
+                        r -> r.getCreatedAt().toLocalDate(),
+                        Collectors.counting()
+                ));
+
+        // Convert Long count to Double for DTO compatibility
+        java.util.Map<java.time.LocalDate, Double> ridesMapDouble = new java.util.HashMap<>();
+        ridesMap.forEach((k, v) -> ridesMapDouble.put(k, v.doubleValue()));
+
+        return toSortedMetricList(ridesMapDouble);
+    }
+
+    private List<com.example.springapp.dto.DailyMetricDto> toSortedMetricList(java.util.Map<java.time.LocalDate, Double> map) {
+        return map.entrySet().stream()
+                .sorted(java.util.Map.Entry.comparingByKey())
+                .map(e -> new com.example.springapp.dto.DailyMetricDto(e.getKey().toString(), e.getValue()))
+                .collect(Collectors.toList());
+    }
+
+
     // ================= RIDES =================
 
     @Override

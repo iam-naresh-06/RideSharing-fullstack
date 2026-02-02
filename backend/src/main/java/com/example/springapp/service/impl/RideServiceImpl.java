@@ -278,8 +278,9 @@ public class RideServiceImpl implements RideService {
                 .orElseThrow(() -> new RuntimeException("Ride not found"));
     }
 
-    private Driver getDriver(String email) {
-        return driverRepository.findByEmail(email)
+    private Driver getDriver(String identifier) {
+        return driverRepository.findByEmail(identifier)
+                .or(() -> driverRepository.findByPhone(identifier))
                 .orElseThrow(() -> new RuntimeException("Driver not found"));
     }
 

@@ -10,6 +10,11 @@ import java.util.List;
 public interface AdminService {
 
     AdminAnalyticsDto getAnalytics();
+    
+    // Time-series analytics
+    List<com.example.springapp.dto.DailyMetricDto> getRevenueOverTime(int days);
+    List<com.example.springapp.dto.DailyMetricDto> getRidesOverTime(int days);
+
 
     List<RideResponseDto> getAllRides();
 

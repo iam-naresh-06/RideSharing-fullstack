@@ -106,6 +106,13 @@ public class UserServiceImpl implements UserService {
         if (request.getProfilePicture() != null && !request.getProfilePicture().isEmpty()) {
             user.setProfilePicture(request.getProfilePicture());
         }
+        if (request.getEmail() != null && !request.getEmail().isEmpty()) {
+             // Check if email is being changed and if it is already in use
+             if (!request.getEmail().equals(user.getEmail()) && userRepository.existsByEmail(request.getEmail())) {
+                 throw new RuntimeException("Email already in use");
+             }
+             user.setEmail(request.getEmail());
+        }
 
         return mapToDto(userRepository.save(user));
     }

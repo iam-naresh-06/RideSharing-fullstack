@@ -14,6 +14,7 @@ import {
 } from "react-icons/md";
 import { useTheme } from "../../context/ThemeContext";
 import AdminMap from "./AdminMap";
+import AdminAnalyticsCharts from "./AdminAnalyticsCharts";
 import "./css/AdminDashboard.css";
 
 const COLORS = ["#10b981", "#f59e0b", "#3b82f6", "#ef4444"];
@@ -111,6 +112,9 @@ export default function AdminDashboard() {
         </div>
         <AdminMap />
       </div>
+
+      {/* NEW ANALYTICS CHARTS */}
+      <AdminAnalyticsCharts />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <div className="chart-box">

@@ -57,6 +57,16 @@ export const getAdminAnalytics = async () => {
   return response;
 }
 
+export const getRevenueOverTime = async (days = 30) => {
+  const response = await api.get(`/api/admin/analytics/revenue-over-time?days=${days}`).then(res => res.data);
+  return response;
+}
+
+export const getRidesOverTime = async (days = 30) => {
+  const response = await api.get(`/api/admin/analytics/rides-over-time?days=${days}`).then(res => res.data);
+  return response;
+}
+
 // ---------- PRICING ----------
 export const getAllPricing = async () => {
   const response = await api.get("/api/admin/pricing").then(res => res.data);

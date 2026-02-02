@@ -32,6 +32,17 @@ public class AdminController {
         return adminService.getAnalytics();
     }
 
+    @GetMapping("/analytics/revenue-over-time")
+    public List<com.example.springapp.dto.DailyMetricDto> getRevenueOverTime(@RequestParam(defaultValue = "30") int days) {
+        return adminService.getRevenueOverTime(days);
+    }
+
+    @GetMapping("/analytics/rides-over-time")
+    public List<com.example.springapp.dto.DailyMetricDto> getRidesOverTime(@RequestParam(defaultValue = "30") int days) {
+        return adminService.getRidesOverTime(days);
+    }
+
+
     // 🚕 All rides
     @GetMapping("/rides")
     public List<RideResponseDto> getAllRides() {
