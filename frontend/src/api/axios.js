@@ -25,4 +25,20 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    const url = error.config?.url || "";
+
+    // Session expired or token invalid — clear auth and notify AuthContext.
+    if (status === 401 && !url.includes("/api/auth")) {
+      localStorage.removeItem("token");
+      window.dispatchEvent(new Event("auth:unauthorized"));
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 export default api;

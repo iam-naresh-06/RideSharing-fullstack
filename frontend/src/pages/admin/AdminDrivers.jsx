@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getAllDrivers, toggleDriverStatus, getDriverDetails } from "../../api/adminApi";
+import { getAllDrivers, toggleDriverStatus, getDriverDetails, verifyDriver } from "../../api/adminApi";
 import { FiUserCheck, FiUserX, FiEye } from "react-icons/fi";
 import ConfirmActionModal from "../../components/ConfirmActionModal";
 import DriverDetailModal from "./DriverDetailModal";
@@ -109,7 +109,7 @@ export default function AdminDrivers() {
 
   const handleVerify = async (driverId, status) => {
     try {
-      await import("../../api/adminApi").then(mod => mod.verifyDriver(driverId, status));
+      await verifyDriver(driverId, status);
       setToast({ type: "success", message: `Driver ${status.toLowerCase()} successfully` });
       await loadDrivers();
 

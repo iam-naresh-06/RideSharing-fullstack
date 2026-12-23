@@ -8,7 +8,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/pricing")
-@CrossOrigin("http://localhost:3000")
 public class PricingController {
 
     private final PricingService pricingService;

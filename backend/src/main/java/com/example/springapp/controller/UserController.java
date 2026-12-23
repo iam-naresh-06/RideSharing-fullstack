@@ -3,13 +3,13 @@ package com.example.springapp.controller;
 import com.example.springapp.dto.CreateUserRequest;
 import com.example.springapp.dto.UserDto;
 import com.example.springapp.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
-@CrossOrigin("http://localhost:3000")  // Allows frontend to access backend
 public class UserController {
 
     private final UserService userService;
@@ -22,7 +22,7 @@ public class UserController {
 
     // Register a new user (POST)
     @PostMapping("/register")
-    public UserDto registerUser(@RequestBody CreateUserRequest request) {
+    public UserDto registerUser(@Valid @RequestBody CreateUserRequest request) {
         System.out.println(">>> UserController.registerUser HIT <<<");
         return userService.registerUser(request);
     }

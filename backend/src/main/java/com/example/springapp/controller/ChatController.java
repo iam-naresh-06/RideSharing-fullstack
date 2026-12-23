@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Controller
-@CrossOrigin("http://localhost:3000")
 public class ChatController {
 
     private final ChatService chatService;

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { getDriverProfile, updateDriverProfile } from "../api/driverApi";
-import { getMyProfile, updateUserProfile } from "../api/userApi";
+import { getMyProfile, updateUserProfile, uploadProfileImage } from "../api/userApi";
 import { useToast } from "../context/ToastContext";
 import RatingDisplay from "../components/RatingDisplay";
 import { FiArrowLeft, FiCamera, FiSave } from "react-icons/fi";
@@ -158,8 +158,6 @@ export default function ProfilePage({ role = "USER" }) {
 
                                             try {
                                                 setSaving(true);
-                                                // Import the upload function locally if not already imported
-                                                const { uploadProfileImage } = await import("../api/userApi");
                                                 const result = await uploadProfileImage(file);
 
                                                 // AUTO-SAVE to backend

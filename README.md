@@ -47,7 +47,8 @@ cp backend/application-local.properties.example backend/application-local.proper
 ```
 
 Fill in `MONGODB_URI`, `MONGODB_DATABASE`, Cloudinary keys, and `JWT_SECRET` (at least 32 bytes).
-Alternatively, export the same keys as environment variables (`MONGODB_URI`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `JWT_SECRET`).
+The example also sets `APP_SEED_DATA=true` plus `ADMIN_EMAIL` / `ADMIN_PASSWORD` for local demo data — remove or set `APP_SEED_DATA=false` in production.
+Alternatively, export the same keys as environment variables (`MONGODB_URI`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`).
 
 Run the API (defaults to `http://localhost:8080`):
 
@@ -85,8 +86,12 @@ Scripts:
 
 ## Security Notes
 
-- Secrets are **not** committed: MongoDB URI, Cloudinary keys, and JWT signing secret are loaded from `backend/application-local.properties` or environment variables.
+- Secrets are **not** committed: MongoDB URI, Cloudinary keys, admin credentials, and JWT signing secret are loaded from `backend/application-local.properties` or environment variables.
 - If credentials were ever committed in earlier commits, **rotate them** (MongoDB password, Cloudinary API secret) and set a new `JWT_SECRET`.
+- **Demo seeding is off by default** (`APP_SEED_DATA=false`). Set `APP_SEED_DATA=true` only for local/demo environments; configure `ADMIN_EMAIL` / `ADMIN_PASSWORD` instead of relying on defaults.
+- CORS is centralized and configurable via `CORS_ALLOWED_ORIGINS` (comma-separated). Annotating controllers with `@CrossOrigin` is no longer needed.
+- Uploads are validated by extension/content type (jpg, jpeg, png, webp, pdf) and generated UUID filenames; profile photos must be images up to 10 MB.
+- API errors (including validation, 401/403) return consistent JSON: `{ timestamp, status, error, message, path }`.
 - Local user uploads (`backend/uploads/`) and logs are gitignored.
 
 ## Upgrade Notes (v2)
@@ -94,3 +99,4 @@ Scripts:
 - **Backend:** Spring Boot `3.4.1` → `4.2.1`, JJWT `0.11.5` → `0.13.0` (new API), Cloudinary `cloudinary-http44:1.36.0` → `cloudinary-http5:2.3.0`, deprecated `RestTemplate` → `RestClient`, JWT secret externalized to config, removed stray duplicate `com.example.ridesharing` package, fixed backend test package/profile.
 - **Frontend:** Create React App (`react-scripts 5`) → **Vite 8**, React `18` → `19`, react-leaflet `4` → `5`, all dependencies bumped to current releases, route-level code splitting with `React.lazy`, API/WebSocket URLs centralized in `src/config.js` via `VITE_API_URL`.
 - **Repo hygiene:** removed tracked logs/uploads/empty lockfile from git, added root `.gitignore` and env examples.
+- **Hardening & UX:** centralized configurable CORS, global JSON error handler (validation / 401 / 403 / 400), DTO validation, protected profile-photo upload, upload type/size validation, seeding disabled by default, global 401 auto-logout handling, React Error Boundary, proper 404 page, shared axios client for authenticated uploads, and expanded tests (backend 13, frontend 3).

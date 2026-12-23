@@ -9,7 +9,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/saved-places")
-@CrossOrigin(origins = "*") // Or specific frontend URL
 public class SavedPlaceController {
 
     private final SavedPlaceService savedPlaceService;

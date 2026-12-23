@@ -41,7 +41,7 @@ export default function AuthPage() {
       await sendOtp(form.phone);
       setStep(2);
     } catch (err) {
-      setErrors({ global: err.response?.data || "Failed to send OTP" });
+      setErrors({ global: err.response?.data?.message || "Failed to send OTP" });
     } finally {
       setLoading(false);
     }

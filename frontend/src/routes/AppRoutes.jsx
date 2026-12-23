@@ -5,6 +5,7 @@ import RequireRole from "../auth/RequireRole";
 // Eagerly loaded public/auth pages (needed for first paint)
 import LandingPage from "../pages/LandingPage";
 import Unauthorized from "../pages/Unauthorized";
+import NotFound from "../pages/NotFound";
 import { useAuth } from "../auth/AuthContext";
 import AuthPage from "../auth/AuthPage";
 import DriverAuthPage from "../auth/DriverAuthPage";
@@ -202,7 +203,7 @@ export default function AppRoutes() {
       </Route>
 
       {/* FALLBACK */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound />} />
 
     </Routes>
     </Suspense>

@@ -3,12 +3,12 @@ package com.example.springapp.controller;
 import com.example.springapp.dto.WalletTransactionRequest;
 import com.example.springapp.entity.Wallet;
 import com.example.springapp.service.WalletService;
+import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/wallet")
-@CrossOrigin("http://localhost:3000")
 public class WalletController {
 
     private final WalletService walletService;
@@ -36,7 +36,7 @@ public class WalletController {
 
     @PostMapping("/add")
     public Wallet addMoney(
-            @RequestBody WalletTransactionRequest request,
+            @Valid @RequestBody WalletTransactionRequest request,
             Authentication authentication
     ) {
         return walletService.addBalance(authentication.getName(), request.getAmount());

@@ -6,6 +6,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -17,6 +19,8 @@ import java.util.List;
 
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
+
+    private static final Logger log = LoggerFactory.getLogger(JwtAuthFilter.class);
 
     private final JwtUtil jwtUtil;
 
@@ -33,8 +37,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         String uri = request.getRequestURI();
         return uri.startsWith("/api/auth")
                 || uri.startsWith("/api/users/register")
-                || uri.startsWith("/api/drivers/register")
-                || uri.startsWith("/api/users/upload-photo");
+                || uri.startsWith("/api/drivers/register");
     }
 
     @Override
@@ -43,8 +46,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain
     ) throws ServletException, IOException {
-        System.out.println("DEBUG JWT Filter: Filtering request: " + request.getMethod() + " " + request.getRequestURI());
-
         if (SecurityContextHolder.getContext().getAuthentication() != null) {
             filterChain.doFilter(request, response);
             return;
@@ -60,9 +61,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
                 String email = claims.getSubject();
                 String role = claims.get("role", String.class);
-
-                System.out.println("DEBUG JWT Filter - Email: " + email);
-                System.out.println("DEBUG JWT Filter - Role Claim: " + role);
+                log.debug("Authenticated JWT for {} with role {}", email, role);
 
                 UsernamePasswordAuthenticationToken auth =
                         new UsernamePasswordAuthenticationToken(
@@ -70,14 +69,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                 null,
                                 List.of(new SimpleGrantedAuthority("ROLE_" + role))
                         );
-                
-                System.out.println("DEBUG JWT Filter - Authorities: " + auth.getAuthorities());
 
                 SecurityContextHolder.getContext().setAuthentication(auth);
 
             } catch (Exception e) {
+                log.debug("Rejected invalid JWT: {}", e.getMessage());
                 SecurityContextHolder.clearContext();
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json");
+                response.getWriter().write("{\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Invalid or expired token\"}");
                 return;
             }
         }

@@ -3,6 +3,7 @@ package com.example.springapp.controller;
 import com.example.springapp.dto.CreateRideRequest;
 import com.example.springapp.dto.RideResponseDto;
 import com.example.springapp.service.RideService;
+import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/rides")
-@CrossOrigin("http://localhost:3000")
 public class RideController {
 
     private final RideService rideService;
@@ -24,7 +24,7 @@ public class RideController {
 
     @PostMapping
     public RideResponseDto requestRide(
-            @RequestBody CreateRideRequest request,
+            @Valid @RequestBody CreateRideRequest request,
             Authentication authentication
     ) {
         String email = authentication.getName();

@@ -12,7 +12,7 @@ export const useUserRides = () => {
       const data = await getUserRides();
       setRides(data);
     } catch (err) {
-      setError(err.response?.data || "Failed to load rides");
+      setError(err.response?.data?.message || "Failed to load rides");
     } finally {
       setLoading(false);
     }

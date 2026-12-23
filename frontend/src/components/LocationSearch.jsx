@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { FiMapPin, FiHome, FiBriefcase } from "react-icons/fi";
-import { searchLocation } from "../utils/locationSearch";
+import { searchLocation, reverseGeocode } from "../utils/locationSearch";
 import { getSavedPlaces } from "../api/savedPlacesApi";
 
 import "./css/LocationSearch.css";
@@ -168,7 +168,7 @@ export default function LocationSearch({
                                 setLoading(true);
                                 navigator.geolocation.getCurrentPosition(async (pos) => {
                                     const { latitude, longitude } = pos.coords;
-                                    const res = await import("../utils/locationSearch").then(m => m.reverseGeocode(latitude, longitude));
+                                    const res = await reverseGeocode(latitude, longitude);
                                     if (res) {
                                         onPickupSelect(res);
                                         setPickupQuery(res.display_name.split(',')[0]);

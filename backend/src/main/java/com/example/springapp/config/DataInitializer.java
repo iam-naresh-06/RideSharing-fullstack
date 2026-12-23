@@ -6,18 +6,31 @@ import com.example.springapp.enums.UserRole;
 import com.example.springapp.repository.DriverRepository;
 import com.example.springapp.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
 @Profile("!test")
+@ConditionalOnProperty(name = "app.seed-data", havingValue = "true")
 public class DataInitializer implements CommandLineRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(DataInitializer.class);
 
     private final UserRepository userRepository;
     private final DriverRepository driverRepository;
     private final PasswordEncoder passwordEncoder;
     private final com.example.springapp.service.PricingService pricingService;
+
+    @Value("${app.admin.email}")
+    private String adminEmail;
+
+    @Value("${app.admin.password}")
+    private String adminPassword;
 
     public DataInitializer(UserRepository userRepository, DriverRepository driverRepository, PasswordEncoder passwordEncoder, com.example.springapp.service.PricingService pricingService) {
         this.userRepository = userRepository;
@@ -29,7 +42,6 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
         // 1. Admin Handling
-        String adminEmail = "admin@gmail.com";
         User adminUser = userRepository.findByEmail(adminEmail).orElse(null);
 
         if (adminUser == null) {
@@ -37,22 +49,22 @@ public class DataInitializer implements CommandLineRunner {
             newAdmin.setName("Admin");
             newAdmin.setEmail(adminEmail);
             newAdmin.setPhone("0000000000");
-            newAdmin.setPassword(passwordEncoder.encode("admin123"));
+            newAdmin.setPassword(passwordEncoder.encode(adminPassword));
             newAdmin.setRole(UserRole.ADMIN);
             newAdmin.setEnabled(true);
             userRepository.save(newAdmin);
-            System.out.println("ADMIN user created: " + adminEmail);
+            log.info("ADMIN user created: {}", adminEmail);
         } else {
              if (adminUser.getRole() != UserRole.ADMIN) {
                 adminUser.setRole(UserRole.ADMIN);
                 userRepository.save(adminUser);
-                System.out.println("Existing user " + adminEmail + " promoted to ADMIN.");
+                log.info("Existing user {} promoted to ADMIN.", adminEmail);
             }
         }
 
         // 2. Seed Users (Customers)
         if (userRepository.count() < 10) { // Only seed if db is nearly empty
-            System.out.println("Seeding 25 Users...");
+            log.info("Seeding 25 Users...");
             for (int i = 1; i <= 25; i++) {
                 String email = "user" + i + "@test.com";
                 if (!userRepository.existsByEmail(email)) {
@@ -71,7 +83,7 @@ public class DataInitializer implements CommandLineRunner {
         // 3. Seed Drivers
         long driverCount = driverRepository.count();
         if (driverCount == 0) {
-            System.out.println("Seeding 15 new Drivers...");
+            log.info("Seeding 15 new Drivers...");
             // driverRepository.deleteAll(); // PRESERVE DATA
 
             String[] vehicleTypes = {"Car", "Bike", "Auto"};
@@ -132,7 +144,7 @@ public class DataInitializer implements CommandLineRunner {
                     driver.setVehicleRcUrl("dummy_doc.txt");
                     driver.setAadharUrl("dummy_doc.txt");
                 } catch (Exception e) {
-                    System.out.println("Failed to create dummy doc: " + e.getMessage());
+                    log.warn("Failed to create dummy doc: {}", e.getMessage());
                 }
 
                 driver.setVerificationStatus(com.example.springapp.enums.VerificationStatus.APPROVED);
@@ -141,11 +153,11 @@ public class DataInitializer implements CommandLineRunner {
 
                 driverRepository.save(driver);
             }
-            System.out.println("Seeded 15 Drivers.");
+            log.info("Seeded 15 Drivers.");
         }
 
         // MIGRATION: Fix missing vehicle types for existing data
-        System.out.println("Running Migration Check...");
+        log.info("Running Migration Check...");
         java.util.List<Driver> allDrivers = driverRepository.findAll();
         String[] vTypes = {"Car", "Bike", "Auto"};
         for (Driver d : allDrivers) {

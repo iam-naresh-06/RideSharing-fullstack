@@ -3,6 +3,7 @@ package com.example.springapp.controller;
 import com.example.springapp.dto.RatingRequestDto;
 import com.example.springapp.dto.RatingResponseDto;
 import com.example.springapp.service.RatingService;
+import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,7 +13,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ratings")
-@CrossOrigin("http://localhost:3000")
 public class RatingController {
 
     private final RatingService ratingService;
@@ -25,7 +25,7 @@ public class RatingController {
     @PostMapping("/user/{rideId}")
     public RatingResponseDto submitUserRating(
             @PathVariable String rideId,
-            @RequestBody RatingRequestDto request,
+            @Valid @RequestBody RatingRequestDto request,
             Authentication authentication
     ) {
         String userEmail = authentication.getName();
@@ -36,7 +36,7 @@ public class RatingController {
     @PostMapping("/driver/{rideId}")
     public RatingResponseDto submitDriverRating(
             @PathVariable String rideId,
-            @RequestBody RatingRequestDto request,
+            @Valid @RequestBody RatingRequestDto request,
             Authentication authentication
     ) {
         String driverEmail = authentication.getName();

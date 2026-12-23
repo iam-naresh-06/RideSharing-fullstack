@@ -1,24 +1,17 @@
-import axios from "axios";
-import { API_BASE_URL } from "../config";
+import api from "./axios";
 
-const API_URL = `${API_BASE_URL}/api/saved-places`;
-
-const getConfig = () => ({
-    headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
-    },
-});
+const API_URL = "/api/saved-places";
 
 export const getSavedPlaces = async () => {
-    const response = await axios.get(API_URL, getConfig());
+    const response = await api.get(API_URL);
     return response.data;
 };
 
 export const addSavedPlace = async (place) => {
-    const response = await axios.post(API_URL, place, getConfig());
+    const response = await api.post(API_URL, place);
     return response.data;
 };
 
 export const deleteSavedPlace = async (id) => {
-    await axios.delete(`${API_URL}/${id}`, getConfig());
+    await api.delete(`${API_URL}/${id}`);
 };

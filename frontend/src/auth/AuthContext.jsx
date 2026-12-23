@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { jwtDecode } from "jwt-decode";
+import { getMyProfile } from "../api/userApi";
 
 const AuthContext = createContext();
 
@@ -27,11 +28,16 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
+  // React to global 401s from the axios client
+  useEffect(() => {
+    const handleUnauthorized = () => setAuth(null);
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () => window.removeEventListener("auth:unauthorized", handleUnauthorized);
+  }, []);
+
   // Fetch extra profile data (name, picture)
   const refreshUser = async () => {
     try {
-      // Avoid circular dependency if possible, or dynamic import
-      const { getMyProfile } = await import("../api/userApi");
       const userProfile = await getMyProfile();
 
       setAuth(prev => {

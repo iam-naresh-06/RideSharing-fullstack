@@ -4,6 +4,7 @@ import com.example.springapp.dto.CreateDriverRequest;
 import com.example.springapp.dto.DriverDto;
 import com.example.springapp.enums.DriverAvailability;
 import com.example.springapp.service.DriverService;
+import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/drivers")
-@CrossOrigin("http://localhost:3000")
 public class DriverController {
 
     private final DriverService driverService;
@@ -22,7 +22,7 @@ public class DriverController {
 
     // 1️⃣ Register Driver (PUBLIC)
     @PostMapping("/register")
-    public DriverDto registerDriver(@RequestBody CreateDriverRequest request) {
+    public DriverDto registerDriver(@Valid @RequestBody CreateDriverRequest request) {
         return driverService.registerDriver(request);
     }
     

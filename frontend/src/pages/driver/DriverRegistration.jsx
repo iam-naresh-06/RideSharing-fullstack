@@ -2,8 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { Upload, FileText, CheckCircle, User, Car, Phone, CreditCard, Shield } from "lucide-react";
-import axios from "axios";
-import { API_BASE_URL } from "../../config";
+import api from "../../api/axios";
 
 export default function DriverRegistration() {
     const navigate = useNavigate();
@@ -80,11 +79,9 @@ export default function DriverRegistration() {
         if (formData.aadharCard) data.append("aadharCard", formData.aadharCard);
 
         try {
-            const token = localStorage.getItem("token");
-            await axios.post(`${API_BASE_URL}/api/drivers/submit-registration`, data, {
+            await api.post("/api/drivers/submit-registration", data, {
                 headers: {
-                    "Content-Type": "multipart/form-data",
-                    "Authorization": `Bearer ${token}`
+                    "Content-Type": "multipart/form-data"
                 }
             });
 

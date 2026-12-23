@@ -11,7 +11,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-
 @Configuration
 public class SecurityConfig {
 
@@ -32,16 +31,27 @@ public class SecurityConfig {
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint((request, response, authException) -> {
+                    response.setStatus(401);
+                    response.setContentType("application/json");
+                    response.getWriter().write("{\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Authentication required\"}");
+                })
+                .accessDeniedHandler((request, response, accessDeniedException) -> {
+                    response.setStatus(403);
+                    response.setContentType("application/json");
+                    response.getWriter().write("{\"status\":403,\"error\":\"Forbidden\",\"message\":\"You do not have permission to access this resource\"}");
+                })
+            )
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/users/register").permitAll()
                 .requestMatchers("/api/drivers/register").permitAll()
                 .requestMatchers("/api/geocode/**").permitAll()
-                .requestMatchers("/api/geocode/**").permitAll()
                 .requestMatchers("/uploads/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/users/upload-photo").permitAll()
-                // ... rest ...
+
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
                 .requestMatchers(HttpMethod.POST, "/api/rides").hasRole("USER")
                 .requestMatchers("/api/rides/user/**").hasRole("USER")
                 .requestMatchers("/api/rides/*/cancel").hasRole("USER")
@@ -53,7 +63,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/rides/*/decline").hasRole("DRIVER")
                 .requestMatchers("/api/rides/*/start").hasRole("DRIVER")
                 .requestMatchers("/api/rides/*/complete").hasRole("DRIVER")
-                
+
                 .requestMatchers("/ws/**").permitAll()
                 .requestMatchers("/api/saved-places/**").authenticated()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
