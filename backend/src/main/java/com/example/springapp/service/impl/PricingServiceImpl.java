@@ -4,11 +4,15 @@ import com.example.springapp.entity.PricingSettings;
 import com.example.springapp.enums.VehicleType;
 import com.example.springapp.repository.PricingRepository;
 import com.example.springapp.service.PricingService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
 public class PricingServiceImpl implements PricingService {
+
+    private static final Logger log = LoggerFactory.getLogger(PricingServiceImpl.class);
 
     private final PricingRepository pricingRepository;
 
@@ -38,7 +42,7 @@ public class PricingServiceImpl implements PricingService {
                         break;
                 }
                 
-                System.out.println("Seeding default pricing for: " + type.name());
+                log.info("Seeding default pricing for: {}", type.name());
                 pricingRepository.save(new PricingSettings(type.name(), base, perKm, min, comm));
             }
         }

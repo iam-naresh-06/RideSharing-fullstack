@@ -1,27 +1,34 @@
 package com.example.springapp.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.util.Locale;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/geocode")
 public class GeocodeController {
 
+    private static final Logger log = LoggerFactory.getLogger(GeocodeController.class);
+
     private final RestClient restClient = RestClient.create();
 
     @GetMapping("/reverse")
-    public ResponseEntity<String> reverseGeocode(
+    public ResponseEntity<?> reverseGeocode(
             @RequestParam double lat,
             @RequestParam double lon
     ) {
-        System.out.println("Processing geocode request for: " + lat + ", " + lon);
+        log.debug("Processing geocode request for: {}, {}", lat, lon);
 
         try {
             String url = String.format(
-                    java.util.Locale.US,
+                    Locale.US,
                     "https://nominatim.openstreetmap.org/reverse?format=json&lat=%f&lon=%f&addressdetails=1",
                     lat, lon
             );
@@ -37,16 +44,15 @@ public class GeocodeController {
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(body);
         } catch (RestClientResponseException e) {
-            System.err.println("Geocoding HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            log.warn("Geocoding HTTP error: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
             return ResponseEntity.status(e.getStatusCode())
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(e.getResponseBodyAsString());
         } catch (Exception e) {
-            System.err.println("Geocoding failed: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Geocoding failed for {}, {}", lat, lon, e);
             return ResponseEntity.status(500)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body("{\"error\": \"" + e.getMessage() + "\"}");
+                    .body(Map.of("error", "Failed to reverse geocode location"));
         }
     }
 }

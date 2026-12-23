@@ -89,6 +89,11 @@ Scripts:
 | `npm run preview` | Preview the production build |
 | `npm test` | Run Vitest suite |
 
+### Continuous Integration
+
+`.github/workflows/ci.yml` runs on pushes to `main` / `upgrade/v2` and on pull requests:
+backend tests on Java 17 (`./mvnw -B test`, isolated test profile, no Mongo/Cloudinary credentials needed) and frontend tests + production build on Node 22 (`npm ci`, `npm test`, `npm run build`).
+
 ## Security Notes
 
 - Secrets are **not** committed: MongoDB URI, Cloudinary keys, admin credentials, and JWT signing secret are loaded from `backend/application-local.properties` or environment variables.
@@ -109,4 +114,5 @@ Scripts:
 - **Frontend:** Create React App (`react-scripts 5`) → **Vite 8**, React `18` → `19`, react-leaflet `4` → `5`, all dependencies bumped to current releases, route-level code splitting with `React.lazy`, API/WebSocket URLs centralized in `src/config.js` via `VITE_API_URL`.
 - **Repo hygiene:** removed tracked logs/uploads/empty lockfile from git, added root `.gitignore` and env examples.
 - **Hardening & UX (part 1):** centralized configurable CORS, global JSON error handler (validation / 401 / 403 / 400), DTO validation, protected profile-photo upload, upload type/size validation, seeding disabled by default, global 401 auto-logout handling, React Error Boundary, proper 404 page, shared axios client for authenticated uploads.
-- **Authorization & OTP/wallet hardening (part 2):** role rules + ride-ownership checks across rides, driver location, chat (REST + STOMP), SOS, saved places and user lookup; random 6-digit OTP with TTL/attempt limit/resend cooldown; demo-only wallet top-up disabled by default and capped; STOMP JWT authentication + origin restriction; phone-account lookups fixed for ratings/settlement/rides; frontend 6-digit OTP flow with dev-mode OTP hint, STOMP auth header and clearer wallet errors. Tests: backend **31**, frontend **3**.
+- **Authorization & OTP/wallet hardening (part 2):** role rules + ride-ownership checks across rides, driver location, chat (REST + STOMP), SOS, saved places and user lookup; random 6-digit OTP with TTL/attempt limit/resend cooldown; demo-only wallet top-up disabled by default and capped; STOMP JWT authentication + origin restriction; phone-account lookups fixed for ratings/settlement/rides; frontend 6-digit OTP flow with dev-mode OTP hint, STOMP auth header and clearer wallet errors.
+- **Observability, tests & CI (part 3):** replaced leftover `System.out`/`System.err`/`printStackTrace` with SLF4J logging (geocoding errors now return JSON, geocode logs no longer print full URLs), removed unused hard-coded password utility classes, migrated to Spring Boot 4 canonical `spring.mongodb.*` property names, added `SecurityRulesIntegrationTest` (MockMvc: 401/403/validation/feature-flag JSON responses), isolated the test profile from local secrets/flags, and added a GitHub Actions CI workflow. Tests: backend **42**, frontend **3**.
