@@ -27,11 +27,11 @@ public interface RideService {
 
     RideResponseDto startRide(String rideId, String driverEmail, String otp);
 
-    RideResponseDto completeRide(String rideId);
+    RideResponseDto completeRide(String rideId, String driverEmail);
 
     RideResponseDto cancelRide(String rideId, String userEmail);
 
-    void triggerSos(String rideId);
+    void triggerSos(String rideId, String identifier, boolean isAdmin);
 
 
 }

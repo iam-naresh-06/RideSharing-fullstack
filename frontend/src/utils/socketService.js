@@ -19,8 +19,12 @@ class SocketService {
         // Disable debug logs for cleaner console
         this.stompClient.debug = () => { };
 
+        // The backend verifies this JWT on CONNECT and authorizes per-ride destinations.
+        const token = localStorage.getItem("token");
+        const connectHeaders = token ? { Authorization: `Bearer ${token}` } : {};
+
         this.stompClient.connect(
-            {},
+            connectHeaders,
             () => {
                 this.connected = true;
                 console.log("✅ WebSocket Connected");

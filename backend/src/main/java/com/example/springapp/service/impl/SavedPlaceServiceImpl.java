@@ -46,7 +46,21 @@ public class SavedPlaceServiceImpl implements SavedPlaceService {
     }
 
     @Override
-    public void deletePlace(String id) {
+    public void deletePlace(String identifier, String id) {
+        User user = userRepository.findByEmail(identifier)
+                .or(() -> userRepository.findByPhone(identifier))
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "User not found"));
+
+        SavedPlace place = savedPlaceRepository.findById(id)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Saved place not found"));
+
+        if (place.getUserId() == null || !place.getUserId().equals(user.getId())) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN,
+                    "You can only delete your own saved places");
+        }
         savedPlaceRepository.deleteById(id);
     }
 }

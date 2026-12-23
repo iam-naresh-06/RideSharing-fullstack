@@ -20,6 +20,7 @@ export default function DriverAuthPage() {
     });
 
     const [errors, setErrors] = useState({});
+    const [devOtp, setDevOtp] = useState("");
 
     const onChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -37,7 +38,10 @@ export default function DriverAuthPage() {
 
         setLoading(true);
         try {
-            await sendOtp(form.phone);
+            const res = await sendOtp(form.phone);
+            setDevOtp(res?.devCode || "");
+            setForm((prev) => ({ ...prev, otp: "" }));
+            setErrors({});
             setStep(2);
         } catch (err) {
             setErrors({ global: err.response?.data?.message || "Failed to send OTP" });
@@ -48,8 +52,8 @@ export default function DriverAuthPage() {
 
     const handleVerifyOtp = async (e) => {
         e.preventDefault();
-        if (form.otp.length < 4) {
-            setErrors({ otp: "Enter valid OTP" });
+        if (!/^\d{6}$/.test(form.otp)) {
+            setErrors({ otp: "Enter the 6-digit OTP" });
             return;
         }
 
@@ -137,16 +141,24 @@ export default function DriverAuthPage() {
                             <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" size={20} />
                             <input
                                 name="otp"
-                                placeholder="Enter OTP (1234)"
+                                placeholder="Enter 6-digit OTP"
                                 value={form.otp}
                                 onChange={onChange}
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                maxLength={6}
                                 className="w-full pl-12 pr-5 py-3.5 rounded-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all font-medium text-slate-700 dark:text-white placeholder:text-slate-400 tracking-widest text-lg"
                             />
                         </div>
                         {errors.otp && <p className="text-xs text-red-500 font-semibold ml-4 mt-1">{errors.otp}</p>}
+                        {devOtp && (
+                            <div className="mt-3 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 text-xs text-amber-700 dark:text-amber-300 text-center font-medium">
+                                Dev mode OTP: <span className="font-bold tracking-widest">{devOtp}</span>
+                            </div>
+                        )}
                         <button
                             type="button"
-                            onClick={() => setStep(1)}
+                            onClick={() => { setStep(1); setDevOtp(""); setErrors({}); }}
                             className="text-xs text-blue-500 font-bold mt-2 ml-2 hover:underline"
                         >
                             Change Phone Number

@@ -50,6 +50,7 @@ public class RatingServiceImpl implements RatingService {
 
         // Validate user is the ride's user
         User user = userRepository.findByEmail(userEmail)
+                .or(() -> userRepository.findByPhone(userEmail))
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         if (!ride.getUser().getId().equals(user.getId())) {
@@ -97,6 +98,7 @@ public class RatingServiceImpl implements RatingService {
 
         // Validate driver is the ride's driver
         Driver driver = driverRepository.findByEmail(driverEmail)
+                .or(() -> driverRepository.findByPhone(driverEmail))
                 .orElseThrow(() -> new RuntimeException("Driver not found"));
 
         if (!ride.getDriver().getId().equals(driver.getId())) {

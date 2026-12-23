@@ -41,6 +41,13 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
+        if (adminPassword == null || adminPassword.isBlank()) {
+            throw new IllegalStateException(
+                    "APP_SEED_DATA is enabled but ADMIN_PASSWORD is not set. " +
+                    "Set ADMIN_PASSWORD (and optionally ADMIN_EMAIL) or disable seeding."
+            );
+        }
+
         // 1. Admin Handling
         User adminUser = userRepository.findByEmail(adminEmail).orElse(null);
 

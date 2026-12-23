@@ -41,7 +41,6 @@ public class DriverController {
             @RequestParam("rc") org.springframework.web.multipart.MultipartFile rc,
             @RequestParam("aadharCard") org.springframework.web.multipart.MultipartFile aadharCard
     ) {
-        System.out.println("DEBUG REGISTRATION: Type=" + vehicleType + ", Model=" + vehicleModel);
         return driverService.submitRegistrationDetails(
                 authentication.getName(),
                 name,
@@ -106,8 +105,9 @@ public class DriverController {
     public void updateLocation(
             @PathVariable String rideId,
             @RequestParam double lat,
-            @RequestParam double lng
+            @RequestParam double lng,
+            Authentication authentication
     ) {
-        driverService.updateDriverLocation(rideId, lat, lng);
+        driverService.updateDriverLocation(authentication.getName(), rideId, lat, lng);
     }
 }

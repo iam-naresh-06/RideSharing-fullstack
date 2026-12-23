@@ -21,8 +21,7 @@ export default function WalletPage() {
             const data = await getWalletBalance();
             setBalance(data.balance);
         } catch (error) {
-            console.error("Failed to load balance", error);
-            // toast.error("Failed to load wallet balance");
+            toast.error(error.response?.data?.message || "Failed to load wallet balance");
         } finally {
             setLoading(false);
         }
@@ -38,7 +37,7 @@ export default function WalletPage() {
             toast.success(`Successfully added ₹${amount}`);
         } catch (error) {
             console.error("Add money failed", error);
-            toast.error("Failed to add money");
+            toast.error(error.response?.data?.message || "Failed to add money");
         } finally {
             setAddingAmount(false);
         }

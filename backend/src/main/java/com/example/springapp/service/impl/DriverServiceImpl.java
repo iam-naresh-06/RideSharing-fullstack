@@ -9,9 +9,12 @@ import com.example.springapp.enums.UserRole;
 import com.example.springapp.repository.DriverRepository;
 import com.example.springapp.repository.UserRepository;
 import com.example.springapp.service.DriverService;
+import com.example.springapp.service.RideAccessService;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -21,22 +24,22 @@ public class DriverServiceImpl implements DriverService {
 
     private final DriverRepository driverRepository;
     private final UserRepository userRepository;
-    private final com.example.springapp.repository.RideRepository rideRepository;
     private final PasswordEncoder passwordEncoder;
     private final com.example.springapp.service.FileStorageService fileStorageService;
+    private final RideAccessService rideAccessService;
 
     public DriverServiceImpl(
             DriverRepository driverRepository,
             UserRepository userRepository,
-            com.example.springapp.repository.RideRepository rideRepository,
             PasswordEncoder passwordEncoder,
-            com.example.springapp.service.FileStorageService fileStorageService
+            com.example.springapp.service.FileStorageService fileStorageService,
+            RideAccessService rideAccessService
     ) {
         this.driverRepository = driverRepository;
         this.userRepository = userRepository;
-        this.rideRepository = rideRepository;
         this.passwordEncoder = passwordEncoder;
         this.fileStorageService = fileStorageService;
+        this.rideAccessService = rideAccessService;
     }
 
     @Override
@@ -221,14 +224,17 @@ public class DriverServiceImpl implements DriverService {
     }
 
     @Override
-    public void updateDriverLocation(String rideId, double lat, double lng) {
-        com.example.springapp.entity.Ride ride = rideRepository.findById(rideId).orElse(null);
-        if (ride != null && ride.getDriver() != null) {
-             com.example.springapp.entity.Driver driver = ride.getDriver();
-             driver.setLatitude(lat);
-             driver.setLongitude(lng);
-             driverRepository.save(driver);
-        }
+    public void updateDriverLocation(String identifier, String rideId, double lat, double lng) {
+        // Only the driver assigned to this ride may push its location.
+        rideAccessService.assertDriverOwnsRide(rideId, identifier);
+
+        com.example.springapp.entity.Driver driver = driverRepository.findByEmail(identifier)
+                .or(() -> driverRepository.findByPhone(identifier))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Driver not found"));
+
+        driver.setLatitude(lat);
+        driver.setLongitude(lng);
+        driverRepository.save(driver);
     }
 
     @Override

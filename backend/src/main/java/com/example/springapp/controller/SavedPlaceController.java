@@ -28,7 +28,7 @@ public class SavedPlaceController {
     }
 
     @DeleteMapping("/{id}")
-    public void deletePlace(@PathVariable String id) {
-        savedPlaceService.deletePlace(id);
+    public void deletePlace(@PathVariable String id, Authentication authentication) {
+        savedPlaceService.deletePlace(authentication.getName(), id);
     }
 }

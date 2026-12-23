@@ -2,6 +2,9 @@ package com.example.springapp.controller;
 
 import com.example.springapp.dto.AuthResponse;
 import com.example.springapp.dto.LoginRequest;
+import com.example.springapp.dto.OtpSendResponse;
+import com.example.springapp.dto.SendOtpRequest;
+import com.example.springapp.dto.VerifyOtpRequest;
 import com.example.springapp.enums.DriverAvailability;
 import com.example.springapp.enums.UserRole;
 import com.example.springapp.security.JwtUtil;
@@ -10,11 +13,14 @@ import com.example.springapp.entity.User;
 import com.example.springapp.entity.Driver;
 
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
 
@@ -29,6 +35,7 @@ public class AuthController {
     private final com.example.springapp.repository.DriverRepository driverRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final boolean exposeOtpCode;
 
     public AuthController(
             AuthenticationManager authenticationManager,
@@ -37,7 +44,8 @@ public class AuthController {
             com.example.springapp.repository.UserRepository userRepository,
             com.example.springapp.repository.DriverRepository driverRepository,
             PasswordEncoder passwordEncoder,
-            JwtUtil jwtUtil
+            JwtUtil jwtUtil,
+            @Value("${app.otp.expose-code:false}") boolean exposeOtpCode
     ) {
         this.authenticationManager = authenticationManager;
         this.driverService = driverService;
@@ -46,6 +54,7 @@ public class AuthController {
         this.driverRepository = driverRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
+        this.exposeOtpCode = exposeOtpCode;
     }
 
     @PostMapping("/login")
@@ -84,24 +93,24 @@ public class AuthController {
     // ================= PHONE OTP ENDPOINTS =================
 
     @PostMapping("/send-otp")
-    public String sendOtp(@RequestBody java.util.Map<String, String> body) {
-        String phone = body.get("phone");
-        if (phone == null || phone.isEmpty()) {
-            throw new RuntimeException("Phone number is required");
-        }
-        otpService.generateOtp(phone);
-        return "OTP sent successfully (Check console)";
+    public OtpSendResponse sendOtp(@Valid @RequestBody SendOtpRequest request) {
+        String code = otpService.generateOtp(request.getPhone());
+        // Expose the code in the response ONLY when explicitly enabled for local/demo use.
+        return new OtpSendResponse(
+                "OTP sent successfully",
+                exposeOtpCode ? code : null
+        );
     }
 
     @PostMapping("/verify-otp")
-    public AuthResponse verifyOtp(@RequestBody java.util.Map<String, String> body) {
-        String phone = body.get("phone");
-        String otp = body.get("otp");
-        String roleParam = body.getOrDefault("role", "USER"); // Default to USER if not sent
+    public AuthResponse verifyOtp(@Valid @RequestBody VerifyOtpRequest request) {
+        String phone = request.getPhone();
+        String otp = request.getOtp();
+        String roleParam = request.getRole() == null ? "USER" : request.getRole();
 
         boolean isValid = otpService.validateOtp(phone, otp);
         if (!isValid) {
-            throw new RuntimeException("Invalid OTP");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid or expired OTP");
         }
 
         boolean isNewUser = false;

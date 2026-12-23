@@ -9,8 +9,13 @@ import com.example.springapp.enums.RideStatus;
 import com.example.springapp.repository.DriverRepository;
 import com.example.springapp.repository.RideRepository;
 import com.example.springapp.repository.UserRepository;
+import com.example.springapp.service.RideAccessService;
 import com.example.springapp.service.RideService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,24 +24,29 @@ import java.util.stream.Collectors;
 @Service
 public class RideServiceImpl implements RideService {
 
+    private static final Logger log = LoggerFactory.getLogger(RideServiceImpl.class);
+
     private final RideRepository rideRepository;
     private final UserRepository userRepository;
     private final DriverRepository driverRepository;
     private final com.example.springapp.service.WalletService walletService;
     private final com.example.springapp.service.PricingService pricingService;
+    private final RideAccessService rideAccessService;
 
     public RideServiceImpl(
             RideRepository rideRepository,
             UserRepository userRepository,
             DriverRepository driverRepository,
             com.example.springapp.service.WalletService walletService,
-            com.example.springapp.service.PricingService pricingService
+            com.example.springapp.service.PricingService pricingService,
+            RideAccessService rideAccessService
     ) {
         this.rideRepository = rideRepository;
         this.userRepository = userRepository;
         this.driverRepository = driverRepository;
         this.walletService = walletService;
         this.pricingService = pricingService;
+        this.rideAccessService = rideAccessService;
     }
 
     /* ================= USER ================= */
@@ -152,8 +162,8 @@ public class RideServiceImpl implements RideService {
             ride.setStatus(RideStatus.ACCEPTED);
         } else if (ride.getStatus() == RideStatus.ASSIGNED) {
             // Only assigned driver can accept
-            if (ride.getDriver() != null && !ride.getDriver().getEmail().equals(driverEmail)) {
-                throw new RuntimeException("Unauthorized driver");
+            if (ride.getDriver() == null || !ride.getDriver().getId().equals(driver.getId())) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Unauthorized driver");
             }
             ride.setDriver(driver); // Ensure driver is set
             ride.setStatus(RideStatus.ACCEPTED);
@@ -216,48 +226,57 @@ public class RideServiceImpl implements RideService {
     }
 
     @Override
-    public RideResponseDto completeRide(String rideId) {
+    public RideResponseDto completeRide(String rideId, String driverEmail) {
 
-        Ride ride = getRide(rideId);
-
-        if (ride.getStatus() != RideStatus.STARTED) {
-            throw new RuntimeException("Ride not started");
-        }
+        // Only the assigned driver may complete the ride, and only once started.
+        Ride ride = validateDriverRide(rideId, driverEmail, RideStatus.STARTED);
 
         ride.setStatus(RideStatus.COMPLETED);
         ride.setCompletedAt(LocalDateTime.now());
         
         // Handle Wallet Payment
         double fare = ride.getFare();
-        String userEmail = ride.getUser() != null ? ride.getUser().getEmail() : ride.getUserEmail();
-        String driverEmail = ride.getDriver() != null ? ride.getDriver().getEmail() : ride.getDriverEmail();
+        String userAccount = accountKey(ride.getUser() != null ? ride.getUser().getEmail() : null,
+                ride.getUser() != null ? ride.getUser().getPhone() : null, ride.getUserEmail());
+        String driverAccount = accountKey(ride.getDriver() != null ? ride.getDriver().getEmail() : null,
+                ride.getDriver() != null ? ride.getDriver().getPhone() : null, ride.getDriverEmail());
 
         try {
-            if ("WALLET".equalsIgnoreCase(ride.getPaymentMethod())) {
+            if ("WALLET".equalsIgnoreCase(ride.getPaymentMethod()) && userAccount != null && driverAccount != null) {
                 // Deduct from User
-                walletService.deductBalance(userEmail, fare);
+                walletService.deductBalance(userAccount, fare);
                 // Add to Driver
-                walletService.addBalance(driverEmail, fare);
+                walletService.addBalance(driverAccount, fare);
+            } else if (!"WALLET".equalsIgnoreCase(ride.getPaymentMethod())) {
+                log.info("Payment method is {}. Skipping wallet deduction for ride {}.", ride.getPaymentMethod(), rideId);
             } else {
-                System.out.println("Payment Method is " + ride.getPaymentMethod() + ". Skipping wallet deduction.");
+                log.warn("Cannot settle wallet for ride {}: missing user or driver account key", rideId);
             }
         } catch (Exception e) {
             // Log error but allow ride completion (Post-payment settlement model)
-            System.err.println("WALLET TRANSACTION FAILED for Ride " + rideId + ": " + e.getMessage());
+            log.error("WALLET TRANSACTION FAILED for Ride {}: {}", rideId, e.getMessage());
         }
 
         return toDto(rideRepository.save(ride));
     }
 
     @Override
-    public void triggerSos(String rideId) {
-        Ride ride = getRide(rideId);
-        // Log Emergency
-        System.err.println("!!! SOS TRIGGERED FOR RIDE ID: " + rideId + " !!!");
-        System.err.println("User: " + (ride.getUser() != null ? ride.getUser().getName() : ride.getUserEmail()));
-        System.err.println("Driver: " + (ride.getDriver() != null ? ride.getDriver().getName() : ride.getDriverEmail()));
-        System.err.println("Location: " + ride.getPickupAddress() + " -> " + ride.getDropAddress());
-        
+    public void triggerSos(String rideId, String identifier, boolean isAdmin) {
+        // Only the ride's user, its assigned driver, or an admin may trigger SOS.
+        Ride ride = rideAccessService.getRideOrThrow(rideId);
+        if (!isAdmin
+                && !rideAccessService.isRideUser(ride, identifier)
+                && !rideAccessService.isRideDriver(ride, identifier)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not have access to this ride");
+        }
+
+        log.warn("SOS TRIGGERED for ride {}. User: {}, Driver: {}, Route: {} -> {}",
+                rideId,
+                ride.getUser() != null ? ride.getUser().getName() : ride.getUserEmail(),
+                ride.getDriver() != null ? ride.getDriver().getName() : ride.getDriverEmail(),
+                ride.getPickupAddress(),
+                ride.getDropAddress());
+
         // Update Flag
         ride.setSosTriggered(true);
         rideRepository.save(ride);
@@ -284,13 +303,14 @@ public class RideServiceImpl implements RideService {
                 .orElseThrow(() -> new RuntimeException("Driver not found"));
     }
 
-    private Ride validateDriverRide(String rideId, String driverEmail, RideStatus requiredStatus) {
+    private Ride validateDriverRide(String rideId, String driverIdentifier, RideStatus requiredStatus) {
 
         Ride ride = getRide(rideId);
+        Driver driver = getDriver(driverIdentifier);
 
-        if (ride.getDriver() == null ||
-                !ride.getDriver().getEmail().equals(driverEmail)) {
-            throw new RuntimeException("Unauthorized driver");
+        // Compare by ID so phone-only drivers (no email on file) are handled too.
+        if (ride.getDriver() == null || !ride.getDriver().getId().equals(driver.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Unauthorized driver");
         }
 
         if (ride.getStatus() != requiredStatus) {
@@ -298,6 +318,20 @@ public class RideServiceImpl implements RideService {
         }
 
         return ride;
+    }
+
+    /**
+     * Wallet keys use the same principal the client authenticates with: email
+     * when present (password login), otherwise phone (OTP login).
+     */
+    private String accountKey(String email, String phone, String fallbackEmail) {
+        if (email != null && !email.isBlank()) {
+            return email;
+        }
+        if (phone != null && !phone.isBlank()) {
+            return phone;
+        }
+        return fallbackEmail;
     }
 
     private RideResponseDto toDto(Ride ride) {

@@ -60,7 +60,7 @@ export default function ProfileModal({ isOpen, onClose, user, onSave, role = "PA
             await addMoney(amount);
             loadWallet();
         } catch (error) {
-            alert("Failed to add money");
+            toast.error(error.response?.data?.message || "Failed to add money");
         }
     };
 

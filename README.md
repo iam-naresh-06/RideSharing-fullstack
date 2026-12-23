@@ -48,7 +48,12 @@ cp backend/application-local.properties.example backend/application-local.proper
 
 Fill in `MONGODB_URI`, `MONGODB_DATABASE`, Cloudinary keys, and `JWT_SECRET` (at least 32 bytes).
 The example also sets `APP_SEED_DATA=true` plus `ADMIN_EMAIL` / `ADMIN_PASSWORD` for local demo data — remove or set `APP_SEED_DATA=false` in production.
-Alternatively, export the same keys as environment variables (`MONGODB_URI`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`).
+
+Local/demo-only flags in the example:
+- `OTP_EXPOSE_CODE=true` — returns the generated OTP in the `send-otp` response so the UI can show it (there is no SMS provider wired up). **Set to `false` in production** and connect a real SMS/OTP delivery provider.
+- `WALLET_DEMO_TOPUP_ENABLED=true` — enables the "Add Money" demo top-up (`POST /api/wallet/add`, capped by `WALLET_DEMO_TOPUP_MAX`, default 1000). **Disabled by default**; keep `false` in production.
+
+Alternatively, export the same keys as environment variables (`MONGODB_URI`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `OTP_EXPOSE_CODE`, `WALLET_DEMO_TOPUP_ENABLED`, ...).
 
 Run the API (defaults to `http://localhost:8080`):
 
@@ -88,10 +93,14 @@ Scripts:
 
 - Secrets are **not** committed: MongoDB URI, Cloudinary keys, admin credentials, and JWT signing secret are loaded from `backend/application-local.properties` or environment variables.
 - If credentials were ever committed in earlier commits, **rotate them** (MongoDB password, Cloudinary API secret) and set a new `JWT_SECRET`.
-- **Demo seeding is off by default** (`APP_SEED_DATA=false`). Set `APP_SEED_DATA=true` only for local/demo environments; configure `ADMIN_EMAIL` / `ADMIN_PASSWORD` instead of relying on defaults.
+- **Demo seeding is off by default** (`APP_SEED_DATA=false`). Set `APP_SEED_DATA=true` only for local/demo environments; configure `ADMIN_EMAIL` / `ADMIN_PASSWORD` instead of relying on defaults. If seeding is enabled without `ADMIN_PASSWORD`, startup fails fast instead of creating a weak default admin.
 - CORS is centralized and configurable via `CORS_ALLOWED_ORIGINS` (comma-separated). Annotating controllers with `@CrossOrigin` is no longer needed.
 - Uploads are validated by extension/content type (jpg, jpeg, png, webp, pdf) and generated UUID filenames; profile photos must be images up to 10 MB.
 - API errors (including validation, 401/403) return consistent JSON: `{ timestamp, status, error, message, path }`.
+- **Role & ownership checks:** admin routes require `ADMIN`; driver self-service routes (`/api/drivers/me`, availability, logout, registration submit, location) require `DRIVER`; listing drivers by availability requires `ADMIN`. Ride-scoped operations verify the caller: `complete` and live-location updates require the ride's assigned driver; `cancel` requires the ride's user; SOS, chat history, driver-location reads and WebSocket chat/ride topics allow only the ride's user, its assigned driver, or an admin. `GET /api/users/{id}` and `DELETE /api/saved-places/{id}` are limited to the owner (or admin). Ownership is compared by user/driver ID so phone-only (OTP) accounts work too.
+- **OTP hardening:** random 6-digit codes via `SecureRandom`, 5-minute TTL, 5 attempts then invalidation, 30-second resend cooldown per phone, constant-time comparison, single use. In-memory store — use Redis (or similar) + an SMS provider for production; `OTP_EXPOSE_CODE` is for local/demo only.
+- **Wallet:** balance/top-up are scoped to the authenticated principal. The demo top-up endpoint is **disabled by default** (`WALLET_DEMO_TOPUP_ENABLED=false`) and capped; replace it with a verified payment webhook or admin credit in production. Ride settlement and wallets use the same account key (email when present, otherwise phone).
+- **WebSocket / STOMP:** the STOMP `CONNECT` frame must include `Authorization: Bearer <jwt>`; `SEND`/`SUBSCRIBE` destinations are authorized per ride, chat sender email is bound to the authenticated principal, and allowed origins follow `CORS_ALLOWED_ORIGINS` (no more `*`).
 - Local user uploads (`backend/uploads/`) and logs are gitignored.
 
 ## Upgrade Notes (v2)
@@ -99,4 +108,5 @@ Scripts:
 - **Backend:** Spring Boot `3.4.1` → `4.2.1`, JJWT `0.11.5` → `0.13.0` (new API), Cloudinary `cloudinary-http44:1.36.0` → `cloudinary-http5:2.3.0`, deprecated `RestTemplate` → `RestClient`, JWT secret externalized to config, removed stray duplicate `com.example.ridesharing` package, fixed backend test package/profile.
 - **Frontend:** Create React App (`react-scripts 5`) → **Vite 8**, React `18` → `19`, react-leaflet `4` → `5`, all dependencies bumped to current releases, route-level code splitting with `React.lazy`, API/WebSocket URLs centralized in `src/config.js` via `VITE_API_URL`.
 - **Repo hygiene:** removed tracked logs/uploads/empty lockfile from git, added root `.gitignore` and env examples.
-- **Hardening & UX:** centralized configurable CORS, global JSON error handler (validation / 401 / 403 / 400), DTO validation, protected profile-photo upload, upload type/size validation, seeding disabled by default, global 401 auto-logout handling, React Error Boundary, proper 404 page, shared axios client for authenticated uploads, and expanded tests (backend 13, frontend 3).
+- **Hardening & UX (part 1):** centralized configurable CORS, global JSON error handler (validation / 401 / 403 / 400), DTO validation, protected profile-photo upload, upload type/size validation, seeding disabled by default, global 401 auto-logout handling, React Error Boundary, proper 404 page, shared axios client for authenticated uploads.
+- **Authorization & OTP/wallet hardening (part 2):** role rules + ride-ownership checks across rides, driver location, chat (REST + STOMP), SOS, saved places and user lookup; random 6-digit OTP with TTL/attempt limit/resend cooldown; demo-only wallet top-up disabled by default and capped; STOMP JWT authentication + origin restriction; phone-account lookups fixed for ratings/settlement/rides; frontend 6-digit OTP flow with dev-mode OTP hint, STOMP auth header and clearer wallet errors. Tests: backend **31**, frontend **3**.

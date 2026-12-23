@@ -1,21 +1,31 @@
 package com.example.springapp.controller;
 
 import com.example.springapp.dto.CreateUserRequest;
+import com.example.springapp.dto.UpdateProfileRequest;
 import com.example.springapp.dto.UserDto;
+import com.example.springapp.security.SecurityUtils;
+import com.example.springapp.service.CloudinaryService;
 import com.example.springapp.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
 
     private final UserService userService;
-    private final com.example.springapp.service.CloudinaryService cloudinaryService;
+    private final CloudinaryService cloudinaryService;
 
-    public UserController(UserService userService, com.example.springapp.service.CloudinaryService cloudinaryService) {
+    public UserController(UserService userService, CloudinaryService cloudinaryService) {
         this.userService = userService;
         this.cloudinaryService = cloudinaryService;
     }
@@ -23,13 +33,18 @@ public class UserController {
     // Register a new user (POST)
     @PostMapping("/register")
     public UserDto registerUser(@Valid @RequestBody CreateUserRequest request) {
-        System.out.println(">>> UserController.registerUser HIT <<<");
         return userService.registerUser(request);
     }
 
-    // Get user by ID
+    // Get user by ID — only the owner or an admin may read it
     @GetMapping("/{id}")
-    public UserDto getUserById(@PathVariable String id) {
+    public UserDto getUserById(@PathVariable String id, Authentication authentication) {
+        if (!SecurityUtils.isAdmin(authentication)) {
+            UserDto currentUser = userService.getUserByIdentifier(authentication.getName());
+            if (!currentUser.getId().equals(id)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only view your own profile");
+            }
+        }
         return userService.getUserById(id);
     }
 
@@ -40,30 +55,20 @@ public class UserController {
 
     @PutMapping("/me")
     public UserDto updateMyProfile(
-            @RequestBody com.example.springapp.dto.UpdateProfileRequest request,
-            org.springframework.security.core.Authentication authentication
+            @RequestBody UpdateProfileRequest request,
+            Authentication authentication
     ) {
         return userService.updateUserProfile(authentication.getName(), request);
     }
 
     @GetMapping("/me")
-    public UserDto getMyProfile(org.springframework.security.core.Authentication authentication) {
+    public UserDto getMyProfile(Authentication authentication) {
         return userService.getUserByIdentifier(authentication.getName());
     }
 
     @PostMapping("/upload-photo")
-    public org.springframework.http.ResponseEntity<?> uploadProfilePhoto(@RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
-        try {
-            if (file.isEmpty()) {
-                return org.springframework.http.ResponseEntity.badRequest().body("File is empty");
-            }
-
-            String fileUrl = cloudinaryService.uploadImage(file);
-            return org.springframework.http.ResponseEntity.ok(java.util.Collections.singletonMap("imageUrl", fileUrl));
-
-        } catch (java.io.IOException e) {
-            e.printStackTrace();
-            return org.springframework.http.ResponseEntity.internalServerError().body("Failed to upload file: " + e.getMessage());
-        }
+    public Map<String, String> uploadProfilePhoto(@RequestParam("file") MultipartFile file) throws IOException {
+        String fileUrl = cloudinaryService.uploadImage(file);
+        return Collections.singletonMap("imageUrl", fileUrl);
     }
 }

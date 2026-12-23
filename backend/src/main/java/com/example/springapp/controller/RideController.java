@@ -2,6 +2,7 @@ package com.example.springapp.controller;
 
 import com.example.springapp.dto.CreateRideRequest;
 import com.example.springapp.dto.RideResponseDto;
+import com.example.springapp.security.SecurityUtils;
 import com.example.springapp.service.RideService;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
@@ -95,12 +96,12 @@ public class RideController {
     }
 
     @PostMapping("/{rideId}/complete")
-    public RideResponseDto completeRide(@PathVariable String rideId) {
-        return rideService.completeRide(rideId);
+    public RideResponseDto completeRide(@PathVariable String rideId, Authentication authentication) {
+        return rideService.completeRide(rideId, authentication.getName());
     }
 
     @PostMapping("/{rideId}/sos")
-    public void triggerSos(@PathVariable String rideId) {
-        rideService.triggerSos(rideId);
+    public void triggerSos(@PathVariable String rideId, Authentication authentication) {
+        rideService.triggerSos(rideId, authentication.getName(), SecurityUtils.isAdmin(authentication));
     }
 }

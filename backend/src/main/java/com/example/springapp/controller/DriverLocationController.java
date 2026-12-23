@@ -1,6 +1,7 @@
 package com.example.springapp.controller;
 
 import com.example.springapp.entity.DriverLocation;
+import com.example.springapp.security.SecurityUtils;
 import com.example.springapp.service.DriverLocationService;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +16,7 @@ public class DriverLocationController {
         this.driverLocationService = driverLocationService;
     }
 
-    // 🚗 DRIVER sends live location
+    // DRIVER sends live location (only for rides assigned to them)
     @PostMapping("/{rideId}")
     public void updateLocation(
             @PathVariable String rideId,
@@ -23,15 +24,18 @@ public class DriverLocationController {
             Authentication auth
     ) {
         driverLocationService.updateLocation(
+                auth.getName(),
                 rideId,
                 location.getLatitude(),
                 location.getLongitude()
         );
     }
 
-    // 👤 USER fetches driver location
+    // USER / assigned DRIVER / ADMIN fetches driver location
     @GetMapping("/{rideId}")
-    public DriverLocation getLocation(@PathVariable String rideId) {
-        return driverLocationService.getLocationByRideId(rideId).orElse(null);
+    public DriverLocation getLocation(@PathVariable String rideId, Authentication auth) {
+        return driverLocationService
+                .getLocationByRideId(rideId, auth.getName(), SecurityUtils.isAdmin(auth))
+                .orElse(null);
     }
 }
