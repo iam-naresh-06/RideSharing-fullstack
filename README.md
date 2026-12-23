@@ -6,7 +6,7 @@ A full-stack ride-sharing platform with separate **User**, **Driver**, and **Adm
 
 | Layer | Stack |
 |---|---|
-| Backend | Spring Boot **4.2.1**, Spring Framework 7.1, Spring Security 7.2, Java 17, Maven |
+| Backend | Spring Boot **4.2.1**, Spring Framework 7.1, Spring Security 7.2, Java 21, Maven |
 | Data | MongoDB (Spring Data MongoDB), Cloudinary (image uploads) |
 | Auth | JWT (JJWT 0.13.0) + phone OTP flow |
 | Realtime | WebSocket / STOMP over SockJS |
@@ -34,7 +34,7 @@ A full-stack ride-sharing platform with separate **User**, **Driver**, and **Adm
 
 ### Prerequisites
 
-- Java 17+
+- Java 21+
 - Node.js 20+ and npm
 - MongoDB (local or MongoDB Atlas)
 
@@ -92,7 +92,7 @@ Scripts:
 ### Continuous Integration
 
 `.github/workflows/ci.yml` runs on pushes to `main` / `upgrade/v2` and on pull requests:
-backend tests on Java 17 (`./mvnw -B test`, isolated test profile, no Mongo/Cloudinary credentials needed) and frontend tests + production build on Node 22 (`npm ci`, `npm test`, `npm run build`).
+backend tests on Java 21 (`./mvnw -B test`, isolated test profile, no Mongo/Cloudinary credentials needed) and frontend tests + production build on Node 22 (`npm ci`, `npm test`, `npm run build`).
 
 ## Security Notes
 
@@ -117,3 +117,4 @@ backend tests on Java 17 (`./mvnw -B test`, isolated test profile, no Mongo/Clou
 - **Authorization & OTP/wallet hardening (part 2):** role rules + ride-ownership checks across rides, driver location, chat (REST + STOMP), SOS, saved places and user lookup; random 6-digit OTP with TTL/attempt limit/resend cooldown; demo-only wallet top-up disabled by default and capped; STOMP JWT authentication + origin restriction; phone-account lookups fixed for ratings/settlement/rides; frontend 6-digit OTP flow with dev-mode OTP hint, STOMP auth header and clearer wallet errors.
 - **Observability, tests & CI (part 3):** replaced leftover `System.out`/`System.err`/`printStackTrace` with SLF4J logging (geocoding errors now return JSON, geocode logs no longer print full URLs), removed unused hard-coded password utility classes, migrated to Spring Boot 4 canonical `spring.mongodb.*` property names, added `SecurityRulesIntegrationTest` (MockMvc: 401/403/validation/feature-flag JSON responses), isolated the test profile from local secrets/flags, and added a GitHub Actions CI workflow. Tests: backend **42**, frontend **3**.
 - **Tailwind 4, dead-code cleanup & landing polish (part 4):** migrated Tailwind CSS `3.4` → **4.3** via `@tailwindcss/vite` (removed `tailwind.config.js`, `postcss.config.js`, `autoprefixer`, `postcss`; class-based dark mode preserved with `@custom-variant dark`; default border color preserved in `@layer base`; renamed app shadow CSS variables to `--app-shadow-*` to avoid colliding with Tailwind theme variables). Deleted 24 unused frontend files (dead pages/components/hooks/API modules, unused utils and orphaned CSS) and unused API helpers, removed unused `@react-google-maps/api` / `@react-oauth/google` deps, deleted unused backend `RideDto`. Landing page polished for mobile: wrapping nav, stacked full-width CTAs, single-column feature grid, fixed `©` footer, focus-visible rings and `prefers-reduced-motion` support.
+- **Java 21 (part 5):** backend build and CI now target **Java 21** (`<java.version>21</java.version>`, `actions/setup-java` JDK 21 Temurin). Verified locally on Temurin `21.0.13.1+2`: backend **42** tests pass.
