@@ -15,7 +15,10 @@ import com.example.springapp.repository.UserRepository;
 import com.example.springapp.service.AdminService;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -225,7 +228,7 @@ public class AdminServiceImpl implements AdminService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         
-        List<Ride> rides = rideRepository.findByUserEmail(user.getEmail());
+        List<Ride> rides = findUserRides(user.getEmail(), user.getPhone());
         
         List<RideResponseDto> rideDtos = rides.stream()
                 .sorted((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt())) // Newest first
@@ -250,7 +253,7 @@ public class AdminServiceImpl implements AdminService {
         Driver driver = driverRepository.findById(driverId)
                 .orElseThrow(() -> new RuntimeException("Driver not found"));
 
-        List<Ride> rides = rideRepository.findByDriverEmail(driver.getEmail());
+        List<Ride> rides = findDriverRides(driver.getEmail(), driver.getPhone());
 
         List<RideResponseDto> rideDtos = rides.stream()
                 .sorted((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()))
@@ -291,19 +294,69 @@ public class AdminServiceImpl implements AdminService {
 
     // ================= MAPPERS =================
 
+    /**
+     * Rides store the account key (email for password accounts, phone for
+     * OTP-only accounts) in `userEmail`. Query both keys to also pick up
+     * rides created under the other identifier, de-duplicated by ride id.
+     */
+    private List<Ride> findUserRides(String email, String phone) {
+        Map<String, Ride> rides = new LinkedHashMap<>();
+        for (String key : distinctAccountKeys(email, phone)) {
+            for (Ride ride : rideRepository.findByUserEmail(key)) {
+                rides.putIfAbsent(rideKey(ride), ride);
+            }
+        }
+        return new ArrayList<>(rides.values());
+    }
+
+    private List<Ride> findDriverRides(String email, String phone) {
+        Map<String, Ride> rides = new LinkedHashMap<>();
+        for (String key : distinctAccountKeys(email, phone)) {
+            for (Ride ride : rideRepository.findByDriverEmail(key)) {
+                rides.putIfAbsent(rideKey(ride), ride);
+            }
+        }
+        return new ArrayList<>(rides.values());
+    }
+
+    private List<String> distinctAccountKeys(String email, String phone) {
+        List<String> keys = new ArrayList<>();
+        if (email != null && !email.isBlank()) {
+            keys.add(email);
+        }
+        if (phone != null && !phone.isBlank() && !keys.contains(phone)) {
+            keys.add(phone);
+        }
+        return keys;
+    }
+
+    private String rideKey(Ride ride) {
+        return ride.getId() != null ? ride.getId() : "obj:" + System.identityHashCode(ride);
+    }
+
+    private String accountKey(String email, String phone, String fallback) {
+        if (email != null && !email.isBlank()) {
+            return email;
+        }
+        if (phone != null && !phone.isBlank()) {
+            return phone;
+        }
+        return fallback;
+    }
+
         private RideResponseDto toRideDto(Ride ride) {
 
         RideResponseDto dto = new RideResponseDto();
 
         dto.setId(ride.getId());
 
-        if (ride.getUser() != null) {
-                dto.setUserEmail(ride.getUser().getEmail());
-        }
+        dto.setUserEmail(ride.getUser() != null
+                ? accountKey(ride.getUser().getEmail(), ride.getUser().getPhone(), ride.getUserEmail())
+                : ride.getUserEmail());
 
-        if (ride.getDriver() != null) {
-                dto.setDriverEmail(ride.getDriver().getEmail());
-        }
+        dto.setDriverEmail(ride.getDriver() != null
+                ? accountKey(ride.getDriver().getEmail(), ride.getDriver().getPhone(), ride.getDriverEmail())
+                : ride.getDriverEmail());
 
         dto.setPickupLat(ride.getPickupLat());
         dto.setPickupLng(ride.getPickupLng());

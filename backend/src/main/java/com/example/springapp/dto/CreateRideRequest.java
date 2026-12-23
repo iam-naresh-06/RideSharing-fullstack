@@ -2,6 +2,7 @@ package com.example.springapp.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 
 public class CreateRideRequest {
@@ -48,6 +49,10 @@ public class CreateRideRequest {
     private com.example.springapp.enums.VehicleType vehicleType;
 
     @NotBlank
+    @Pattern(
+            regexp = "(?i)^(CASH|WALLET|UPI)$",
+            message = "Payment method must be CASH, WALLET or UPI"
+    )
     private String paymentMethod; // CASH, WALLET, UPI
 
     /* ================= GETTERS & SETTERS ================= */

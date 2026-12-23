@@ -17,14 +17,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Service
 public class RideServiceImpl implements RideService {
 
     private static final Logger log = LoggerFactory.getLogger(RideServiceImpl.class);
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private final RideRepository rideRepository;
     private final UserRepository userRepository;
@@ -88,14 +93,13 @@ public class RideServiceImpl implements RideService {
         ride.setFare(calculatedFare);
         
         ride.setVehicleType(request.getVehicleType());
-        ride.setPaymentMethod(request.getPaymentMethod());
+        ride.setPaymentMethod(request.getPaymentMethod().trim().toUpperCase(Locale.ROOT));
 
         // ===== RELATION & DENORMALIZED FIELDS =====
-        ride.setUser(user);
-        ride.setUserEmail(user.getEmail());
+        ride.setUser(user); // also stores the account key (email, else phone) in userEmail
 
         // ===== OTP GENERATION =====
-        String otp = String.format("%04d", new java.util.Random().nextInt(10000));
+        String otp = String.format("%04d", SECURE_RANDOM.nextInt(10000));
         ride.setOtp(otp);
 
         ride.setStatus(RideStatus.REQUESTED);
@@ -123,7 +127,7 @@ public class RideServiceImpl implements RideService {
     public List<RideResponseDto> getDriverRidesByEmail(String email) {
         return rideRepository.findByDriverEmail(email)
                 .stream()
-                .map(this::toDto)
+                .map(ride -> toDto(ride, false))
                 .collect(Collectors.toList());
     }
 
@@ -131,7 +135,7 @@ public class RideServiceImpl implements RideService {
     public List<RideResponseDto> getAvailableRides() {
         return rideRepository.findByStatus(RideStatus.REQUESTED)
                 .stream()
-                .map(this::toDto)
+                .map(ride -> toDto(ride, false))
                 .collect(Collectors.toList());
     }
 
@@ -148,7 +152,7 @@ public class RideServiceImpl implements RideService {
         ride.setDriver(driver);
         ride.setStatus(RideStatus.ASSIGNED);
 
-        return toDto(rideRepository.save(ride));
+        return toDto(rideRepository.save(ride), false);
     }
 
     @Override
@@ -162,7 +166,9 @@ public class RideServiceImpl implements RideService {
             ride.setStatus(RideStatus.ACCEPTED);
         } else if (ride.getStatus() == RideStatus.ASSIGNED) {
             // Only assigned driver can accept
-            if (ride.getDriver() == null || !ride.getDriver().getId().equals(driver.getId())) {
+            if (ride.getDriver() == null
+                    || ride.getDriver().getId() == null
+                    || !ride.getDriver().getId().equals(driver.getId())) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Unauthorized driver");
             }
             ride.setDriver(driver); // Ensure driver is set
@@ -171,17 +177,16 @@ public class RideServiceImpl implements RideService {
             throw new RuntimeException("Ride not available");
         }
 
-        return toDto(rideRepository.save(ride));
+        return toDto(rideRepository.save(ride), false);
     }
 
     @Override
     public RideResponseDto cancelRide(String rideId, String userEmail) {
         Ride ride = getRide(rideId);
 
-        // Verify Owner
-        String rideUserEmail = ride.getUser() != null ? ride.getUser().getEmail() : ride.getUserEmail();
-        if (!rideUserEmail.equals(userEmail)) {
-            throw new RuntimeException("Unauthorized: You do not own this ride");
+        // Verify owner (supports email accounts, phone-only OTP accounts and admins)
+        if (!rideAccessService.isRideUser(ride, userEmail)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Unauthorized: You do not own this ride");
         }
 
         // Verify Status
@@ -206,7 +211,7 @@ public class RideServiceImpl implements RideService {
         ride.setDriver(null);
         ride.setStatus(RideStatus.REQUESTED);
 
-        return toDto(rideRepository.save(ride));
+        return toDto(rideRepository.save(ride), false);
     }
 
     @Override
@@ -214,15 +219,15 @@ public class RideServiceImpl implements RideService {
 
         Ride ride = validateDriverRide(rideId, driverEmail, RideStatus.ACCEPTED);
 
-        // Verify OTP
-        if (ride.getOtp() == null || !ride.getOtp().equals(otp)) {
+        // Verify OTP (constant-time comparison)
+        if (!otpMatches(ride.getOtp(), otp)) {
             throw new RuntimeException("Invalid OTP. Please ask the user for the correct code.");
         }
 
         ride.setStatus(RideStatus.STARTED);
         ride.setStartedAt(LocalDateTime.now());
 
-        return toDto(rideRepository.save(ride));
+        return toDto(rideRepository.save(ride), false);
     }
 
     @Override
@@ -254,10 +259,10 @@ public class RideServiceImpl implements RideService {
             }
         } catch (Exception e) {
             // Log error but allow ride completion (Post-payment settlement model)
-            log.error("WALLET TRANSACTION FAILED for Ride {}: {}", rideId, e.getMessage());
+            log.error("WALLET TRANSACTION FAILED for Ride {}: {}", rideId, e.getMessage(), e);
         }
 
-        return toDto(rideRepository.save(ride));
+        return toDto(rideRepository.save(ride), false);
     }
 
     @Override
@@ -294,13 +299,23 @@ public class RideServiceImpl implements RideService {
 
     private Ride getRide(String id) {
         return rideRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Ride not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ride not found"));
     }
 
     private Driver getDriver(String identifier) {
         return driverRepository.findByEmail(identifier)
                 .or(() -> driverRepository.findByPhone(identifier))
-                .orElseThrow(() -> new RuntimeException("Driver not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Driver not found"));
+    }
+
+    private boolean otpMatches(String storedOtp, String providedOtp) {
+        if (storedOtp == null || providedOtp == null) {
+            return false;
+        }
+        return MessageDigest.isEqual(
+                storedOtp.getBytes(StandardCharsets.UTF_8),
+                providedOtp.getBytes(StandardCharsets.UTF_8)
+        );
     }
 
     private Ride validateDriverRide(String rideId, String driverIdentifier, RideStatus requiredStatus) {
@@ -309,7 +324,9 @@ public class RideServiceImpl implements RideService {
         Driver driver = getDriver(driverIdentifier);
 
         // Compare by ID so phone-only drivers (no email on file) are handled too.
-        if (ride.getDriver() == null || !ride.getDriver().getId().equals(driver.getId())) {
+        if (ride.getDriver() == null
+                || ride.getDriver().getId() == null
+                || !ride.getDriver().getId().equals(driver.getId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Unauthorized driver");
         }
 
@@ -335,6 +352,10 @@ public class RideServiceImpl implements RideService {
     }
 
     private RideResponseDto toDto(Ride ride) {
+        return toDto(ride, true);
+    }
+
+    private RideResponseDto toDto(Ride ride, boolean includeOtp) {
 
         RideResponseDto dto = new RideResponseDto();
 
@@ -347,10 +368,12 @@ public class RideServiceImpl implements RideService {
             dto.setUserProfilePicture(ride.getUser().getProfilePicture());
         }
 
-        dto.setUserEmail(ride.getUser() != null ? ride.getUser().getEmail() : ride.getUserEmail());
-        dto.setDriverEmail(
-                ride.getDriver() != null ? ride.getDriver().getEmail() : ride.getDriverEmail()
-        );
+        dto.setUserEmail(ride.getUser() != null
+                ? accountKey(ride.getUser().getEmail(), ride.getUser().getPhone(), ride.getUserEmail())
+                : ride.getUserEmail());
+        dto.setDriverEmail(ride.getDriver() != null
+                ? accountKey(ride.getDriver().getEmail(), ride.getDriver().getPhone(), ride.getDriverEmail())
+                : ride.getDriverEmail());
 
         if (ride.getDriver() != null) {
             dto.setDriverName(ride.getDriver().getName());
@@ -372,11 +395,10 @@ public class RideServiceImpl implements RideService {
 
         dto.setStatus(ride.getStatus());
         dto.setVehicleType(ride.getVehicleType());
-        dto.setOtp(ride.getOtp());
-        
-        // We might need to add paymentMethod to ResponseDto later, but for now we focus on logic.
-        // Actually, let's strictly follow the plan content which didn't explicitly ask for DTO update but it helps.
-        // I will assume DTO doesn't have it yet and skip adding it there to avoid compilation error if field is missing in DTO.
+        // The start OTP belongs to the rider; driver/admin-facing listings must not leak it.
+        if (includeOtp) {
+            dto.setOtp(ride.getOtp());
+        }
 
         dto.setCreatedAt(
                 ride.getCreatedAt() != null ? ride.getCreatedAt().toEpochSecond(java.time.ZoneOffset.UTC) : null

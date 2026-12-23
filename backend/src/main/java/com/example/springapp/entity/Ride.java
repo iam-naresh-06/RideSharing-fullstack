@@ -107,6 +107,8 @@ public class Ride {
 
     public void setUser(User user) {
         this.user = user;
+        this.userEmail = accountIdentifier(user != null ? user.getEmail() : null,
+                user != null ? user.getPhone() : null);
     }
 
     public Driver getDriver() {
@@ -115,7 +117,22 @@ public class Ride {
 
     public void setDriver(Driver driver) {
         this.driver = driver;
-        this.driverEmail = driver != null ? driver.getEmail() : null;
+        this.driverEmail = accountIdentifier(driver != null ? driver.getEmail() : null,
+                driver != null ? driver.getPhone() : null);
+    }
+
+    /**
+     * Denormalized account key used for ride lookups. Matches the JWT subject:
+     * email for password accounts, phone for OTP-only accounts.
+     */
+    private static String accountIdentifier(String email, String phone) {
+        if (email != null && !email.isBlank()) {
+            return email;
+        }
+        if (phone != null && !phone.isBlank()) {
+            return phone;
+        }
+        return null;
     }
 
     public String getPickupLocation() {

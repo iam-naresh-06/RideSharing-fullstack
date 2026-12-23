@@ -39,7 +39,9 @@ public class RideAccessService {
                 .or(() -> driverRepository.findByPhone(driverIdentifier))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Driver profile not found"));
 
-        if (ride.getDriver() == null || !ride.getDriver().getId().equals(driver.getId())) {
+        if (ride.getDriver() == null
+                || ride.getDriver().getId() == null
+                || !ride.getDriver().getId().equals(driver.getId())) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "You are not the driver assigned to this ride"
