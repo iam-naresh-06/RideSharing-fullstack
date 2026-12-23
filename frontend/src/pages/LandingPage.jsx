@@ -10,19 +10,19 @@ export default function LandingPage() {
         <div className="landing-container relative">
 
             {/* BACKGROUND BLUR ELEMENTS */}
-            <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+            <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none" aria-hidden="true">
                 <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-500/20 rounded-full blur-[100px] animate-pulse" />
                 <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-500/20 rounded-full blur-[100px] animate-pulse delay-1000" />
             </div>
 
             {/* NAVBAR */}
-            <nav className="landing-navbar">
+            <nav className="landing-navbar" aria-label="Main navigation">
                 <div className="landing-logo">RideShare</div>
-                <div className="nav-links flex gap-4">
-                    <button className="text-slate-600 dark:text-slate-300 font-semibold text-sm hover:text-slate-900 dark:hover:text-white transition-colors" onClick={() => navigate("/driver/login")}>
+                <div className="nav-links">
+                    <button type="button" className="nav-link-btn" onClick={() => navigate("/driver/login")}>
                         Drive with us
                     </button>
-                    <button className="btn-ghost" onClick={() => navigate("/login")}>
+                    <button type="button" className="btn-ghost" onClick={() => navigate("/login")}>
                         Log In
                     </button>
                     <Link to="/login" className="btn-primary">
@@ -39,21 +39,22 @@ export default function LandingPage() {
                     Whether you're driving or riding, we've got you covered.
                 </p>
 
-                <div className="hero-cta flex gap-4">
-                    <Link to="/login" className="btn-primary flex items-center gap-2">
-                        Get Started <FiArrowRight />
+                <div className="hero-cta">
+                    <Link to="/login" className="btn-primary">
+                        Get Started <FiArrowRight aria-hidden="true" />
                     </Link>
                     <button
+                        type="button"
                         onClick={() => navigate("/driver/login")}
-                        className="btn-ghost border border-slate-300 rounded-full px-6 py-3 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 transition-all font-semibold"
+                        className="btn-outline"
                     >
                         Become a Driver
                     </button>
                 </div>
 
-                <div className="hero-visual">
+                <div className="hero-visual" aria-hidden="true">
                     {/* Abstract Visual Representation */}
-                    <div className="relative w-64 h-64">
+                    <div className="hero-visual-circle">
                         <div className="absolute inset-0 bg-blue-500 rounded-full opacity-20 blur-xl animate-pulse"></div>
                         <div className="absolute inset-4 bg-purple-600 rounded-full opacity-20 blur-xl animate-pulse delay-75"></div>
                         <div className="absolute inset-0 flex items-center justify-center">
@@ -64,19 +65,19 @@ export default function LandingPage() {
             </header>
 
             {/* FEATURES */}
-            <section className="features-section">
+            <section className="features-section" aria-label="Features">
                 <div className="feature-card">
-                    <FiMapPin className="feature-icon" />
+                    <FiMapPin className="feature-icon" aria-hidden="true" />
                     <h3>Smart Routing</h3>
                     <p>Optimized routes to get you to your destination faster than ever before.</p>
                 </div>
                 <div className="feature-card">
-                    <FiShield className="feature-icon" color="#8b5cf6" />
+                    <FiShield className="feature-icon" color="#8b5cf6" aria-hidden="true" />
                     <h3>Safety First</h3>
                     <p>Verified drivers and real-time tracking ensure your peace of mind.</p>
                 </div>
                 <div className="feature-card">
-                    <FiCreditCard className="feature-icon" color="#10b981" />
+                    <FiCreditCard className="feature-icon" color="#10b981" aria-hidden="true" />
                     <h3>Secure Wallet</h3>
                     <p>Cashless payments and easy wallet integration for seamless transactions.</p>
                 </div>

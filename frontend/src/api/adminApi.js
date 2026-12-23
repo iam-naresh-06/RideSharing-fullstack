@@ -29,11 +29,6 @@ export const toggleDriverStatus = async (id) => {
   return response;
 }
 
-export const forceDriverOffline = async (id) => {
-  const response = await api.post(`/api/admin/driver/${id}/offline`).then(res => res.data);
-  return response;
-}
-
 export const getDriverDetails = async (id) => {
   const response = await api.get(`/api/admin/drivers/${id}`).then(res => res.data);
   return response;

@@ -118,7 +118,7 @@
   opacity: 0;
   pointer-events: none;
   transition: all 0.2s ease;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--app-shadow-md);
   z-index: 50;
   border: 1px solid var(--border-color);
 }

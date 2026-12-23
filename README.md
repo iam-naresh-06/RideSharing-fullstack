@@ -10,8 +10,8 @@ A full-stack ride-sharing platform with separate **User**, **Driver**, and **Adm
 | Data | MongoDB (Spring Data MongoDB), Cloudinary (image uploads) |
 | Auth | JWT (JJWT 0.13.0) + phone OTP flow |
 | Realtime | WebSocket / STOMP over SockJS |
-| Frontend | React **19**, Vite **8**, React Router 7, Tailwind CSS 3.4 |
-| Maps | Leaflet + react-leaflet 5, Google Maps API |
+| Frontend | React **19**, Vite **8**, React Router 7, Tailwind CSS **4.3** (`@tailwindcss/vite`) |
+| Maps | Leaflet + react-leaflet 5, OSRM routing, OpenStreetMap/Nominatim geocoding |
 | Charts / UI | Recharts, lucide-react, react-icons |
 | Tests | JUnit 5 + Spring Boot Test (backend), Vitest + Testing Library (frontend) |
 
@@ -116,3 +116,4 @@ backend tests on Java 17 (`./mvnw -B test`, isolated test profile, no Mongo/Clou
 - **Hardening & UX (part 1):** centralized configurable CORS, global JSON error handler (validation / 401 / 403 / 400), DTO validation, protected profile-photo upload, upload type/size validation, seeding disabled by default, global 401 auto-logout handling, React Error Boundary, proper 404 page, shared axios client for authenticated uploads.
 - **Authorization & OTP/wallet hardening (part 2):** role rules + ride-ownership checks across rides, driver location, chat (REST + STOMP), SOS, saved places and user lookup; random 6-digit OTP with TTL/attempt limit/resend cooldown; demo-only wallet top-up disabled by default and capped; STOMP JWT authentication + origin restriction; phone-account lookups fixed for ratings/settlement/rides; frontend 6-digit OTP flow with dev-mode OTP hint, STOMP auth header and clearer wallet errors.
 - **Observability, tests & CI (part 3):** replaced leftover `System.out`/`System.err`/`printStackTrace` with SLF4J logging (geocoding errors now return JSON, geocode logs no longer print full URLs), removed unused hard-coded password utility classes, migrated to Spring Boot 4 canonical `spring.mongodb.*` property names, added `SecurityRulesIntegrationTest` (MockMvc: 401/403/validation/feature-flag JSON responses), isolated the test profile from local secrets/flags, and added a GitHub Actions CI workflow. Tests: backend **42**, frontend **3**.
+- **Tailwind 4, dead-code cleanup & landing polish (part 4):** migrated Tailwind CSS `3.4` → **4.3** via `@tailwindcss/vite` (removed `tailwind.config.js`, `postcss.config.js`, `autoprefixer`, `postcss`; class-based dark mode preserved with `@custom-variant dark`; default border color preserved in `@layer base`; renamed app shadow CSS variables to `--app-shadow-*` to avoid colliding with Tailwind theme variables). Deleted 24 unused frontend files (dead pages/components/hooks/API modules, unused utils and orphaned CSS) and unused API helpers, removed unused `@react-google-maps/api` / `@react-oauth/google` deps, deleted unused backend `RideDto`. Landing page polished for mobile: wrapping nav, stacked full-width CTAs, single-column feature grid, fixed `©` footer, focus-visible rings and `prefers-reduced-motion` support.

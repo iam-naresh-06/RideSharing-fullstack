@@ -8,7 +8,7 @@
     background: var(--bg-secondary);
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--app-shadow-md);
 }
 
 .dashboard-table th {

@@ -1,6 +1,18 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+/* Tailwind v4 defaults dark: to prefers-color-scheme; keep class-based toggling. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Preserve the previous default border color for bare `border` / `divide` utilities. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border-color, currentColor);
+  }
+}
 
 :root {
   /* ================= LIGHT THEME (Default) ================= */
@@ -23,8 +35,8 @@
   --divider-color: #f1f5f9;
   /* Slate 100 */
 
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  --app-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --app-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
 
   /* Status Colors (Same for both usually, can tweak if needed) */
   --color-success: #16a34a;
@@ -61,8 +73,8 @@
   --divider-color: #1e293b;
   /* Slate 800 */
 
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3);
+  --app-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --app-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3);
 
   /* Adjusted Status Colors for Dark Mode readability */
   --color-success: #4ade80;
