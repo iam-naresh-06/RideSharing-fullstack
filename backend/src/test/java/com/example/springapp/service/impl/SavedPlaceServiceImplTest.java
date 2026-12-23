@@ -7,6 +7,7 @@ import com.example.springapp.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
@@ -16,10 +17,13 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -85,5 +89,90 @@ class SavedPlaceServiceImplTest {
         );
         assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
         verify(savedPlaceRepository, never()).deleteById(anyString());
+    }
+
+    @Test
+    void addPlaceIgnoresClientSuppliedIdAndOwner() {
+        when(userRepository.findByEmail("owner@example.com")).thenReturn(Optional.of(owner));
+        when(savedPlaceRepository.save(any(SavedPlace.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        SavedPlace incoming = new SavedPlace("victim-user", "Home", "12 Main St", 12.97, 77.59);
+        incoming.setId("victim-place-id");
+
+        SavedPlace saved = savedPlaceService.addPlace("owner@example.com", incoming);
+
+        assertNull(saved.getId());
+        assertEquals("user-1", saved.getUserId());
+        assertEquals("Home", saved.getName());
+
+        ArgumentCaptor<SavedPlace> captor = ArgumentCaptor.forClass(SavedPlace.class);
+        verify(savedPlaceRepository).save(captor.capture());
+        assertNull(captor.getValue().getId());
+        assertEquals("user-1", captor.getValue().getUserId());
+    }
+
+    @Test
+    void addPlaceSupportsPhoneOnlyAccount() {
+        User phoneUser = new User();
+        phoneUser.setId("user-phone");
+        phoneUser.setPhone("9000000001");
+
+        when(userRepository.findByEmail("9000000001")).thenReturn(Optional.empty());
+        when(userRepository.findByPhone("9000000001")).thenReturn(Optional.of(phoneUser));
+        when(savedPlaceRepository.save(any(SavedPlace.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        SavedPlace saved = savedPlaceService.addPlace(
+                "9000000001",
+                new SavedPlace("someone-else", "Work", "34 Second St", 12.99, 77.61)
+        );
+
+        assertEquals("user-phone", saved.getUserId());
+    }
+
+    @Test
+    void addPlaceRejectsUnknownUserAndNullPayload() {
+        IllegalArgumentException nullPayload = assertThrows(
+                IllegalArgumentException.class,
+                () -> savedPlaceService.addPlace("owner@example.com", null)
+        );
+        assertEquals("Saved place is required", nullPayload.getMessage());
+        verifyNoInteractions(savedPlaceRepository, userRepository);
+
+        when(userRepository.findByEmail("ghost@example.com")).thenReturn(Optional.empty());
+        when(userRepository.findByPhone("ghost@example.com")).thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> savedPlaceService.addPlace("ghost@example.com", place)
+        );
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        verify(savedPlaceRepository, never()).save(any(SavedPlace.class));
+    }
+
+    @Test
+    void getMyPlacesReturnsNotFoundForUnknownUser() {
+        when(userRepository.findByEmail("ghost@example.com")).thenReturn(Optional.empty());
+        when(userRepository.findByPhone("ghost@example.com")).thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> savedPlaceService.getMyPlaces("ghost@example.com")
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        verifyNoInteractions(savedPlaceRepository);
+    }
+
+    @Test
+    void getMyPlacesReturnsOwnerPlaces() {
+        when(userRepository.findByEmail("owner@example.com")).thenReturn(Optional.of(owner));
+        when(savedPlaceRepository.findByUserId("user-1")).thenReturn(java.util.List.of(place));
+
+        java.util.List<SavedPlace> places = savedPlaceService.getMyPlaces("owner@example.com");
+
+        assertEquals(1, places.size());
+        assertEquals("place-1", places.get(0).getId());
     }
 }

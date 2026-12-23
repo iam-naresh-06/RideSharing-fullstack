@@ -6,8 +6,12 @@ import com.example.springapp.repository.PricingRepository;
 import com.example.springapp.service.PricingService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class PricingServiceImpl implements PricingService {
@@ -50,8 +54,12 @@ public class PricingServiceImpl implements PricingService {
 
     @Override
     public double calculateFare(String vehicleType, double distance) {
-        PricingSettings settings = pricingRepository.findByVehicleType(vehicleType)
-                .orElseThrow(() -> new RuntimeException("Pricing not configured for vehicle type: " + vehicleType));
+        String type = normalizeVehicleType(vehicleType);
+        PricingSettings settings = pricingRepository.findByVehicleType(type)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Pricing not configured for vehicle type: " + type
+                ));
 
         double fare = settings.getBaseFare() + (distance * settings.getPerKmRate());
         return Math.max(fare, settings.getMinFare());
@@ -64,8 +72,14 @@ public class PricingServiceImpl implements PricingService {
 
     @Override
     public PricingSettings updateSettings(String vehicleType, PricingSettings newSettings) {
-        PricingSettings settings = pricingRepository.findByVehicleType(vehicleType)
-                .orElseThrow(() -> new RuntimeException("Pricing not found for: " + vehicleType));
+        String type = normalizeVehicleType(vehicleType);
+        validateSettings(newSettings);
+
+        PricingSettings settings = pricingRepository.findByVehicleType(type)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Pricing not found for: " + type
+                ));
         
         settings.setBaseFare(newSettings.getBaseFare());
         settings.setPerKmRate(newSettings.getPerKmRate());
@@ -73,5 +87,32 @@ public class PricingServiceImpl implements PricingService {
         settings.setPlatformCommission(newSettings.getPlatformCommission());
         
         return pricingRepository.save(settings);
+    }
+
+    private String normalizeVehicleType(String vehicleType) {
+        if (vehicleType == null || vehicleType.isBlank()) {
+            throw new IllegalArgumentException("Vehicle type is required");
+        }
+        return vehicleType.trim().toUpperCase(Locale.ROOT);
+    }
+
+    private void validateSettings(PricingSettings settings) {
+        if (settings == null) {
+            throw new IllegalArgumentException("Pricing settings are required");
+        }
+        if (!isPositiveOrZero(settings.getBaseFare())
+                || !isPositiveOrZero(settings.getPerKmRate())
+                || !isPositiveOrZero(settings.getMinFare())) {
+            throw new IllegalArgumentException("Fares and rates must be non-negative");
+        }
+        double commission = settings.getPlatformCommission();
+        if (Double.isNaN(commission) || Double.isInfinite(commission)
+                || commission < 0 || commission > 100) {
+            throw new IllegalArgumentException("Platform commission must be between 0 and 100");
+        }
+    }
+
+    private boolean isPositiveOrZero(double value) {
+        return !Double.isNaN(value) && !Double.isInfinite(value) && value >= 0;
     }
 }

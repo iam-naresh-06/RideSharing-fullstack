@@ -5,7 +5,9 @@ import com.example.springapp.entity.User;
 import com.example.springapp.repository.SavedPlaceRepository;
 import com.example.springapp.repository.UserRepository;
 import com.example.springapp.service.SavedPlaceService;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,44 +25,44 @@ public class SavedPlaceServiceImpl implements SavedPlaceService {
 
     @Override
     public List<SavedPlace> getMyPlaces(String identifier) {
-        Optional<User> user = userRepository.findByEmail(identifier)
-                .or(() -> userRepository.findByPhone(identifier));
-        
-        if (user.isEmpty()) {
-            throw new RuntimeException("User not found");
-        }
-        return savedPlaceRepository.findByUserId(user.get().getId());
+        User user = findUserOrThrow(identifier);
+        return savedPlaceRepository.findByUserId(user.getId());
     }
 
     @Override
     public SavedPlace addPlace(String identifier, SavedPlace place) {
-        Optional<User> user = userRepository.findByEmail(identifier)
-                .or(() -> userRepository.findByPhone(identifier));
-        
-        if (user.isEmpty()) {
-            throw new RuntimeException("User not found");
+        if (place == null) {
+            throw new IllegalArgumentException("Saved place is required");
         }
+        User user = findUserOrThrow(identifier);
+        // Never let the client choose the document id: that could overwrite
+        // another user's saved place or mutate an existing one.
+        place.setId(null);
         // Force set userId from authenticated user
-        place.setUserId(user.get().getId());
+        place.setUserId(user.getId());
         return savedPlaceRepository.save(place);
     }
 
     @Override
     public void deletePlace(String identifier, String id) {
-        User user = userRepository.findByEmail(identifier)
-                .or(() -> userRepository.findByPhone(identifier))
-                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
-                        org.springframework.http.HttpStatus.NOT_FOUND, "User not found"));
+        User user = findUserOrThrow(identifier);
 
         SavedPlace place = savedPlaceRepository.findById(id)
-                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
-                        org.springframework.http.HttpStatus.NOT_FOUND, "Saved place not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Saved place not found"));
 
         if (place.getUserId() == null || !place.getUserId().equals(user.getId())) {
-            throw new org.springframework.web.server.ResponseStatusException(
-                    org.springframework.http.HttpStatus.FORBIDDEN,
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
                     "You can only delete your own saved places");
         }
         savedPlaceRepository.deleteById(id);
+    }
+
+    private User findUserOrThrow(String identifier) {
+        Optional<User> user = userRepository.findByEmail(identifier)
+                .or(() -> userRepository.findByPhone(identifier));
+        return user.orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "User not found"));
     }
 }

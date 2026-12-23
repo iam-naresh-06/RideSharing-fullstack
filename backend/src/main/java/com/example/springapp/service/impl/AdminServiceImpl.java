@@ -13,9 +13,12 @@ import com.example.springapp.repository.DriverRepository;
 import com.example.springapp.repository.RideRepository;
 import com.example.springapp.repository.UserRepository;
 import com.example.springapp.service.AdminService;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +26,12 @@ import java.util.stream.Collectors;
 
 @Service
 public class AdminServiceImpl implements AdminService {
+
+    /** Newest rides first; legacy rides without a timestamp are listed last. */
+    private static final Comparator<Ride> NEWEST_FIRST = Comparator.comparing(
+            Ride::getCreatedAt,
+            Comparator.nullsLast(Comparator.reverseOrder())
+    );
 
     private final UserRepository userRepository;
     private final DriverRepository driverRepository;
@@ -226,12 +235,12 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public com.example.springapp.dto.AdminUserDetailDto getUserDetails(String userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         
         List<Ride> rides = findUserRides(user.getEmail(), user.getPhone());
         
         List<RideResponseDto> rideDtos = rides.stream()
-                .sorted((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt())) // Newest first
+                .sorted(NEWEST_FIRST)
                 .map(this::toRideDto)
                 .collect(Collectors.toList());
 
@@ -251,12 +260,12 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public com.example.springapp.dto.AdminDriverDetailDto getDriverDetails(String driverId) {
         Driver driver = driverRepository.findById(driverId)
-                .orElseThrow(() -> new RuntimeException("Driver not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Driver not found"));
 
         List<Ride> rides = findDriverRides(driver.getEmail(), driver.getPhone());
 
         List<RideResponseDto> rideDtos = rides.stream()
-                .sorted((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()))
+                .sorted(NEWEST_FIRST)
                 .map(this::toRideDto)
                 .collect(Collectors.toList());
 
@@ -277,7 +286,7 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public void verifyDriver(String driverId, com.example.springapp.enums.VerificationStatus status) {
         Driver driver = driverRepository.findById(driverId)
-                .orElseThrow(() -> new RuntimeException("Driver not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Driver not found"));
         
         driver.setVerificationStatus(status);
         

@@ -13,10 +13,14 @@ import com.example.springapp.repository.RatingRepository;
 import com.example.springapp.repository.RideRepository;
 import com.example.springapp.repository.UserRepository;
 import com.example.springapp.service.RatingService;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -40,31 +44,31 @@ public class RatingServiceImpl implements RatingService {
     @Override
     @Transactional
     public RatingResponseDto submitUserRating(String rideId, RatingRequestDto request, String userEmail) {
-        // Validate ride exists and is completed
-        Ride ride = rideRepository.findById(rideId)
-                .orElseThrow(() -> new RuntimeException("Ride not found"));
+        Ride ride = getRide(rideId);
 
         if (ride.getStatus() != RideStatus.COMPLETED) {
-            throw new RuntimeException("Can only rate completed rides");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Can only rate completed rides");
         }
 
-        // Validate user is the ride's user
+        // Validate caller is the ride's rider
         User user = userRepository.findByEmail(userEmail)
                 .or(() -> userRepository.findByPhone(userEmail))
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-        if (!ride.getUser().getId().equals(user.getId())) {
-            throw new RuntimeException("You can only rate your own rides");
+        if (ride.getUser() == null || ride.getUser().getId() == null
+                || !Objects.equals(ride.getUser().getId(), user.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only rate your own rides");
         }
+
+        if (ride.getDriver() == null || ride.getDriver().getId() == null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ride has no assigned driver");
+        }
+
+        validateRating(request);
 
         // Check if already rated
         if (ratingRepository.findByRideIdAndRaterType(rideId, RaterType.USER).isPresent()) {
-            throw new RuntimeException("You have already rated this ride");
-        }
-
-        // Validate rating value
-        if (request.getRating() < 1 || request.getRating() > 5) {
-            throw new RuntimeException("Rating must be between 1 and 5");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "You have already rated this ride");
         }
 
         // Create rating
@@ -88,31 +92,31 @@ public class RatingServiceImpl implements RatingService {
     @Override
     @Transactional
     public RatingResponseDto submitDriverRating(String rideId, RatingRequestDto request, String driverEmail) {
-        // Validate ride exists and is completed
-        Ride ride = rideRepository.findById(rideId)
-                .orElseThrow(() -> new RuntimeException("Ride not found"));
+        Ride ride = getRide(rideId);
 
         if (ride.getStatus() != RideStatus.COMPLETED) {
-            throw new RuntimeException("Can only rate completed rides");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Can only rate completed rides");
         }
 
-        // Validate driver is the ride's driver
+        // Validate caller is the ride's driver
         Driver driver = driverRepository.findByEmail(driverEmail)
                 .or(() -> driverRepository.findByPhone(driverEmail))
-                .orElseThrow(() -> new RuntimeException("Driver not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Driver not found"));
 
-        if (!ride.getDriver().getId().equals(driver.getId())) {
-            throw new RuntimeException("You can only rate your own rides");
+        if (ride.getDriver() == null || ride.getDriver().getId() == null
+                || !Objects.equals(ride.getDriver().getId(), driver.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only rate your own rides");
         }
+
+        if (ride.getUser() == null || ride.getUser().getId() == null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ride has no rider");
+        }
+
+        validateRating(request);
 
         // Check if already rated
         if (ratingRepository.findByRideIdAndRaterType(rideId, RaterType.DRIVER).isPresent()) {
-            throw new RuntimeException("You have already rated this ride");
-        }
-
-        // Validate rating value
-        if (request.getRating() < 1 || request.getRating() > 5) {
-            throw new RuntimeException("Rating must be between 1 and 5");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "You have already rated this ride");
         }
 
         // Create rating
@@ -157,41 +161,102 @@ public class RatingServiceImpl implements RatingService {
 
     @Override
     public boolean hasUserRatedRide(String rideId, String userEmail) {
-        return ratingRepository.findByRideIdAndRaterType(rideId, RaterType.USER).isPresent();
+        return callerIsRideUser(rideId, userEmail)
+                && ratingRepository.findByRideIdAndRaterType(rideId, RaterType.USER).isPresent();
     }
 
     @Override
     public boolean hasDriverRatedRide(String rideId, String driverEmail) {
-        return ratingRepository.findByRideIdAndRaterType(rideId, RaterType.DRIVER).isPresent();
+        return callerIsAssignedDriver(rideId, driverEmail)
+                && ratingRepository.findByRideIdAndRaterType(rideId, RaterType.DRIVER).isPresent();
     }
 
     // Helper methods
+    private Ride getRide(String rideId) {
+        return rideRepository.findById(rideId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ride not found"));
+    }
+
+    private void validateRating(RatingRequestDto request) {
+        if (request == null || request.getRating() == null
+                || request.getRating() < 1 || request.getRating() > 5) {
+            throw new IllegalArgumentException("Rating must be between 1 and 5");
+        }
+    }
+
     private void updateDriverRating(String driverId, Integer newRating) {
         Driver driver = driverRepository.findById(driverId)
-                .orElseThrow(() -> new RuntimeException("Driver not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Driver not found"));
 
-        Double currentTotal = driver.getTotalRatingScore();
-        Integer currentCount = driver.getTotalRatings();
+        double currentTotal = driver.getTotalRatingScore() != null ? driver.getTotalRatingScore() : 0.0;
+        int currentCount = driver.getTotalRatings() != null ? driver.getTotalRatings() : 0;
 
-        driver.setTotalRatingScore(currentTotal + newRating);
-        driver.setTotalRatings(currentCount + 1);
-        driver.setAverageRating((currentTotal + newRating) / (currentCount + 1));
+        double updatedTotal = currentTotal + newRating;
+        int updatedCount = currentCount + 1;
+        driver.setTotalRatingScore(updatedTotal);
+        driver.setTotalRatings(updatedCount);
+        driver.setAverageRating(updatedTotal / updatedCount);
 
         driverRepository.save(driver);
     }
 
     private void updateUserRating(String userId, Integer newRating) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-        Double currentTotal = user.getTotalRatingScore();
-        Integer currentCount = user.getTotalRatings();
+        double currentTotal = user.getTotalRatingScore() != null ? user.getTotalRatingScore() : 0.0;
+        int currentCount = user.getTotalRatings() != null ? user.getTotalRatings() : 0;
 
-        user.setTotalRatingScore(currentTotal + newRating);
-        user.setTotalRatings(currentCount + 1);
-        user.setAverageRating((currentTotal + newRating) / (currentCount + 1));
+        double updatedTotal = currentTotal + newRating;
+        int updatedCount = currentCount + 1;
+        user.setTotalRatingScore(updatedTotal);
+        user.setTotalRatings(updatedCount);
+        user.setAverageRating(updatedTotal / updatedCount);
 
         userRepository.save(user);
+    }
+
+    private boolean callerIsRideUser(String rideId, String identifier) {
+        if (identifier == null) {
+            return false;
+        }
+        Optional<Ride> rideOpt = findRide(rideId);
+        if (rideOpt.isEmpty()) {
+            return false;
+        }
+        Ride ride = rideOpt.get();
+        Optional<User> userOpt = userRepository.findByEmail(identifier)
+                .or(() -> userRepository.findByPhone(identifier));
+        if (userOpt.isPresent() && ride.getUser() != null) {
+            return userOpt.get().getId() != null
+                    && userOpt.get().getId().equals(ride.getUser().getId());
+        }
+        return ride.getUserEmail() != null && ride.getUserEmail().equalsIgnoreCase(identifier);
+    }
+
+    private boolean callerIsAssignedDriver(String rideId, String identifier) {
+        if (identifier == null) {
+            return false;
+        }
+        Optional<Ride> rideOpt = findRide(rideId);
+        if (rideOpt.isEmpty()) {
+            return false;
+        }
+        Ride ride = rideOpt.get();
+        Optional<Driver> driverOpt = driverRepository.findByEmail(identifier)
+                .or(() -> driverRepository.findByPhone(identifier));
+        if (driverOpt.isPresent() && ride.getDriver() != null) {
+            return driverOpt.get().getId() != null
+                    && driverOpt.get().getId().equals(ride.getDriver().getId());
+        }
+        return ride.getDriverEmail() != null && ride.getDriverEmail().equalsIgnoreCase(identifier);
+    }
+
+    private Optional<Ride> findRide(String rideId) {
+        if (rideId == null) {
+            return Optional.empty();
+        }
+        return rideRepository.findById(rideId);
     }
 
     private String getRaterName(String raterId, RaterType raterType) {

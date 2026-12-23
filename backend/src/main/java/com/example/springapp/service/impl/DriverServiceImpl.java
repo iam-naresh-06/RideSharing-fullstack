@@ -2,6 +2,7 @@ package com.example.springapp.service.impl;
 
 import com.example.springapp.dto.CreateDriverRequest;
 import com.example.springapp.dto.DriverDto;
+import com.example.springapp.dto.UpdateProfileRequest;
 import com.example.springapp.entity.Driver;
 import com.example.springapp.entity.User;
 import com.example.springapp.enums.DriverAvailability;
@@ -45,12 +46,12 @@ public class DriverServiceImpl implements DriverService {
     @Override
     public DriverDto registerDriver(CreateDriverRequest request) {
 
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already in use");
+        if (userRepository.existsByEmail(request.getEmail()) || driverRepository.existsByEmail(request.getEmail())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already in use");
         }
 
-        if (userRepository.existsByPhone(request.getPhone())) {
-            throw new RuntimeException("Phone number already in use");
+        if (userRepository.existsByPhone(request.getPhone()) || driverRepository.existsByPhone(request.getPhone())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Phone number already in use");
         }
 
         // 1️⃣ CREATE AUTH USER (for login)
@@ -81,7 +82,10 @@ public class DriverServiceImpl implements DriverService {
         return mapToDto(
                 driverRepository.findById(driverid)
                         .orElseThrow(() ->
-                                new RuntimeException("Driver not found with id " + driverid))
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND,
+                                        "Driver not found with id " + driverid
+                                ))
         );
     }
 
@@ -105,7 +109,10 @@ public class DriverServiceImpl implements DriverService {
     public DriverDto updateAvailability(String driverId, DriverAvailability availability) {
         Driver driver = driverRepository.findById(driverId)
                 .orElseThrow(() ->
-                        new RuntimeException("Driver not found with id " + driverId));
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Driver not found with id " + driverId
+                        ));
 
         driver.setAvailability(availability);
         return mapToDto(driverRepository.save(driver));
@@ -115,9 +122,7 @@ public class DriverServiceImpl implements DriverService {
     @Transactional
     public void updateAvailabilityByIdentifier(String identifier, DriverAvailability availability) {
 
-        Driver driver = driverRepository.findByEmail(identifier)
-                .or(() -> driverRepository.findByPhone(identifier))
-                .orElseThrow(() -> new RuntimeException("Driver not found"));
+        Driver driver = getDriverByIdentifierOrThrow(identifier);
 
         driver.setAvailability(availability);
         driverRepository.save(driver);
@@ -125,19 +130,25 @@ public class DriverServiceImpl implements DriverService {
 
     @Override
     public DriverDto getDriverByIdentifier(String identifier) {
-        Driver driver = driverRepository.findByEmail(identifier)
-                .or(() -> driverRepository.findByPhone(identifier))
-                .orElseThrow(() -> new RuntimeException("Driver not found"));
-        return mapToDto(driver);
+        return mapToDto(getDriverByIdentifierOrThrow(identifier));
     }
 
     @Override
     @Transactional
     public void toggleDriverStatus(String driverid){
         Driver driver = driverRepository.findById(driverid)
-            .orElseThrow(() -> new RuntimeException("Driver not found"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Driver not found"));
         driver.setEnabled(!driver.isEnabled());
         driverRepository.save(driver); // Explicit save for MongoDB
+    }
+
+    private Driver getDriverByIdentifierOrThrow(String identifier) {
+        return driverRepository.findByEmail(identifier)
+                .or(() -> driverRepository.findByPhone(identifier))
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Driver not found"
+                ));
     }
 
     private DriverDto mapToDto(Driver driver) {
@@ -168,51 +179,64 @@ public class DriverServiceImpl implements DriverService {
     }
     @Override
     @Transactional
-    public DriverDto updateDriverProfile(String identifier, com.example.springapp.dto.UpdateProfileRequest request) {
-        // 1. Update Driver Entity
-        Driver driver = driverRepository.findByEmail(identifier)
-                .or(() -> driverRepository.findByPhone(identifier))
-                .orElseThrow(() -> new RuntimeException("Driver not found"));
+    public DriverDto updateDriverProfile(String identifier, UpdateProfileRequest request) {
+        // 1. Load driver + linked auth user
+        Driver driver = getDriverByIdentifierOrThrow(identifier);
+        java.util.Optional<User> linkedUserOpt = userRepository.findByEmail(identifier)
+                .or(() -> userRepository.findByPhone(identifier));
 
-        if (request.getName() != null && !request.getName().isEmpty()) {
-            driver.setName(request.getName());
+        String newName = request.getName();
+        String newPhone = request.getPhone();
+        String newProfilePicture = request.getProfilePicture();
+        String newEmail = request.getEmail();
+        String newVehicleNumber = request.getVehicleNumber();
+
+        // Validate uniqueness before mutating anything
+        if (newEmail != null && !newEmail.isEmpty() && !newEmail.equals(driver.getEmail())) {
+            if (driverRepository.existsByEmail(newEmail) || userRepository.existsByEmail(newEmail)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already in use");
+            }
         }
-        if (request.getPhone() != null && !request.getPhone().isEmpty()) {
-            driver.setPhone(request.getPhone());
+        if (newPhone != null && !newPhone.isEmpty() && !newPhone.equals(driver.getPhone())) {
+            if (driverRepository.existsByPhone(newPhone) || userRepository.existsByPhone(newPhone)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Phone number already in use");
+            }
         }
-        if (request.getProfilePicture() != null && !request.getProfilePicture().isEmpty()) {
-            driver.setProfilePicture(request.getProfilePicture());
+
+        if (newName != null && !newName.isEmpty()) {
+            driver.setName(newName);
         }
-        if (request.getVehicleNumber() != null && !request.getVehicleNumber().isEmpty()) {
-            driver.setVehicleNumber(request.getVehicleNumber());
+        if (newPhone != null && !newPhone.isEmpty()) {
+            driver.setPhone(newPhone);
         }
-        if (request.getEmail() != null && !request.getEmail().isEmpty()) {
-             if (!request.getEmail().equals(driver.getEmail()) && userRepository.existsByEmail(request.getEmail())) {
-                 throw new RuntimeException("Email already in use");
-             }
-             driver.setEmail(request.getEmail());
+        if (newProfilePicture != null && !newProfilePicture.isEmpty()) {
+            driver.setProfilePicture(newProfilePicture);
+        }
+        if (newVehicleNumber != null && !newVehicleNumber.isEmpty()) {
+            driver.setVehicleNumber(newVehicleNumber);
+        }
+        if (newEmail != null && !newEmail.isEmpty()) {
+            driver.setEmail(newEmail);
         }
         Driver savedDriver = driverRepository.save(driver);
 
         // 2. Update Linked User Entity (to keep them in sync)
-        userRepository.findByEmail(identifier)
-                .or(() -> userRepository.findByPhone(identifier))
-                .ifPresent(user -> {
+        linkedUserOpt.ifPresent(user -> {
             boolean changed = false;
-            if (request.getName() != null && !request.getName().isEmpty()) {
-                user.setName(request.getName());
+            if (newName != null && !newName.isEmpty()) {
+                user.setName(newName);
                 changed = true;
             }
-            if (request.getPhone() != null && !request.getPhone().isEmpty()) {
-                user.setPhone(request.getPhone());
+            if (newPhone != null && !newPhone.isEmpty()) {
+                user.setPhone(newPhone);
                 changed = true;
             }
-            if (request.getProfilePicture() != null && !request.getProfilePicture().isEmpty()) {
-                user.setProfilePicture(request.getProfilePicture());
+            if (newProfilePicture != null && !newProfilePicture.isEmpty()) {
+                user.setProfilePicture(newProfilePicture);
                 changed = true;
             }
-            if (request.getEmail() != null && !request.getEmail().isEmpty()) {
-                user.setEmail(request.getEmail());
+            if (newEmail != null && !newEmail.isEmpty()) {
+                user.setEmail(newEmail);
                 changed = true;
             }
             if (changed) {
@@ -253,16 +277,17 @@ public class DriverServiceImpl implements DriverService {
             org.springframework.web.multipart.MultipartFile rc,
             org.springframework.web.multipart.MultipartFile aadharCard
     ) {
-        Driver driver = driverRepository.findByEmail(identifier)
-                .or(() -> driverRepository.findByPhone(identifier))
-                .orElseThrow(() -> new RuntimeException("Driver not found"));
+        Driver driver = getDriverByIdentifierOrThrow(identifier);
 
         if (name != null && !name.isEmpty()) driver.setName(name);
         
         // Handle Email Update during Registration (if provided)
         if (email != null && !email.isEmpty() && !email.equals(driver.getEmail())) {
-             if (userRepository.existsByEmail(email)) {
-                 throw new RuntimeException("Email already in use by another account");
+             if (driverRepository.existsByEmail(email) || userRepository.existsByEmail(email)) {
+                 throw new ResponseStatusException(
+                         HttpStatus.CONFLICT,
+                         "Email already in use by another account"
+                 );
              }
              driver.setEmail(email);
              

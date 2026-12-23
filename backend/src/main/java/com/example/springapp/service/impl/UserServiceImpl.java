@@ -7,9 +7,11 @@ import com.example.springapp.enums.UserRole;
 import com.example.springapp.repository.UserRepository;
 import com.example.springapp.service.UserService;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -31,11 +33,11 @@ public class UserServiceImpl implements UserService {
 
         if (request.getEmail() != null && !request.getEmail().isEmpty() &&
                 userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already in use");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already in use");
         }
 
-        if (userRepository.existsByPhone(request.getPhone())) {
-            throw new RuntimeException("Phone number already in use");
+        if (request.getPhone() != null && userRepository.existsByPhone(request.getPhone())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Phone number already in use");
         }
 
         User user = new User();
@@ -53,7 +55,10 @@ public class UserServiceImpl implements UserService {
         return mapToDto(
                 userRepository.findById(userid)
                         .orElseThrow(() ->
-                                new RuntimeException("User not found with id " + userid))
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND,
+                                        "User not found with id " + userid
+                                ))
         );
     }
 
@@ -83,35 +88,45 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void toggleUserStatus(String userid) {
         if (userid == null) {
-            throw new RuntimeException("User id cannot be null");
+            throw new IllegalArgumentException("User id cannot be null");
         }
-        User user = userRepository.findById(userid).orElseThrow(() 
-            -> new RuntimeException("User not found"));
+        User user = userRepository.findById(userid).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         user.setEnabled(!user.isEnabled());
         userRepository.save(user); // Explicit save needed for MongoDB updates sometimes if not fully managed same as JPA dirty checking
     }
 
     @Override
+    @Transactional
     public UserDto updateUserProfile(String identifier, com.example.springapp.dto.UpdateProfileRequest request) {
-        User user = userRepository.findByEmail(identifier)
-                .or(() -> userRepository.findByPhone(identifier))
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        User user = getUserByIdentifierOrThrow(identifier);
 
-        if (request.getName() != null && !request.getName().isEmpty()) {
-            user.setName(request.getName());
+        String newName = request.getName();
+        String newPhone = request.getPhone();
+        String newProfilePicture = request.getProfilePicture();
+        String newEmail = request.getEmail();
+
+        // Validate uniqueness before mutating anything
+        if (newEmail != null && !newEmail.isEmpty() && !newEmail.equals(user.getEmail())
+                && userRepository.existsByEmail(newEmail)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already in use");
         }
-        if (request.getPhone() != null && !request.getPhone().isEmpty()) {
-            user.setPhone(request.getPhone());
+        if (newPhone != null && !newPhone.isEmpty() && !newPhone.equals(user.getPhone())
+                && userRepository.existsByPhone(newPhone)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Phone number already in use");
         }
-        if (request.getProfilePicture() != null && !request.getProfilePicture().isEmpty()) {
-            user.setProfilePicture(request.getProfilePicture());
+
+        if (newName != null && !newName.isEmpty()) {
+            user.setName(newName);
         }
-        if (request.getEmail() != null && !request.getEmail().isEmpty()) {
-             // Check if email is being changed and if it is already in use
-             if (!request.getEmail().equals(user.getEmail()) && userRepository.existsByEmail(request.getEmail())) {
-                 throw new RuntimeException("Email already in use");
-             }
-             user.setEmail(request.getEmail());
+        if (newPhone != null && !newPhone.isEmpty()) {
+            user.setPhone(newPhone);
+        }
+        if (newProfilePicture != null && !newProfilePicture.isEmpty()) {
+            user.setProfilePicture(newProfilePicture);
+        }
+        if (newEmail != null && !newEmail.isEmpty()) {
+            user.setEmail(newEmail);
         }
 
         return mapToDto(userRepository.save(user));
@@ -119,9 +134,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDto getUserByIdentifier(String identifier) {
-        User user = userRepository.findByEmail(identifier)
+        return mapToDto(getUserByIdentifierOrThrow(identifier));
+    }
+
+    private User getUserByIdentifierOrThrow(String identifier) {
+        return userRepository.findByEmail(identifier)
                 .or(() -> userRepository.findByPhone(identifier))
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        return mapToDto(user);
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
     }
 }

@@ -124,6 +124,9 @@ public class AuthController {
 
             if (userOpt.isPresent()) {
                 user = userOpt.get();
+                if (!user.isEnabled()) {
+                    throw new ResponseStatusException(HttpStatus.FORBIDDEN, "User account disabled");
+                }
             } else {
                 // AUTO REGISTER NEW USER
                 user = new User();
@@ -142,7 +145,16 @@ public class AuthController {
         // ================= DRIVER LOGIC =================
         else if ("DRIVER".equalsIgnoreCase(roleParam)) {
             Optional<Driver> driverOpt = driverRepository.findByPhone(phone);
+            Optional<User> linkedUserOpt = userRepository.findByPhone(phone);
             Driver driver;
+
+            // Disabled accounts must not be able to obtain a fresh token via OTP.
+            if (driverOpt.isPresent() && !driverOpt.get().isEnabled()) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Driver account disabled");
+            }
+            if (linkedUserOpt.isPresent() && !linkedUserOpt.get().isEnabled()) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Driver account disabled");
+            }
 
             if (driverOpt.isPresent()) {
                 driver = driverOpt.get();
@@ -163,7 +175,7 @@ public class AuthController {
             }
 
             // Ensure User entity exists for this Driver (Needed for UserService)
-            if (!userRepository.existsByPhone(phone)) {
+            if (linkedUserOpt.isEmpty()) {
                 User userDriver = new User();
                 userDriver.setName(driver.getName());
                 userDriver.setPhone(phone);

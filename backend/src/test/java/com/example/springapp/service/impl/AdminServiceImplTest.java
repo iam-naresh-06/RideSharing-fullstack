@@ -16,11 +16,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -124,5 +128,56 @@ class AdminServiceImplTest {
         assertEquals(1, details.getTotalRides());
         assertEquals("9333333333", details.getRides().get(0).getDriverEmail());
         assertEquals("rider@example.com", details.getRides().get(0).getUserEmail());
+    }
+
+    @Test
+    void userDetailsReturnNotFoundForUnknownUser() {
+        when(userRepository.findById("missing")).thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> adminService.getUserDetails("missing")
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        assertEquals("User not found", ex.getReason());
+    }
+
+    @Test
+    void driverDetailsReturnNotFoundForUnknownDriver() {
+        when(driverRepository.findById("missing")).thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> adminService.getDriverDetails("missing")
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        assertEquals("Driver not found", ex.getReason());
+    }
+
+    @Test
+    void detailRidesAreSortedNewestFirstWithLegacyNullTimestampsLast() {
+        User user = new User();
+        user.setId("user-3");
+        user.setName("Rider");
+        user.setEmail("rider@example.com");
+
+        Ride older = completedRide("older", user, null, 10.0);
+        older.setCreatedAt(LocalDateTime.of(2026, 1, 1, 10, 0));
+        Ride newer = completedRide("newer", user, null, 20.0);
+        newer.setCreatedAt(LocalDateTime.of(2026, 2, 1, 10, 0));
+        Ride legacy = completedRide("legacy", user, null, 30.0);
+        legacy.setCreatedAt(null);
+
+        when(userRepository.findById("user-3")).thenReturn(Optional.of(user));
+        when(rideRepository.findByUserEmail("rider@example.com"))
+                .thenReturn(List.of(older, legacy, newer));
+
+        AdminUserDetailDto details = adminService.getUserDetails("user-3");
+
+        assertEquals("newer", details.getRides().get(0).getId());
+        assertEquals("older", details.getRides().get(1).getId());
+        assertEquals("legacy", details.getRides().get(2).getId());
     }
 }
