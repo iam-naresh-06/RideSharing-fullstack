@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { jwtDecode } from "jwt-decode";
 import { getMyProfile } from "../api/userApi";
 
@@ -36,49 +36,56 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   // Fetch extra profile data (name, picture)
-  const refreshUser = async () => {
+  const refreshUser = useCallback(async () => {
     try {
       const userProfile = await getMyProfile();
 
-      setAuth(prev => {
+      setAuth((prev) => {
         if (!prev) return null;
         return {
           ...prev,
-          ...userProfile // Merge name, profilePicture, etc.
+          ...userProfile, // Merge name, profilePicture, etc.
         };
       });
     } catch (err) {
       console.error("Failed to refresh user in context", err);
     }
-  };
+  }, []);
 
-  const login = async (token) => {
-    localStorage.setItem("token", token);
-    const decoded = jwtDecode(token);
+  const login = useCallback(
+    (token) => {
+      localStorage.setItem("token", token);
+      const decoded = jwtDecode(token);
 
-    const initialAuth = {
-      token,
-      email: decoded.sub,
-      role: decoded.role,
-    };
+      const initialAuth = {
+        token,
+        email: decoded.sub,
+        role: decoded.role,
+      };
 
-    setAuth(initialAuth);
+      setAuth(initialAuth);
 
-    // Immediately fetch full profile
-    setTimeout(() => { // slight delay to ensure token is ready in axios interceptor if needed
-      refreshUser();
-    }, 100);
+      // Immediately fetch full profile; the token is already in localStorage
+      // so the axios request interceptor can attach it synchronously.
+      void refreshUser();
 
-    return initialAuth;
-  };
+      return initialAuth;
+    },
+    [refreshUser]
+  );
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem("token");
     setAuth(null);
-  };
+  }, []);
+
+  const value = useMemo(
+    () => ({ auth, login, logout, refreshUser }),
+    [auth, login, logout, refreshUser]
+  );
 
   return (
-    <AuthContext.Provider value={{ auth, login, logout, refreshUser }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

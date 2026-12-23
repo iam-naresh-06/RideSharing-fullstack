@@ -6,14 +6,21 @@ import { useNavigate } from "react-router-dom";
 export default function useSessionWatcher() {
   const { auth, logout } = useAuth();
   const navigate = useNavigate();
+  const token = auth?.token;
 
   useEffect(() => {
-    if (!auth?.token) return;
+    if (!token) return;
 
-    const { exp } = jwtDecode(auth.token);
-    const timeout = exp * 1000 - Date.now();
+    let exp;
+    try {
+      ({ exp } = jwtDecode(token));
+    } catch {
+      exp = undefined;
+    }
 
-    if (timeout <= 0) {
+    const timeout = exp ? exp * 1000 - Date.now() : NaN;
+
+    if (!Number.isFinite(timeout) || timeout <= 0) {
       logout();
       navigate("/login", { replace: true });
       return;
@@ -25,5 +32,5 @@ export default function useSessionWatcher() {
     }, timeout);
 
     return () => clearTimeout(timer);
-  }, [auth, logout, navigate]);
+  }, [token, logout, navigate]);
 }
