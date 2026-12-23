@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { Upload, FileText, CheckCircle, User, Car, Phone, CreditCard, Shield } from "lucide-react";
 import axios from "axios";
+import { API_BASE_URL } from "../../config";
 
 export default function DriverRegistration() {
     const navigate = useNavigate();
@@ -80,7 +81,7 @@ export default function DriverRegistration() {
 
         try {
             const token = localStorage.getItem("token");
-            await axios.post("http://localhost:8080/api/drivers/submit-registration", data, {
+            await axios.post(`${API_BASE_URL}/api/drivers/submit-registration`, data, {
                 headers: {
                     "Content-Type": "multipart/form-data",
                     "Authorization": `Bearer ${token}`

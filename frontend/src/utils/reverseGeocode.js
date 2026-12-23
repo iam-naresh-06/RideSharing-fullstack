@@ -1,6 +1,8 @@
+import { API_BASE_URL } from "../config";
+
 export async function reverseGeocode(lat, lon) {
   const res = await fetch(
-    `http://localhost:8080/api/geocode/reverse?lat=${lat}&lon=${lon}`
+    `${API_BASE_URL}/api/geocode/reverse?lat=${lat}&lon=${lon}`
   );
 
   if (!res.ok) {

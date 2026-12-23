@@ -28,6 +28,7 @@ public class AuthController {
     private final com.example.springapp.repository.UserRepository userRepository;
     private final com.example.springapp.repository.DriverRepository driverRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
 
     public AuthController(
             AuthenticationManager authenticationManager,
@@ -35,7 +36,8 @@ public class AuthController {
             com.example.springapp.service.OtpService otpService,
             com.example.springapp.repository.UserRepository userRepository,
             com.example.springapp.repository.DriverRepository driverRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            JwtUtil jwtUtil
     ) {
         this.authenticationManager = authenticationManager;
         this.driverService = driverService;
@@ -43,6 +45,7 @@ public class AuthController {
         this.userRepository = userRepository;
         this.driverRepository = driverRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtUtil = jwtUtil;
     }
 
     @PostMapping("/login")
@@ -73,7 +76,7 @@ public class AuthController {
         }
 
         // ✅ NEW JWT FORMAT (FIX)
-        String token = JwtUtil.generateToken(email, role);
+        String token = jwtUtil.generateToken(email, role);
 
         return new AuthResponse(token);
     }
@@ -170,11 +173,11 @@ public class AuthController {
                 status = "INCOMPLETE";
             }
             
-             String token = JwtUtil.generateToken(tokenSubject, role);
+             String token = jwtUtil.generateToken(tokenSubject, role);
              return new AuthResponse(token, isNewUser, status);
         }
 
-        String token = JwtUtil.generateToken(tokenSubject, role);
+        String token = jwtUtil.generateToken(tokenSubject, role);
         return new AuthResponse(token, isNewUser);
     }
 }

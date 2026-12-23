@@ -2,6 +2,7 @@ import { FiX, FiCalendar, FiClock } from "react-icons/fi";
 import { MdDirectionsCar } from "react-icons/md";
 import RatingDisplay from "../../components/RatingDisplay";
 import formatCurrency from "../../utils/formatCurrency";
+import { API_BASE_URL } from "../../config";
 
 export default function DriverDetailModal({ isOpen, onClose, data }) {
     if (!isOpen || !data) return null;
@@ -66,7 +67,7 @@ export default function DriverDetailModal({ isOpen, onClose, data }) {
                         <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4">
                             <h4 className="font-semibold mb-2 dark:text-slate-300">Driving License</h4>
                             {driver.drivingLicenseUrl ? (
-                                <a href={`http://localhost:8080/uploads/${driver.drivingLicenseUrl}`} target="_blank" rel="noopener noreferrer" className="block w-full h-40 bg-slate-100 dark:bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center hover:opacity-90 transition">
+                                <a href={`${API_BASE_URL}/uploads/${driver.drivingLicenseUrl}`} target="_blank" rel="noopener noreferrer" className="block w-full h-40 bg-slate-100 dark:bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center hover:opacity-90 transition">
                                     {/* In real app, serve through a secure endpoint or blob */}
                                     <span className="text-blue-600 font-medium">View Document</span>
                                 </a>
@@ -78,7 +79,7 @@ export default function DriverDetailModal({ isOpen, onClose, data }) {
                         <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4">
                             <h4 className="font-semibold mb-2 dark:text-slate-300">Aadhar Card</h4>
                             {driver.aadharUrl ? (
-                                <a href={`http://localhost:8080/uploads/${driver.aadharUrl}`} target="_blank" rel="noopener noreferrer" className="block w-full h-40 bg-slate-100 dark:bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center hover:opacity-90 transition">
+                                <a href={`${API_BASE_URL}/uploads/${driver.aadharUrl}`} target="_blank" rel="noopener noreferrer" className="block w-full h-40 bg-slate-100 dark:bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center hover:opacity-90 transition">
                                     <span className="text-blue-600 font-medium">View Document</span>
                                 </a>
                             ) : (
@@ -89,7 +90,7 @@ export default function DriverDetailModal({ isOpen, onClose, data }) {
                         <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4">
                             <h4 className="font-semibold mb-2 dark:text-slate-300">Vehicle RC</h4>
                             {driver.vehicleRcUrl ? (
-                                <a href={`http://localhost:8080/uploads/${driver.vehicleRcUrl}`} target="_blank" rel="noopener noreferrer" className="block w-full h-40 bg-slate-100 dark:bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center hover:opacity-90 transition">
+                                <a href={`${API_BASE_URL}/uploads/${driver.vehicleRcUrl}`} target="_blank" rel="noopener noreferrer" className="block w-full h-40 bg-slate-100 dark:bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center hover:opacity-90 transition">
                                     <span className="text-blue-600 font-medium">View Document</span>
                                 </a>
                             ) : (

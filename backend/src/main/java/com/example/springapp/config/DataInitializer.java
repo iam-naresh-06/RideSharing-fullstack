@@ -6,10 +6,12 @@ import com.example.springapp.enums.UserRole;
 import com.example.springapp.repository.DriverRepository;
 import com.example.springapp.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
+@Profile("!test")
 public class DataInitializer implements CommandLineRunner {
 
     private final UserRepository userRepository;

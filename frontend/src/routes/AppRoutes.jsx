@@ -1,37 +1,52 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import RequireRole from "../auth/RequireRole";
 
-import UserDashboard from "../pages/user/UserDashboard";
-import WalletPage from "../pages/WalletPage";
-import DriverDashboard from "../pages/driver/DriverDashboard";
-import RideHistoryPage from "../pages/RideHistoryPage";
-import ProfilePage from "../pages/ProfilePage";
+// Eagerly loaded public/auth pages (needed for first paint)
 import LandingPage from "../pages/LandingPage";
 import Unauthorized from "../pages/Unauthorized";
-
-import AdminLayout from "../pages/admin/AdminLayout";
-import AdminDashboard from "../pages/admin/AdminDashboard";
-import AdminUsers from "../pages/admin/AdminUsers";
-import AdminDrivers from "../pages/admin/AdminDrivers";
-import AdminRides from "../pages/admin/AdminRides";
-import AdminPricing from "../pages/admin/AdminPricing";
-
 import { useAuth } from "../auth/AuthContext";
 import AuthPage from "../auth/AuthPage";
 import DriverAuthPage from "../auth/DriverAuthPage";
 import AdminAuthPage from "../auth/AdminAuthPage";
-
-import DriverRegistration from "../pages/driver/DriverRegistration";
-import DriverStatus from "../pages/driver/DriverStatus";
-
 import UserLayout from "../layouts/UserLayout";
 import DriverLayout from "../layouts/DriverLayout";
 import AuthLayout from "../layouts/authLayout";
+
+// Lazily loaded app pages (route-level code splitting)
+const UserDashboard = lazy(() => import("../pages/user/UserDashboard"));
+const WalletPage = lazy(() => import("../pages/WalletPage"));
+const RideHistoryPage = lazy(() => import("../pages/RideHistoryPage"));
+const ProfilePage = lazy(() => import("../pages/ProfilePage"));
+
+const DriverDashboard = lazy(() => import("../pages/driver/DriverDashboard"));
+const DriverRegistration = lazy(() => import("../pages/driver/DriverRegistration"));
+const DriverStatus = lazy(() => import("../pages/driver/DriverStatus"));
+
+const AdminLayout = lazy(() => import("../pages/admin/AdminLayout"));
+const AdminDashboard = lazy(() => import("../pages/admin/AdminDashboard"));
+const AdminUsers = lazy(() => import("../pages/admin/AdminUsers"));
+const AdminDrivers = lazy(() => import("../pages/admin/AdminDrivers"));
+const AdminRides = lazy(() => import("../pages/admin/AdminRides"));
+const AdminPricing = lazy(() => import("../pages/admin/AdminPricing"));
+
+function PageLoader() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
+      <div
+        role="status"
+        aria-label="Loading"
+        className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"
+      />
+    </div>
+  );
+}
 
 export default function AppRoutes() {
   const { auth } = useAuth();
 
   return (
+    <Suspense fallback={<PageLoader />}>
     <Routes>
 
       {/* DEFAULT */}
@@ -190,5 +205,6 @@ export default function AppRoutes() {
       <Route path="*" element={<Navigate to="/" replace />} />
 
     </Routes>
+    </Suspense>
   );
 }

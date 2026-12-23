@@ -1,5 +1,6 @@
 import SockJS from "sockjs-client";
 import { Stomp } from "@stomp/stompjs";
+import { WS_URL } from "../config";
 
 class SocketService {
     constructor() {
@@ -13,7 +14,7 @@ class SocketService {
             return;
         }
 
-        this.stompClient = Stomp.over(() => new SockJS("http://localhost:8080/ws"));
+        this.stompClient = Stomp.over(() => new SockJS(WS_URL));
 
         // Disable debug logs for cleaner console
         this.stompClient.debug = () => { };

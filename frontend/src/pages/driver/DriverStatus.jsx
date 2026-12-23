@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { Clock, AlertCircle, CheckCircle, ArrowRight } from "lucide-react";
+import { API_BASE_URL } from "../../config";
 
 export default function DriverStatus() {
     const navigate = useNavigate();
@@ -20,7 +21,7 @@ export default function DriverStatus() {
                 return;
             }
 
-            const res = await axios.get("http://localhost:8080/api/drivers/me", {
+            const res = await axios.get(`${API_BASE_URL}/api/drivers/me`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
 

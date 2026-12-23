@@ -1,6 +1,7 @@
 import axios from "axios";
+import { API_BASE_URL } from "../config";
 
-const API_URL = "http://localhost:8080/api/saved-places";
+const API_URL = `${API_BASE_URL}/api/saved-places`;
 
 const getConfig = () => ({
     headers: {
